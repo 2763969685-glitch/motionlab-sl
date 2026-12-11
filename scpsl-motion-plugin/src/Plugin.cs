@@ -30,7 +30,7 @@ namespace MotionLabSL
         public override string Name => "MotionLabSL";
         public override string Description => "LabAPI 物理微动效 HUD 引擎与公共插件接口（支持 HSM 自动对接与原生降级）。";
         public override string Author => "MotionLabSL";
-        public override Version Version => new(1, 3, 0);
+        public override Version Version => new(1, 3, 1);
         public override Version RequiredApiVersion => LabApiProperties.CurrentVersion;
 
         public string ActiveBackendName => _hintBackend.BackendName;

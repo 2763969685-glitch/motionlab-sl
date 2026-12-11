@@ -27,7 +27,7 @@
    - 或仅 7777 端口生效：`%AppData%\SCP Secret Laboratory\LabAPI\plugins\7777\MotionLabSL.dll`
 2. 重启服务端，看到如下日志即加载成功：
    ```text
-   [MotionLabSL] v1.3.0 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
+   [MotionLabSL] v1.3.1 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
    ```
 3. 进服按 `~` 控制台测试所有动效：
    - `.motion test island` / `nuke` / `079` / `ok` / `deny` / `role` / `dmg` / `toast` / `prog`

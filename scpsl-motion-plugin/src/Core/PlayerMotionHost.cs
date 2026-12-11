@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using LabApi.Features.Wrappers;
 using MotionLabSL.Modules;
 
@@ -28,7 +27,9 @@ namespace MotionLabSL.Core
         private readonly IHintBackend _backend;
         private readonly List<IMotionWidget> _gameplayWidgets = new();
         private readonly List<IMotionWidget> _samsaraWidgets = new(4);
-        private readonly List<HintLayer> _frameLayers = new(8);
+        private List<HintLayer> _frameLayers = new(8);
+        private List<HintLayer> _previousLayers = new(8);
+        private readonly bool _needsKeepAlive;
 
         public MotionQuality Quality { get; private set; }
         public DynamicIslandModule Island { get; }
@@ -43,13 +44,16 @@ namespace MotionLabSL.Core
         internal FactionEntryHud FactionEntry { get; } = new();
 
         private int _frameIndex;
-        private string _lastFrameSignature = string.Empty;
+        private bool _refreshFrame;
+        private float _pendingStep;
+        private float _lastHoldSeconds;
         private float _sinceLastPush;
 
         public PlayerMotionHost(Player player, IHintBackend backend, Config config)
         {
             _player = player;
             _backend = backend;
+            _needsKeepAlive = backend.BackendName == "NativeLabApi";
             Quality = config.DefaultQuality;
 
             Island = new DynamicIslandModule();
@@ -84,13 +88,13 @@ namespace MotionLabSL.Core
                 if (_gameplayWidgets[i].SlotId == widget.SlotId)
                 {
                     _gameplayWidgets[i] = widget;
-                    _lastFrameSignature = string.Empty;
+                    _refreshFrame = true;
                     return true;
                 }
             }
 
             _gameplayWidgets.Add(widget);
-            _lastFrameSignature = string.Empty;
+            _refreshFrame = true;
             return true;
         }
 
@@ -101,7 +105,7 @@ namespace MotionLabSL.Core
                 if (_gameplayWidgets[i].SlotId == slotId)
                 {
                     _gameplayWidgets.RemoveAt(i);
-                    _lastFrameSignature = string.Empty;
+                    _refreshFrame = true;
                     return true;
                 }
             }
@@ -111,19 +115,22 @@ namespace MotionLabSL.Core
         public void SetQuality(MotionQuality quality)
         {
             Quality = quality;
-            _lastFrameSignature = string.Empty;
+            _pendingStep = 0f;
+            _refreshFrame = true;
             if (quality == MotionQuality.Off)
             {
                 Dashboard.Stop();
                 ChaosEntry.Stop();
                 FactionEntry.Stop();
-                _backend.Clear(_player);
+                ClearDisplay();
             }
         }
 
         public void ClearDisplay()
         {
-            _lastFrameSignature = string.Empty;
+            _previousLayers.Clear();
+            _sinceLastPush = 0f;
+            _refreshFrame = false;
             _backend.Clear(_player);
         }
 
@@ -134,18 +141,20 @@ namespace MotionLabSL.Core
 
             _frameIndex++;
             _sinceLastPush += dt;
+            _pendingStep += dt;
 
             if (Quality == MotionQuality.Minimal && (_frameIndex % 2) != 0)
                 return;
 
-            float stepDt = Quality == MotionQuality.Minimal ? dt * 2f : dt;
+            float stepDt = _pendingStep;
+            _pendingStep = 0f;
             _frameLayers.Clear();
 
             // 剧场模式激活时由 4 个 Samsara 槽位接管画面，常规 HUD 暂避防重叠
             if (!Samsara.IsActive && ChaosEntry.IsActive)
                 ChaosEntry.AppendFrame(_frameLayers, _player, stepDt);
             if (!Samsara.IsActive && !ChaosEntry.IsActive && FactionEntry.IsActive)
-                FactionEntry.AppendFrame(_frameLayers, stepDt);
+                FactionEntry.AppendFrame(_frameLayers, stepDt, Quality == MotionQuality.Minimal);
             if (!Samsara.IsActive && !ChaosEntry.IsActive && !FactionEntry.IsActive && Dashboard.IsActive)
                 Dashboard.AppendFrame(_frameLayers, stepDt);
 
@@ -154,17 +163,20 @@ namespace MotionLabSL.Core
             bool widgetsAnimating = TickWidgets(Samsara.IsActive ? _samsaraWidgets : _gameplayWidgets, stepDt, render: !isOverlayActive);
             bool anyAnimating = isOverlayActive || widgetsAnimating;
 
-            string sig = BuildSignature(_frameLayers);
-            bool isNativeFallback = _backend.BackendName == "NativeLabApi";
             float holdSeconds = anyAnimating ? 0.55f : 2.8f;
-            bool needKeepAlive = isNativeFallback && _frameLayers.Count > 0 && _sinceLastPush >= holdSeconds * 0.65f;
+            bool needKeepAlive = _needsKeepAlive && _frameLayers.Count > 0 && _sinceLastPush >= _lastHoldSeconds * 0.65f;
 
-            if (sig == _lastFrameSignature && !needKeepAlive)
+            if (_frameLayers.Count == 0 && _previousLayers.Count == 0)
                 return;
 
-            _lastFrameSignature = sig;
-            _sinceLastPush = 0f;
+            if (!_refreshFrame && !needKeepAlive && FrameMatchesPrevious())
+                return;
+
             _backend.PushFrame(_player, _frameLayers, holdSeconds);
+            (_frameLayers, _previousLayers) = (_previousLayers, _frameLayers);
+            _refreshFrame = false;
+            _lastHoldSeconds = holdSeconds;
+            _sinceLastPush = 0f;
         }
 
         private bool TickWidgets(List<IMotionWidget> activeList, float stepDt, bool render)
@@ -193,15 +205,22 @@ namespace MotionLabSL.Core
             return anyAnimating;
         }
 
-        private static string BuildSignature(List<HintLayer> layers)
+        private bool FrameMatchesPrevious()
         {
-            if (layers.Count == 0) return string.Empty;
-            var sb = new StringBuilder(512);
-            for (int i = 0; i < layers.Count; i++)
+            if (_frameLayers.Count != _previousLayers.Count)
+                return false;
+
+            for (int i = 0; i < _frameLayers.Count; i++)
             {
-                sb.Append(layers[i].SlotId).Append(':').Append(layers[i].Content).Append('|');
+                HintLayer current = _frameLayers[i];
+                HintLayer previous = _previousLayers[i];
+                if (current.SlotId != previous.SlotId || current.YCoordinate != previous.YCoordinate ||
+                    current.VerticalOffsetEm != previous.VerticalOffsetEm || current.Alignment != previous.Alignment ||
+                    current.Content != previous.Content)
+                    return false;
             }
-            return sb.ToString();
+
+            return true;
         }
     }
 }
