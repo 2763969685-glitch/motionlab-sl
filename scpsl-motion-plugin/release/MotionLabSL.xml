@@ -1,0 +1,305 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MotionLabSL</name>
+    </assembly>
+    <members>
+        <member name="T:MotionLabSL.MotionLabPlugin">
+            <summary>
+            MotionLabSL — 官方 LabAPI 1.1.7 物理微动效插件 &amp; 公共动效服务底座。
+            自动检测 HintServiceMeow（零冲突多插件共存）；未安装 HSM 时自动无缝降级为内置原生 TMP 合成器。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Api.IMotionService">
+            <summary>
+            MotionLabSL 对外插件服务接口，供其他 LabAPI 插件以强类型或依赖注入方式调用微动效引擎。
+            </summary>
+        </member>
+        <member name="P:MotionLabSL.Api.IMotionService.ActiveBackendName">
+            <summary>当前生效的 Hint 渲染后端名称（HintServiceMeow 或 NativeLabApi）。</summary>
+        </member>
+        <member name="E:MotionLabSL.Api.IMotionService.PlayerQualityChanged">
+            <summary>玩家切换个人动效档位时触发。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.PushIsland(LabApi.Features.Wrappers.Player,MotionLabSL.Modules.IslandState,System.String,System.String,System.Single)">
+            <summary>向单个玩家顶部灵动岛推送动态通知。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.BroadcastIsland(MotionLabSL.Modules.IslandState,System.String,System.String,System.Single)">
+            <summary>向全服玩家顶部灵动岛广播动态通知。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.ShowScanFeedback(LabApi.Features.Wrappers.Player,System.Boolean,System.String)">
+            <summary>向玩家准星下方触发权限/交互扫描反馈（成功为绿色进度条，失败为红框阻尼抖动）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.ShowRoleBriefing(LabApi.Features.Wrappers.Player,System.String,System.String,System.String[],System.String)">
+            <summary>向玩家底部触发角色乱码解码 + 错峰目标 + 打字机简报。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.ShowToast(LabApi.Features.Wrappers.Player,System.String,System.String,System.Single)">
+            <summary>向玩家右侧弹出堆叠式弹性消息通知（最多堆叠 3 条，不打断顶部灵动岛）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.BroadcastToast(System.String,System.String,System.Single)">
+            <summary>向全服玩家弹出堆叠式弹性消息通知。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.ShowProgress(LabApi.Features.Wrappers.Player,System.String,System.String,System.Single,System.String,System.Single)">
+            <summary>显示或更新通用亚像素读条/技能进度条（progress01 范围 0~1）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.ClearProgress(LabApi.Features.Wrappers.Player,System.String)">
+            <summary>主动隐藏玩家的通用读条。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.TriggerVitalsShake(LabApi.Features.Wrappers.Player)">
+            <summary>手动触发玩家左下角状态条受击抖动并立即同步血量/AHP。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.GetPlayerQuality(LabApi.Features.Wrappers.Player)">
+            <summary>获取玩家当前的个人动效档位。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.SetPlayerQuality(LabApi.Features.Wrappers.Player,MotionLabSL.MotionQuality)">
+            <summary>设置玩家当前的个人动效档位。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.RegisterCustomWidget(LabApi.Features.Wrappers.Player,MotionLabSL.Core.IMotionWidget)">
+            <summary>将外部插件自定义的 IMotionWidget 挂载到该玩家的微动效调度宿主中。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.UnregisterCustomWidget(LabApi.Features.Wrappers.Player,System.String)">
+            <summary>按 SlotId 卸载已挂载的自定义微动效组件。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.StartSamsaraCinematic(LabApi.Features.Wrappers.Player,MotionLabSL.Modules.SamsaraStage,System.String,System.Int32)">
+            <summary>启动「MTF Tau-5 轮回」全流程剧场 UI（自动推进各阶段，期间自动隐藏日常 HUD 防重叠）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.SyncSamsaraFrame(LabApi.Features.Wrappers.Player,MotionLabSL.Modules.SamsaraStage,System.Single,System.Single,System.String,System.Int32)">
+            <summary>供 ArmorEntranceRig / LEAK-02 逐帧精准同步剧场 UI 时间轴（零漂移）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.IMotionService.StopSamsaraCinematic(LabApi.Features.Wrappers.Player)">
+            <summary>停止「轮回」剧场 UI 并恢复常规对局 HUD。</summary>
+        </member>
+        <member name="T:MotionLabSL.Api.MotionLabApi">
+            <summary>
+            MotionLabSL 静态公开门面 API（推荐其他插件直接调用）。
+            所有方法内置空安全保护：即使 MotionLabSL 被禁用或卸载也不会抛出异常。
+            </summary>
+        </member>
+        <member name="P:MotionLabSL.Api.MotionLabApi.IsAvailable">
+            <summary>当前 MotionLabSL 服务实例是否已就绪。</summary>
+        </member>
+        <member name="P:MotionLabSL.Api.MotionLabApi.Service">
+            <summary>获取底层 IMotionService 接口实例。</summary>
+        </member>
+        <member name="P:MotionLabSL.Api.MotionLabApi.ActiveBackendName">
+            <summary>当前生效的 Hint 渲染后端名称。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.PushIsland(LabApi.Features.Wrappers.Player,MotionLabSL.Modules.IslandState,System.String,System.String,System.Single)">
+            <summary>向指定玩家顶部灵动岛推送动态事件。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.BroadcastIsland(MotionLabSL.Modules.IslandState,System.String,System.String,System.Single)">
+            <summary>向全服玩家顶部灵动岛广播动态事件。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.ShowScanFeedback(LabApi.Features.Wrappers.Player,System.Boolean,System.String)">
+            <summary>触发准星下方扫描成功进度条或失败阻尼抖动。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.ShowRoleBriefing(LabApi.Features.Wrappers.Player,System.String,System.String,System.String[],System.String)">
+            <summary>触发角色乱码解码 + 错峰目标入场 + 打字机简报。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.ShowToast(LabApi.Features.Wrappers.Player,System.String,System.String,System.Single)">
+            <summary>向指定玩家弹出堆叠弹性消息通知。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.BroadcastToast(System.String,System.String,System.Single)">
+            <summary>向全服玩家弹出堆叠弹性消息通知。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.ShowProgress(LabApi.Features.Wrappers.Player,System.String,System.String,System.Single,System.String,System.Single)">
+            <summary>显示或更新通用亚像素读条（例如技能吟唱、交互进度）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.ClearProgress(LabApi.Features.Wrappers.Player,System.String)">
+            <summary>清除玩家当前的通用读条。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.TriggerVitalsShake(LabApi.Features.Wrappers.Player)">
+            <summary>手动触发玩家血条受击抖动反馈。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.GetPlayerQuality(LabApi.Features.Wrappers.Player)">
+            <summary>读取玩家动效档位。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.SetPlayerQuality(LabApi.Features.Wrappers.Player,MotionLabSL.MotionQuality)">
+            <summary>修改玩家动效档位。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.RegisterCustomWidget(LabApi.Features.Wrappers.Player,MotionLabSL.Core.IMotionWidget)">
+            <summary>挂载外部插件自定义的 IMotionWidget。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.UnregisterCustomWidget(LabApi.Features.Wrappers.Player,System.String)">
+            <summary>卸载外部插件自定义的 IMotionWidget。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.StartSamsaraCinematic(LabApi.Features.Wrappers.Player,MotionLabSL.Modules.SamsaraStage,System.String,System.Int32)">
+            <summary>启动「MTF Tau-5 轮回」全流程剧场 UI（自动连播全部步骤）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.SyncSamsaraFrame(LabApi.Features.Wrappers.Player,MotionLabSL.Modules.SamsaraStage,System.Single,System.Single,System.String,System.Int32)">
+            <summary>供 ArmorEntranceRig / LEAK-02 逐帧精准同步剧场 UI（stageSeconds 传当前段秒数）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.StopSamsaraCinematic(LabApi.Features.Wrappers.Player)">
+            <summary>停止「轮回」剧场 UI 并恢复常规对局 HUD。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.FormatSubPixelBar(System.Single,System.Int32,System.String,System.String,System.String,System.Nullable{System.Single})">
+            <summary>生成 8 阶亚像素进度条 TMP 字符串（支持残影条）。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.FormatScramble(System.String,System.Single,System.Int32)">
+            <summary>生成文字乱码解码重组 TMP 字符串。</summary>
+        </member>
+        <member name="M:MotionLabSL.Api.MotionLabApi.FormatTypewriter(System.String,System.Single,System.Boolean)">
+            <summary>生成打字机逐字输出 TMP 字符串。</summary>
+        </member>
+        <member name="T:MotionLabSL.Commands.MotionCommand">
+            <summary>
+            玩家客户端控制台命令（按 ~ 打开控制台输入 .motion ...）：
+            - .motion full / minimal / off  切换个人 HUD 动效档位
+            - .motion test [island|nuke|079|ok|deny|role|dmg|toast|prog]  预览各项微动效
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Core.Easing">
+            <summary>
+            面向 SCP:SL 6~12Hz HUD 渲染优化的物理缓动函数库（内置 NaN/Infinity 全防御）。
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.Easing.EaseOutExpo(System.Single)">
+            <summary>快进慢停：最适合 HUD 展开、列表滑入与血条追赶。</summary>
+        </member>
+        <member name="M:MotionLabSL.Core.Easing.EaseOutBack(System.Single,System.Single)">
+            <summary>轻度弹簧过冲：最适合灵动岛形态切换与成功对勾弹入。</summary>
+        </member>
+        <member name="M:MotionLabSL.Core.Easing.DampedShake(System.Single,System.Single)">
+            <summary>阻尼水平抖动 [-1, 1]：用于门禁权限拒绝、受击反馈。</summary>
+        </member>
+        <member name="M:MotionLabSL.Core.Easing.Pulse(System.Single,System.Single)">
+            <summary>柔和呼吸脉冲 [0, 1]：用于核弹警报、在线状态光点。</summary>
+        </member>
+        <member name="T:MotionLabSL.Core.SpringValue">
+            <summary>
+            子步进（Sub-Stepped）无条件稳定二阶阻尼弹簧求解器：
+            即使渲染帧率低至 6Hz（dt=0.167s），内部也会自动拆分为 ≤10ms 的物理子步，
+            彻底杜绝大步长显式欧拉积分发散爆炸导致的 NaN / 字体异常。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Core.HintServiceMeowBackend">
+            <summary>
+            HintServiceMeow 5.x 原生适配后端：
+            每个微动效槽位作为独立 Hint 挂载在 PlayerDisplay 上，与服内其他 HSM 插件（如 RoundHud 等）100% 零冲突共存。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Core.IHintBackend">
+            <summary>
+            Hint 渲染后端抽象：优先自动对接 HintServiceMeow，无 HSM 时无缝降级到原生 LabAPI 合成器。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Core.NativeLabApiHintBackend">
+            <summary>
+            零第三方依赖的 LabAPI 原生多图层 TMP 合成器（当服务器未安装 HintServiceMeow 时自动启用）。
+            </summary>
+        </member>
+        <member name="P:MotionLabSL.Core.IMotionWidget.YCoordinate">
+            <summary>HintServiceMeow 屏幕 Y 坐标（0=顶部，1080=底部）。</summary>
+        </member>
+        <member name="P:MotionLabSL.Core.IMotionWidget.BaseVOffsetEm">
+            <summary>原生降级模式下的 TMP voffset（em）。</summary>
+        </member>
+        <member name="T:MotionLabSL.Core.PlayerMotionHost">
+            <summary>
+            单玩家微动效宿主：统一调度常规 HUD、剧场级「轮回」入场 HUD 与第三方自定义组件，
+            剧场模式激活时自动隐藏常规 HUD，结束后无缝切回。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Core.TmpMotionBuilder">
+            <summary>
+            TextMeshPro (TMP) 富文本微动效构建器（已针对 SCP:SL 原版中文 TMP 字体与 HintServiceMeow 深度适配）：
+            - 严禁使用高不透明深色 &lt;mark&gt;（Unity TMP 中 mark 会盖住文字本体）
+            - 使用标准 8 位 RGBA &lt;color=#RRGGBBAA&gt; 实现无闪烁透明度渐变（避免无效的 &lt;/alpha&gt; 标签）
+            - 仅使用 SCP:SL 全字体兼容字符，杜绝 □ 缺字方块
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.TmpMotionBuilder.WithAlpha(System.String,System.Single)">
+            <summary>
+            将 #RRGGBB 与 0..1 透明度合成为标准 Unity TMP 8 位 RGBA 色值 #RRGGBBAA。
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.TmpMotionBuilder.Colored(System.String,System.String,System.Single)">
+            <summary>
+            用带透明度的颜色包裹文本（安全替代 &lt;alpha&gt;...&lt;/alpha&gt;）。
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.TmpMotionBuilder.BuildSubPixelBar(System.Single,System.Int32,System.String,System.String,System.String,System.Nullable{System.Single},System.Single)">
+            <summary>
+            渲染高对比度平滑进度条（使用 SCP:SL 全字体兼容方块 █ / ▓ / ░，支持延迟残影条）。
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.TmpMotionBuilder.ScrambleText(System.String,System.Single,System.Int32,System.String,System.Single)">
+            <summary>
+            Matrix 文字解码重组（#15 Text Scramble）：按 progress [0..1] 从左至右锁定真字。
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.TmpMotionBuilder.Typewriter(System.String,System.Single,System.Boolean,System.String,System.Single)">
+            <summary>
+            打字机逐字显示 + 闪烁光标（#14 Streaming Typewriter）。
+            </summary>
+        </member>
+        <member name="M:MotionLabSL.Core.TmpMotionBuilder.HorizontalShake(System.String,System.Single)">
+            <summary>
+            包裹水平阻尼偏移（用于 #26 Invalid Shake 权限拒绝与受击抖动）。
+            使用 TMP 空间位移，兼容居中与左对齐。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.DynamicIslandModule">
+            <summary>
+            顶部灵动岛战术栏：待机态极简胶囊，事件触发时按二阶弹簧物理展开，结束后自动回弹收缩。
+            无深色 mark 遮挡，确保在黑暗走廊与明亮区域均清晰锐利。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.KeycardScanModule">
+            <summary>
+            刷门禁卡微交互（#17 权限扫描进度条 + #26 拒绝阻尼抖动）。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.RoleRevealModule">
+            <summary>
+            开局角色入场动效（#15 文字乱码解码 + #24 列表错峰滑入 + #14 打字机机密简报）。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.SamsaraStage">
+            <summary>
+            MTF Tau-5「轮回 / SAMSARA」三线程联合入场动画的阶段枚举。
+            可由 ArmorEntranceRig / LEAK-02 逐帧同步，也可自动连播全流程。
+            </summary>
+        </member>
+        <member name="F:MotionLabSL.Modules.SamsaraStage.Assembly">
+            <summary>28.0s 第一人称穿甲（0.0-0.65s 神经睁眼 / 0.65-22.0s 装配电焊点火 / 22.0-25.0s 面罩气密 / 25.0-28.0s 泄压开门）。</summary>
+        </member>
+        <member name="F:MotionLabSL.Modules.SamsaraStage.PodTransfer">
+            <summary>2.65s 推进至 POD-01 轨道投放舱。</summary>
+        </member>
+        <member name="F:MotionLabSL.Modules.SamsaraStage.OrbitalStation">
+            <summary>7.0s~12.0s ORBITAL-07 巨型地球与空间站全景 + 模块化以太基座充能发射。</summary>
+        </member>
+        <member name="F:MotionLabSL.Modules.SamsaraStage.OrbitalDrop">
+            <summary>10.0s 第一人称平视高速轨道坠落 + 等离子黑障 + P.E.C. 0→100% 过载。</summary>
+        </member>
+        <member name="F:MotionLabSL.Modules.SamsaraStage.ImpactWhiteout">
+            <summary>0.86s 触地 P.E.C. 势能脉冲白光释放与开战交接。</summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.SamsaraCinematicController">
+            <summary>
+            全流程剧场级 UI 状态引擎（同步驱动 顶部状态条 / 左侧遥测 / 右侧遥测 / 底部宽银幕字幕 4 个独立 HSM 槽位）。
+            当剧场模式激活时，自动接管画面四周，完全留空中心准星与 3D 机械臂/巨型地球视野。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.SamsaraSlotWidget">
+            <summary>将 SamsaraCinematicController 的 4 个方位绑定为标准 IMotionWidget 槽位。</summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.TacticalVitalsModule">
+            <summary>
+            左下角战术生命值 HUD（#20 延迟残影进度条 + #26 受击阻尼抖动 + #19 数字平滑滚动）。
+            无深色 mark 遮挡，清晰悬浮在原版血条正上方。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.ToastDeckModule">
+            <summary>
+            堆叠弹性消息通知模块（#34 Stacking Toast Deck），专供外部插件通过 MotionLabApi.ShowToast 调用。
+            </summary>
+        </member>
+        <member name="T:MotionLabSL.Modules.ActionProgressModule">
+            <summary>
+            通用读条/技能进度模块（#20 亚像素流体进度条），供外部插件调用 MotionLabApi.ShowProgress。
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotionKit 实战示例 · AI Workspace Dashboard</title>
+  <link rel="stylesheet" href="./motion-tokens.css" />
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121622;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.16), transparent 40%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; }
+    .cta-btn {
+      padding: 10px 20px; border-radius: 999px; border: none;
+      background: #13182b; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tabs {
+      position: relative; display: inline-flex; padding: 4px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .tab-ind {
+      position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 8px;
+      background: #6366f1;
+      transition: transform var(--mk-dur-smooth) var(--mk-ease-spring), width var(--mk-dur-smooth) var(--mk-ease-spring);
+    }
+    .tab-btn {
+      position: relative; z-index: 1; border: none; background: transparent; color: var(--muted);
+      padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { color: #fff; }
+
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px; margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px;
+    }
+    .metric-label { font-size: 12px; color: var(--muted); }
+    .metric-val { font-size: 28px; font-weight: 800; margin-top: 6px; font-family: ui-monospace, monospace; }
+
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .field {
+      padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--text); font-size: 13px; outline: none; width: 240px;
+    }
+    .field:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22); }
+    .submit-btn {
+      padding: 10px 18px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #6366f1, #06b6d4); color: #fff;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot mk-badge-pulse"></span>
+        <span>MotionKit 实战仪表盘</span>
+      </div>
+      <button class="cta-btn mk-beam mk-press" data-mk="magnetic ripple" id="deployBtn">✨ 磁吸流光发布</button>
+    </header>
+
+    <div class="tabs" id="demoTabs">
+      <div class="tab-ind" id="tabInd"></div>
+      <button class="tab-btn active" data-k="realtime">实时监控</button>
+      <button class="tab-btn" data-k="tokens">Token 消耗</button>
+      <button class="tab-btn" data-k="motion">帧率诊断</button>
+    </div>
+
+    <section class="metrics" data-mk-stagger>
+      <div class="metric-card mk-lift" data-mk="spotlight tilt">
+        <div class="metric-label">今日 AI 请求数</div>
+        <div class="metric-val" id="mReq">0</div>
+      </div>
+      <div class="metric-card mk-lift" data-mk="spotlight tilt">
+        <div class="metric-label">平均渲染帧率</div>
+        <div class="metric-val" id="mFps">0</div>
+      </div>
+      <div class="metric-card mk-lift" data-mk="spotlight tilt">
+        <div class="metric-label">交互响应延迟</div>
+        <div class="metric-val" id="mLat">0</div>
+      </div>
+    </section>
+
+    <section class="panel mk-spotlight" data-mk="spotlight">
+      <div>
+        <strong style="font-size:15px;" id="panelTitle">快速体验表单错误抖动 + 水波纹提交</strong>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">留空直接点击会触发阻尼抖动；输入任意项目名提交则触发文字解码反馈。</div>
+      </div>
+      <div class="input-row" id="formRow">
+        <input class="field" id="projInput" placeholder="输入项目名称（如 MyApp）" />
+        <button class="submit-btn mk-press" data-mk="ripple" id="goBtn">创建项目</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./motion-kit.js"></script>
+  <script>
+    MotionKit.init();
+
+    const datasets = {
+      realtime: [12840, 60, 14],
+      tokens: [48920, 60, 18],
+      motion: [3600, 120, 8],
+    };
+
+    function showMetrics(key) {
+      const [req, fps, lat] = datasets[key];
+      MotionKit.countUp(document.getElementById('mReq'), req, { duration: 650 });
+      MotionKit.countUp(document.getElementById('mFps'), fps, { duration: 550, suffix: ' FPS' });
+      MotionKit.countUp(document.getElementById('mLat'), lat, { duration: 550, suffix: ' ms' });
+    }
+    showMetrics('realtime');
+
+    // Elastic tab indicator
+    const tabsWrap = document.getElementById('demoTabs');
+    const ind = document.getElementById('tabInd');
+    const tabBtns = Array.from(tabsWrap.querySelectorAll('.tab-btn'));
+    function moveInd(btn) {
+      ind.style.width = btn.offsetWidth + 'px';
+      ind.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+    }
+    tabBtns.forEach(btn => {
+      btn.onclick = () => {
+        tabBtns.forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        moveInd(btn);
+        showMetrics(btn.dataset.k);
+      };
+    });
+    requestAnimationFrame(() => moveInd(tabBtns[0]));
+
+    // Shake / Scramble feedback
+    const inp = document.getElementById('projInput');
+    const row = document.getElementById('formRow');
+    const title = document.getElementById('panelTitle');
+    document.getElementById('goBtn').onclick = () => {
+      if (!inp.value.trim()) {
+        MotionKit.triggerShake(row);
+        inp.focus();
+      } else {
+        MotionKit.scrambleText(title, `✓ 项目「${inp.value.trim()}」已注入 MotionKit 动效！`);
+      }
+    };
+    document.getElementById('deployBtn').onclick = () => {
+      MotionKit.scrambleText(title, '🚀 已发布至生产环境 · 60 FPS GPU 加速');
+    };
+  </script>
+</body>
+</html>

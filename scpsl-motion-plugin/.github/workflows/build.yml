@@ -1,0 +1,26 @@
+name: Build MotionLabSL (LabAPI)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore & Build Release DLL
+        run: dotnet build src/MotionLabSL.csproj -c Release
+
+      - name: Upload MotionLabSL.dll Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MotionLabSL-LabAPI-DLL
+          path: src/bin/Release/net48/MotionLabSL.dll

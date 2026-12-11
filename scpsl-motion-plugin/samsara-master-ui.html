@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root {
+    --cyan: #22E8FF;
+    --blue: #3B82D6;
+    --white: #D8E4F0;
+    --grey: #8A99AD;
+    --emerald: #34D399;
+    --amber: #F59E0B;
+    --rose: #FB7185;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    color: var(--foreground, #f1f5f9);
+  }
+
+  .vp {
+    position: relative;
+    width: 100%;
+    height: 404px;
+    border-radius: var(--radius, 14px);
+    overflow: hidden;
+    border: 1px solid var(--border, rgba(59,130,214,0.35));
+    background: #060910;
+    user-select: none;
+  }
+  .bg-layer {
+    position: absolute; inset: 0; pointer-events: none; transition: opacity 280ms;
+  }
+  .bg-bay {
+    background: radial-gradient(circle at 50% 48%, rgba(22,46,78,0.45), rgba(6,9,14,0.98) 74%);
+  }
+  .bg-orbit {
+    background:
+      radial-gradient(circle at 68% 125%, rgba(34,232,255,0.42) 0%, rgba(30,90,170,0.68) 26%, rgba(11,26,56,0.92) 45%, #03060c 60%),
+      radial-gradient(circle at 22% 18%, rgba(255,255,255,0.08), transparent 45%);
+  }
+  .bg-drop {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(251,113,133,0.16), rgba(245,158,11,0.12) 45%, rgba(6,8,14,0.95) 80%);
+  }
+  .bg-white {
+    background: radial-gradient(circle, rgba(255,255,255,0.98), rgba(186,230,253,0.92));
+  }
+
+  .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .visor-rim {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0;
+    box-shadow: inset 0 0 60px rgba(34,232,255,0.18), inset 0 0 0 2px rgba(34,232,255,0.22);
+    transition: opacity 240ms;
+  }
+  .visor-rim.on { opacity: 1; }
+  .visor-rim.warn { box-shadow: inset 0 0 72px rgba(251,113,133,0.34), inset 0 0 0 2px rgba(251,113,133,0.45); }
+
+  /* 4 Coordinated HUD Slots matching MotionLabSL HSM Coordinates */
+  .slot-top {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 8; white-space: nowrap; text-align: center;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+    font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+    text-shadow: 0 0 12px rgba(34,232,255,0.35);
+  }
+  .slot-side {
+    position: absolute; top: 62px; width: 276px; z-index: 8;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+    pointer-events: none;
+  }
+  .slot-left { left: 14px; text-align: left; }
+  .slot-right { right: 14px; text-align: right; }
+  .sh { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 5px; white-space: nowrap; }
+  .sr { font-size: 11px; line-height: 1.56; white-space: nowrap; }
+
+  .slot-bottom {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 8; text-align: center; white-space: nowrap; pointer-events: none;
+  }
+  .sb-main { font-size: 15.5px; font-weight: 800; text-shadow: 0 0 14px rgba(34,232,255,0.42); }
+  .sb-sub { font-family: var(--font-mono, monospace); font-size: 10.5px; color: var(--grey); margin-top: 2px; }
+
+  .center-note {
+    position: absolute; left: 50%; top: 48%; transform: translate(-50%,-50%);
+    z-index: 5; font-family: var(--font-mono, monospace); font-size: 10.5px;
+    color: rgba(216,228,240,0.82); background: rgba(6,10,18,0.6);
+    border: 1px solid rgba(59,130,214,0.32); padding: 4px 10px; border-radius: 999px;
+    pointer-events: none;
+  }
+
+  /* Timeline Control Panel */
+  .dock {
+    margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(148,163,184,0.2));
+  }
+  .dock-hd {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 7px;
+  }
+  .btn-play {
+    border: none; border-radius: 999px; padding: 5px 13px;
+    background: linear-gradient(135deg, #3B82D6, #0ea5e9); color: #fff;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .range { width: 100%; accent-color: #22E8FF; cursor: pointer; }
+  .steps {
+    margin-top: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  }
+  @media (max-width: 580px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sbtn {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: transparent; color: var(--muted-foreground, #94a3b8);
+    border-radius: 8px; padding: 5px 6px; font-size: 11px; font-weight: 600;
+    cursor: pointer; text-align: center; transition: all 140ms;
+  }
+  .sbtn:hover { color: var(--foreground, #fff); border-color: #3B82D6; }
+  .sbtn.on { background: rgba(34,232,255,0.14); color: #22E8FF; border-color: rgba(34,232,255,0.7); }
+</style>
+</head>
+<body>
+  <div class="vp" id="vp">
+    <div class="bg-layer bg-bay" id="bgBay"></div>
+    <div class="bg-layer bg-orbit" id="bgOrbit" style="opacity:0"></div>
+    <div class="bg-layer bg-drop" id="bgDrop" style="opacity:0"></div>
+    <div class="bg-layer bg-white" id="bgWhite" style="opacity:0"></div>
+
+    <svg class="scene-svg" id="sceneSvg" viewBox="0 0 728 404" preserveAspectRatio="none">
+      <!-- Bay wireframe -->
+      <g id="svgBay">
+        <polygon points="0,0 250,104 250,300 0,404" fill="none" stroke="rgba(59,130,214,0.22)" stroke-width="1"/>
+        <polygon points="728,0 478,104 478,300 728,404" fill="none" stroke="rgba(59,130,214,0.22)" stroke-width="1"/>
+        <rect x="250" y="104" width="228" height="196" fill="rgba(10,16,26,0.45)" stroke="rgba(77,87,102,0.5)" stroke-width="1.4"/>
+      </g>
+      <!-- Orbital station + 560m Earth arc -->
+      <g id="svgOrbit" opacity="0">
+        <circle cx="480" cy="540" r="320" fill="none" stroke="rgba(34,232,255,0.55)" stroke-width="2.5"/>
+        <ellipse cx="364" cy="176" rx="76" ry="26" fill="none" stroke="#D8E4F0" stroke-width="2"/>
+        <line x1="364" y1="138" x2="364" y2="235" stroke="#3B82D6" stroke-width="3"/>
+        <line id="launchBeam" x1="364" y1="235" x2="364" y2="404" stroke="#22E8FF" stroke-width="5" opacity="0"/>
+      </g>
+      <!-- Drop pod flat viewport frame + air streaks -->
+      <g id="svgDrop" opacity="0">
+        <polygon points="210,70 518,70 560,130 560,290 518,340 210,340 168,290 168,130" fill="none" stroke="rgba(59,130,214,0.65)" stroke-width="2.5"/>
+        <line x1="255" y1="110" x2="255" y2="300" stroke="rgba(34,232,255,0.25)" stroke-width="1" stroke-dasharray="6 8"/>
+        <line x1="473" y1="110" x2="473" y2="300" stroke="rgba(34,232,255,0.25)" stroke-width="1" stroke-dasharray="6 8"/>
+      </g>
+    </svg>
+
+    <div class="visor-rim" id="visorRim"></div>
+
+    <div class="slot-top" id="slotTop"></div>
+    <div class="slot-side slot-left" id="slotLeft"></div>
+    <div class="slot-side slot-right" id="slotRight"></div>
+    <div class="center-note" id="centerNote"></div>
+    <div class="slot-bottom">
+      <div class="sb-main" id="slotBotMain"></div>
+      <div class="sb-sub" id="slotBotSub"></div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-hd">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn-play" id="btnPlay">⏸ 暂停</button>
+        <span style="font-family:var(--font-mono,monospace);font-size:11.5px;color:#22E8FF;font-weight:700" id="tRead">T+43.2s / 49.0s</span>
+      </div>
+      <span style="font-size:11px;color:var(--muted-foreground,#94a3b8)" id="stageBadge">阶段 7 · 10 秒大气再入 & P.E.C. 过载</span>
+    </div>
+    <input class="range" id="scrubber" type="range" min="0" max="49" step="0.05" value="43.2" />
+    <div class="steps" id="stepBar">
+      <button class="sbtn" data-t="0.3">0. 神经睁眼 (0.3s)</button>
+      <button class="sbtn" data-t="8.5">1. 胸臂腰装 (8.5s)</button>
+      <button class="sbtn" data-t="13.6">2. 电焊点火 (13.6s)</button>
+      <button class="sbtn" data-t="23.5">3. 面罩气密 (23.5s)</button>
+      <button class="sbtn" data-t="29.1">4. 转运进舱 (29.1s)</button>
+      <button class="sbtn" data-t="35.5">5. ORBITAL-07 (35.5s)</button>
+      <button class="sbtn on" data-t="43.2">6. 10s再入黑障 (43.2s)</button>
+      <button class="sbtn" data-t="48.1">7. 触地白光 (48.1s)</button>
+    </div>
+  </div>
+
+<script>
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => b <= a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a));
+const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const easeOut = x => { x = clamp01(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*';
+const scramble = (s, p, seed) => { p = clamp01(p); if (p >= 1) return s; const rev = Math.floor(p * s.length); return s.split('').map((c,i)=>c===' '||i<rev?c:GLYPHS[Math.abs(i*31+seed*17)%GLYPHS.length]).join(''); };
+const bar = (p, n=8, c='#22E8FF') => { p = clamp01(p); const ex = p*n; let o='<span style="display:inline-flex;gap:1.5px;vertical-align:middle">'; for(let i=0;i<n;i++) { const fill = i+0.65<=ex ? c : i+0.15<=ex ? c+'99' : '#334155'; o+=`<i style="display:inline-block;width:6px;height:10px;border-radius:1px;background:${fill}"></i>`; } return o+'</span>'; };
+
+const slotTop = document.getElementById('slotTop');
+const slotLeft = document.getElementById('slotLeft');
+const slotRight = document.getElementById('slotRight');
+const slotBotMain = document.getElementById('slotBotMain');
+const slotBotSub = document.getElementById('slotBotSub');
+const centerNote = document.getElementById('centerNote');
+const visorRim = document.getElementById('visorRim');
+const bgBay = document.getElementById('bgBay');
+const bgOrbit = document.getElementById('bgOrbit');
+const bgDrop = document.getElementById('bgDrop');
+const bgWhite = document.getElementById('bgWhite');
+const svgBay = document.getElementById('svgBay');
+const svgOrbit = document.getElementById('svgOrbit');
+const svgDrop = document.getElementById('svgDrop');
+const launchBeam = document.getElementById('launchBeam');
+const tRead = document.getElementById('tRead');
+const stageBadge = document.getElementById('stageBadge');
+const scrubber = document.getElementById('scrubber');
+
+let T = 43.2, playing = true, seed = 0;
+
+function render(now) {
+  tRead.textContent = `T+${now.toFixed(1)}s / 49.0s`;
+  scrubber.value = now.toFixed(2);
+
+  // Switch scene backdrop
+  const isBay = now < 30.65;
+  const isOrbit = now >= 30.65 && now < 37.65;
+  const isDrop = now >= 37.65 && now < 47.65;
+  const isWhite = now >= 47.65;
+
+  bgBay.style.opacity = isBay ? 1 : 0;
+  bgOrbit.style.opacity = isOrbit ? 1 : 0;
+  bgDrop.style.opacity = isDrop ? 1 : 0;
+  bgWhite.style.opacity = isWhite ? (1 - seg(now, 48.2, 49.0) * 0.65) : 0;
+  svgBay.setAttribute('opacity', isBay ? '1' : '0');
+  svgOrbit.setAttribute('opacity', isOrbit ? '1' : '0');
+  svgDrop.setAttribute('opacity', isDrop ? '1' : '0');
+  visorRim.className = 'visor-rim' + ((now >= 22.0 && !isOrbit && !isWhite) ? ' on' : '') + ((isDrop && now >= 45.6) ? ' warn' : '');
+
+  const idx = now < 0.65 ? 0 : now < 11.8 ? 1 : now < 22.0 ? 2 : now < 28.0 ? 3 : now < 30.65 ? 4 : now < 37.65 ? 5 : now < 47.65 ? 6 : 7;
+  document.querySelectorAll('.sbtn').forEach((b, i) => b.classList.toggle('on', i === idx));
+
+  if (now < 0.65) {
+    const p = easeOut(now / 0.65);
+    stageBadge.textContent = '阶段 0 · 突触链路唤醒睁眼';
+    centerNote.textContent = '衔接 Part 1 黑红全蚀 → 冷蓝睁眼';
+    slotTop.innerHTML = `<span style="color:#22E8FF">┃ ${scramble('DIRECT NEURAL LINK', p, seed)} | CORTEX SYNC ${(62+37.4*p).toFixed(1)}% ┃</span>`;
+    slotLeft.innerHTML = `<div class="sh" style="color:#22E8FF">┃ HOST: IRANTU</div><div class="sr">┃ ITERATION #43</div>`;
+    slotRight.innerHTML = `<div class="sh" style="color:#22E8FF">MTF TAU-5 // SAMSARA ┃</div><div class="sr" style="color:#8A99AD">BAY-04 唤醒中... ┃</div>`;
+    slotBotMain.innerHTML = `<span style="color:#22E8FF;letter-spacing:${(0.32*(1-p)+0.06).toFixed(2)}em">突触链路接通 · 轮回启动</span>`;
+    slotBotSub.textContent = 'PROJECT SAMSARA // NEURAL BOOT';
+  } else if (now < 22.0) {
+    const welding = now >= 12.85 && now <= 14.55;
+    const weldP = seg(now, 12.85, 14.55);
+    const coreP = smooth(seg(now, 15.18, 17.2));
+    const mpa = welding ? 24.0 : (13.8 + 7.4 * Math.abs(Math.sin(now * 0.72)));
+    const tot = clamp01(now / 22.0 * 0.85);
+    stageBadge.textContent = welding ? '阶段 2 · 重肩甲气动电焊锁死' : now >= 15.18 ? '阶段 2 · 以太动力炉点火 & 腕部自检' : '阶段 1 · 机械臂穿甲装配（胸/臂/腰）';
+    centerNote.textContent = welding ? '3D 装配台：高压蓝白电弧焊缝锁死' : now >= 17.5 ? '3D 装配台：弧面头盔下落扣合' : '3D 装配台：机械臂 + 双腰部挂具装配';
+    const tag = (ok, act, v) => ok ? `<span style="color:#34D399">[LOCK]</span>` : act ? `<span style="color:#22E8FF">${Math.round(v*100)}%</span>` : `<span style="color:#64748B">WAIT</span>`;
+    slotTop.innerHTML = `<span style="color:#D8E4F0">[ <span style="color:#22E8FF">●</span> BAY-04 // PROJECT SAMSARA | T+${now.toFixed(1)}s ]</span>`;
+    slotLeft.innerHTML = `<div class="sh" style="color:#22E8FF">┃ SUIT BIT · 装配队列</div>
+      <div class="sr">┃ 光学测绘  ${tag(now>=3.75, now>0.65, seg(now,0.65,3.75))}</div>
+      <div class="sr">┃ 胸甲主壳  ${tag(now>=7.05, now>=3.75, seg(now,3.75,7.05))}</div>
+      <div class="sr">┃ 护臂卡扣  ${tag(now>=7.42, now>=3.75, seg(now,3.75,7.42))}</div>
+      <div class="sr">┃ 腰部挂具  ${tag(now>=11.55, now>=9.14, seg(now,9.14,11.55))}</div>
+      <div class="sr">┃ 肩甲电焊  ${welding?`<span style="color:#22E8FF">ARC ${Math.round(weldP*100)}%</span>`:tag(now>14.55,false,0)}</div>
+      <div class="sr">┃ 以太核心  ${tag(now>=17.2, now>=15.18, coreP)}</div>`;
+    slotRight.innerHTML = `<div class="sh" style="color:#22E8FF">TELEMETRY · 装配遥测 ┃</div>
+      <div class="sr">液压峰值 <span style="color:#22E8FF">${mpa.toFixed(1)} MPa</span> ${bar(mpa/24)} ┃</div>
+      <div class="sr">装配进度 <b>${Math.round(tot*100)}%</b> ${bar(tot,8,'#3B82D6')} ┃</div>
+      <div class="sr" style="color:#8A99AD">宿主 IRANTU #43 ┃</div>
+      <div class="sr" style="color:#22E8FF">${now>=17.5?'弧面面罩下行扣合中 ┃':now>=15.9?'L/R 伺服腕部扭矩自检 ┃':'等待面罩闭合气密自检 ┃'}</div>`;
+    slotBotMain.innerHTML = welding ? `<span style="color:#22E8FF">[ARC] 高压电弧焊缝锁定 · ${Math.round(weldP*100)}%</span>`
+      : now >= 15.18 && now < 17.5 ? `<span style="color:#22E8FF">以太动力炉点火 · AETHER REACTOR ${Math.round(coreP*100)}%</span>`
+      : now >= 17.5 ? `<span style="color:#D8E4F0">弧面头盔面罩下落 · 即将接管光学目镜</span>` : '';
+    slotBotSub.textContent = welding ? 'HIGH-VOLTAGE ARC SEALING // RIGHT PAULDRON' : '';
+  } else if (now < 28.0) {
+    const sealP = smooth(seg(now, 22.65, 24.5));
+    const sealPct = Math.round(sealP * 100);
+    const sealOk = now >= 24.5;
+    const venting = now >= 25.0 && now < 27.1;
+    const clear = now >= 27.1;
+    const sc = sealOk ? '#34D399' : '#22E8FF';
+    stageBadge.textContent = clear ? '阶段 3 · 气密门开启出击' : venting ? '阶段 3 · 装配舱均压泄压' : '阶段 3 · 头盔目镜开机 & 气密加压测试';
+    centerNote.textContent = clear ? '3D 装配台：重型气密门滑开' : '3D 装配台：面罩扣死 · 激光扫屏自检';
+    slotTop.innerHTML = clear
+      ? `<span style="color:#34D399">┃ ● VISOR ONLINE | ALL SYSTEMS GREEN | 气密门开启 ┃</span>`
+      : `<span style="color:${sc}">┃ ● 头盔目镜上线 | HERMETIC SEAL 气密加压 ${sealPct}% ┃</span>`;
+    slotLeft.innerHTML = `<div class="sh" style="color:#22E8FF">┃ ${scramble('VISOR // 气密与防护', seg(now,22.05,22.65), seed)}</div>
+      <div class="sr">┃ 气密性   <b style="color:${sc}">${String(sealPct).padStart(3,' ')}%</b> ${bar(sealP,8,sc)}</div>
+      <div class="sr">┃ 舱内正压 ${(76+25.3*sealP).toFixed(1)} kPa <span style="color:${sc}">${sealOk?'[OK]':'TEST'}</span></div>
+      <div class="sr">┃ 装甲完整 <b>100%</b> ${bar(1,8,'#3B82D6')}</div>
+      <div class="sr">┃ 眼部滤镜 <span style="color:#34D399">SCRAMBLE ACTIVE</span></div>
+      <div class="sr" style="color:#8A99AD">┃ 供氧 ${(94+5.8*sealP).toFixed(1)}% · 心率 ${Math.round(86-12*sealP)} BPM</div>`;
+    slotRight.innerHTML = `<div class="sh" style="color:#22E8FF">${scramble('TAU-5 // 轮回核心', seg(now,22.05,22.65), seed)} ┃</div>
+      <div class="sr">${bar(1,8,'#22E8FF')} <b style="color:#22E8FF">100%</b> 核心出力 ┃</div>
+      <div class="sr"><span style="color:#34D399">ONLINE</span> 皮下奇术铭文 ┃</div>
+      <div class="sr"><span style="color:#22E8FF">STANDBY</span> P.E.C. 转换器 ┃</div>
+      <div class="sr"><span style="color:#34D399">1.00 Hm</span> 休谟稳定指数 ┃</div>
+      <div class="sr">${clear?'<span style="color:#34D399">[气密门已开]</span>':venting?'<span style="color:#F59E0B">[均压泄压中]</span>':'<span style="color:#8A99AD">[气密门锁定]</span>'} 出舱状态 ┃</div>`;
+    slotBotMain.innerHTML = clear ? `<span style="color:#34D399;letter-spacing:0.12em">ALL SYSTEMS GREEN | 进入投放导轨</span>`
+      : sealOk ? `<span style="color:#34D399">[OK] HERMETIC SEAL 100% · 气密锁定</span>`
+      : `<span style="color:#22E8FF">头盔气密加压核验 · ${sealPct}%</span>`;
+    slotBotSub.textContent = sealOk ? 'PRESSURE EQUALIZED // READY FOR POD TRANSFER' : 'VERIFYING HELMET LATCH & HERMETIC SEAL';
+  } else if (now < 30.65) {
+    const p = smooth(seg(now, 28.0, 30.65));
+    stageBadge.textContent = '阶段 4 · 导轨转运进入 POD-01 发射舱';
+    centerNote.textContent = '3D 通道：导轨推入 ORBITAL-07 POD-01';
+    slotTop.innerHTML = `<span style="color:#22E8FF">┃ ● POD-01 轨道投放舱对接 | 磁锁导轨 ${Math.round(p*100)}% ┃</span>`;
+    slotLeft.innerHTML = `<div class="sh" style="color:#22E8FF">┃ HOST: IRANTU // #43</div><div class="sr" style="color:#34D399">┃ 气密性   100% [LOCKED]</div><div class="sr">┃ 缓冲支柱 GIMBALS ARMED</div>`;
+    slotRight.innerHTML = `<div class="sh" style="color:#22E8FF">ORBITAL-07 // POD-01 ┃</div><div class="sr">目标: 格陵兰 · SITE-02 ┃</div><div class="sr" style="color:#F59E0B">CONTINGENCY: EXPENDABLE ┃</div>`;
+    slotBotMain.innerHTML = `<span style="color:#D8E4F0">转运导轨推进中  ${bar(p,10,'#22E8FF')}</span>`;
+    slotBotSub.textContent = 'MAGNETIC LAUNCH RAIL ENGAGED';
+  } else if (now < 37.65) {
+    const lt = now - 30.65;
+    const ch = smooth(seg(lt, 2.5, 6.2));
+    const armed = lt >= 5.2;
+    const acc = armed ? '#FB7185' : '#22E8FF';
+    launchBeam.setAttribute('opacity', lt >= 5.8 ? '0.85' : '0');
+    stageBadge.textContent = '阶段 5 · ORBITAL-07 巨型 560m 地球与空间站全景';
+    centerNote.textContent = 'LEAK-02 v2.2：560m 巨型地球 + 格陵兰 + 以太弹射井';
+    slotTop.innerHTML = `<span style="color:#22E8FF;letter-spacing:0.08em">ORBITAL-07 天穹轨道空间站 // PROJECT SAMSARA</span>`;
+    slotLeft.innerHTML = `<div class="sr">┃ 轨道高度  412.4 km LEO</div><div class="sr" style="color:#8A99AD">┃ 轨道倾角  72.4 DEG · 格陵兰</div><div class="sr" style="color:#34D399">┃ 重力环    5.0 DEG/S [NOMINAL]</div>`;
+    slotRight.innerHTML = `<div class="sr" style="color:#22E8FF">目标 — 格陵兰岛 SITE-02 ┃</div><div class="sr">${bar(ch,8,acc)} <span style="color:${acc}">以太基座 ${Math.round(ch*100)}%</span> ┃</div><div class="sr" style="color:${acc}">${armed?'[!] 电磁弹射井已解锁 ┃':'轨道弹道参数已校准 ┃'}</div>`;
+    slotBotMain.innerHTML = `<span style="color:${acc}">${lt<2.2?'TARGET — GREENLAND // 轨道参数已校准':lt<4.8?'MODULAR AETHER BASE // 模块化以太基座启动':'LAUNCH READY // 电磁弹射井倒计时释放'}</span>`;
+    slotBotSub.textContent = 'ORBITAL PANORAMA // CENTER CLEAR FOR 560m EARTH';
+  } else if (now < 47.65) {
+    const lt = now - 37.65;
+    const u = clamp01(lt / 10.0);
+    const desc = 0.18*u + 0.82*Math.pow(u, 1.63);
+    const altKm = Math.max(0, 120 * (1 - desc));
+    const mach = 1.2 + 13.0 * Math.pow(u, 0.85);
+    const g = 1.4 + 10.6 * Math.pow(u, 1.2);
+    const temp = Math.round(340 + 2180 * easeOut(u));
+    const pec = clamp01(u * 1.04);
+    const blackout = lt >= 3.6 && lt <= 7.4;
+    const soon = lt >= 8.0;
+    const mc = soon ? '#FB7185' : blackout ? '#F59E0B' : '#22E8FF';
+    stageBadge.textContent = soon ? '阶段 6 · 撞击倒计时 & P.E.C. 100% 过载' : blackout ? '阶段 6 · 等离子体黑障通讯中断' : '阶段 6 · 10 秒平视高速大气再入';
+    centerNote.textContent = '第一人称平视降落舱：窗外高速气流与热障火花';
+    const topMsg = soon ? `[!] IMPACT IMMINENT · T-${(10-lt).toFixed(1)}s · P.E.C. 过载释放`
+      : blackout ? scramble('[!] PLASMA SHEATH BLACKOUT // 黑障区', 0.72, seed)
+      : `ATMOSPHERIC RE-ENTRY // 大气再入 · MACH ${mach.toFixed(1)}`;
+    slotTop.innerHTML = `<span style="color:${mc}">┃ ${topMsg} ┃</span>`;
+    const altStr = altKm >= 10 ? `${altKm.toFixed(1)} km` : `${Math.round(altKm*1000)} m`;
+    slotLeft.innerHTML = `<div class="sh" style="color:${mc}">┃ RE-ENTRY · 弹道遥测</div>
+      <div class="sr">┃ 高度 ALT  <b style="color:#fff">${altStr}</b></div>
+      <div class="sr">┃ 速度 VEL  <span style="color:#22E8FF">MACH ${mach.toFixed(1)}</span></div>
+      <div class="sr">┃ 过载 LOAD <span style="color:${g>8?'#F59E0B':'#D8E4F0'}">${g.toFixed(1)} G</span> ${bar(g/12,7,g>8?'#F59E0B':'#3B82D6')}</div>
+      <div class="sr">┃ 烧蚀热障  ${temp} K · 气密 100%</div>`;
+    slotRight.innerHTML = `<div class="sh" style="color:${mc}">P.E.C. · 势能过载 ┃</div>
+      <div class="sr">${bar(pec,7,soon?'#FB7185':'#22E8FF')} <b style="color:${mc}">${Math.round(pec*100)}%</b> P.E.C. ┃</div>
+      <div class="sr"><span style="color:#22E8FF">ACTIVE</span> 惯性阻尼器 ┃</div>
+      <div class="sr"><span style="color:#34D399">ACTIVE</span> RCS 姿态反推 ┃</div>
+      <div class="sr">${blackout?'<span style="color:#F59E0B">COMM-LINK SEVERED</span>':'<span style="color:#34D399">SITE-02 LOCKED</span>'} 链路 ┃</div>`;
+    slotBotMain.innerHTML = soon ? `<span style="color:#FB7185">P.E.C. OVERLOAD ${Math.round(pec*100)}% | 准备撞击接地</span>`
+      : blackout ? `<span style="color:#F59E0B">等离子体鞘障高温摩擦 · 保持平视姿态</span>`
+      : `<span style="color:#22E8FF">DE-ORBIT BALLISTIC DROP // 势能转换器充能中</span>`;
+    slotBotSub.textContent = blackout ? 'WARNING: RADIO BLACKOUT PHASE' : 'POTENTIAL ENERGY CONVERTER CHARGING';
+  } else {
+    const lt = now - 47.65;
+    const p = easeOut(seg(lt, 0, 0.45));
+    stageBadge.textContent = '阶段 7 · P.E.C. 触地白光释放 & 落地开战';
+    centerNote.textContent = '白光散去 → 无缝交回 MotionLabSL 实战 HUD';
+    slotTop.innerHTML = `<span style="color:#0f172a">┃ ● P.E.C. DISCHARGE COMPLETE | MTF TAU-5 DEPLOYED ┃</span>`;
+    slotLeft.innerHTML = '';
+    slotRight.innerHTML = '';
+    slotBotMain.innerHTML = `<span style="color:#0f172a;letter-spacing:${(0.38*(1-p)+0.08).toFixed(2)}em;text-shadow:none">SAMSARA // 轮回已着陆</span>`;
+    slotBotSub.innerHTML = `<span style="color:#334155">HANDING OFF TO COMBAT HUD</span>`;
+  }
+}
+
+setInterval(() => {
+  if (!playing) return;
+  seed++;
+  T += 1 / 12;
+  if (T > 49.0) T = 0;
+  render(T);
+}, 1000 / 12);
+
+scrubber.oninput = () => { T = Number(scrubber.value); render(T); };
+document.getElementById('btnPlay').onclick = e => { playing = !playing; e.currentTarget.textContent = playing ? '⏸ 暂停' : '▶ 播放'; };
+document.getElementById('stepBar').onclick = e => { const b = e.target.closest('.sbtn'); if (!b) return; T = Number(b.dataset.t); render(T); };
+
+render(T);
+</script>
+</body>
+</html>

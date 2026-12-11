@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  @property --beam-deg {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+  :root {
+    --cyan: #22E8FF;
+    --blue: #3B82D6;
+    --white: #D8E4F0;
+    --grey: #8A99AD;
+    --emerald: #34D399;
+    --amber: #F59E0B;
+    --rose: #FB7185;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    color: var(--foreground, #f1f5f9);
+  }
+  .mono { font-family: var(--font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace); }
+
+  /* Series Navigation Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 580px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tab {
+    border: 1px solid var(--border, rgba(148,163,184,0.24));
+    background: var(--card, rgba(255,255,255,0.03));
+    color: var(--foreground, #f1f5f9);
+    border-radius: var(--radius, 10px);
+    padding: 9px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 180ms var(--ease-out);
+  }
+  .tab:hover { border-color: var(--primary, #3B82D6); }
+  .tab.active {
+    border-color: var(--primary, #22E8FF);
+    background: var(--secondary, rgba(34,232,255,0.12));
+    box-shadow: 0 0 0 1px rgba(34,232,255,0.28);
+  }
+  .tab-code {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--primary, #38bdf8);
+  }
+  .tab-name { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+  .tab-sub { font-size: 10.5px; color: var(--muted-foreground, #94a3b8); margin-top: 2px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Shared 16:9 Game Stage */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border-radius: var(--radius, 12px);
+    overflow: hidden;
+    border: 1px solid var(--border, rgba(59,130,214,0.34));
+    background: #060910;
+    user-select: none;
+  }
+  .stage::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none; z-index: 15;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px);
+  }
+  .bg-layer { position: absolute; inset: 0; pointer-events: none; transition: opacity 260ms; }
+  .bg-bay { background: radial-gradient(circle at 50% 48%, rgba(22,46,78,0.46), rgba(6,9,14,0.98) 74%); }
+  .bg-orbit {
+    background:
+      radial-gradient(circle at 70% 128%, rgba(34,232,255,0.44) 0%, rgba(30,90,170,0.68) 26%, rgba(11,26,56,0.92) 45%, #03060c 62%),
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.08), transparent 45%);
+  }
+  .bg-drop { background: radial-gradient(circle at 50% 50%, rgba(251,113,133,0.18), rgba(245,158,11,0.12) 44%, rgba(6,8,14,0.96) 80%); }
+  .bg-white { background: radial-gradient(circle, rgba(255,255,255,0.98), rgba(186,230,253,0.9)); }
+
+  .scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .visor-rim {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4; opacity: 0;
+    box-shadow: inset 0 0 56px rgba(34,232,255,0.18), inset 0 0 0 2px rgba(34,232,255,0.22);
+    transition: opacity 220ms;
+  }
+  .visor-rim.on { opacity: 1; }
+  .visor-rim.warn { box-shadow: inset 0 0 68px rgba(251,113,133,0.36), inset 0 0 0 2px rgba(251,113,133,0.48); }
+
+  /* SAMSARA 4 HUD Slots */
+  .slot-top {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 8; white-space: nowrap; text-align: center;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em;
+    text-shadow: 0 0 12px rgba(34,232,255,0.35);
+  }
+  .slot-side {
+    position: absolute; top: 54px; width: 274px; z-index: 8; pointer-events: none;
+  }
+  .slot-left { left: 14px; text-align: left; }
+  .slot-right { right: 14px; text-align: right; }
+  .sh { font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; margin-bottom: 4px; white-space: nowrap; }
+  .sr { font-size: 10.8px; line-height: 1.54; white-space: nowrap; }
+  .slot-bottom {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    z-index: 8; text-align: center; white-space: nowrap; pointer-events: none;
+  }
+  .sb-main { font-size: 15px; font-weight: 800; text-shadow: 0 0 14px rgba(34,232,255,0.42); }
+  .sb-sub { font-size: 10.5px; color: var(--grey); margin-top: 2px; }
+  .center-pill {
+    position: absolute; left: 50%; top: 48%; transform: translate(-50%,-50%);
+    z-index: 5; font-size: 10.5px; color: rgba(216,228,240,0.85);
+    background: rgba(6,10,18,0.62); border: 1px solid rgba(59,130,214,0.34);
+    padding: 4px 10px; border-radius: 999px; pointer-events: none;
+  }
+
+  /* Controls Dock */
+  .dock {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius, 12px);
+    background: var(--card, rgba(255,255,255,0.03));
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+  }
+  .dock-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border, rgba(148,163,184,0.26));
+    background: var(--secondary, rgba(255,255,255,0.04));
+    color: var(--foreground, #f1f5f9);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 150ms var(--ease-out);
+  }
+  .btn:hover { border-color: var(--primary, #38bdf8); transform: translateY(-1px); }
+  .btn.on, .btn.primary {
+    border-color: rgba(34,232,255,0.65);
+    background: rgba(34,232,255,0.16);
+    color: #22E8FF;
+  }
+  .btn.danger { border-color: rgba(251,113,133,0.55); color: #fda4af; }
+  .btn.ok { border-color: rgba(52,211,153,0.55); color: #6ee7b7; }
+  .range { width: 100%; accent-color: #22E8FF; cursor: pointer; margin: 8px 0 6px; }
+  .btn-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 6px;
+  }
+  @media (max-width: 580px) { .btn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Panel 2: Entrance Studio */
+  .en-stage {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 46%, rgba(24,34,52,0.58), rgba(5,7,12,0.98) 74%);
+  }
+  .en-layer { position: relative; z-index: 8; width: 90%; text-align: center; pointer-events: none; }
+  .en-line { white-space: pre; overflow: hidden; line-height: 1.44; }
+  .en-meta {
+    position: absolute; top: 10px; left: 12px; right: 12px; z-index: 6;
+    display: flex; justify-content: space-between; font-size: 10.5px; color: #94a3b8;
+  }
+  .tag-pill {
+    background: rgba(6,9,14,0.72); border: 1px solid rgba(255,255,255,0.1);
+    padding: 3px 8px; border-radius: 6px;
+  }
+  .en-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  @media (max-width: 580px) { .en-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Panel 3: Tactical HUD Simulator */
+  .tac-stage {
+    background:
+      radial-gradient(circle at 50% 45%, rgba(26,38,56,0.48), rgba(4,6,10,0.97) 72%),
+      repeating-linear-gradient(90deg, rgba(148,163,184,0.03) 0 1px, transparent 1px 42px),
+      linear-gradient(180deg, #080c13 0%, #0d131d 50%, #06080d 100%);
+  }
+  .crosshair {
+    position: absolute; left: 50%; top: 47%; transform: translate(-50%,-50%);
+    width: 12px; height: 12px; opacity: 0.45; pointer-events: none; z-index: 5;
+  }
+  .crosshair::before, .crosshair::after { content: ""; position: absolute; background: #fff; }
+  .crosshair::before { left: 5.5px; top: 0; width: 1px; height: 12px; }
+  .crosshair::after { top: 5.5px; left: 0; height: 1px; width: 12px; }
+
+  .tac-island {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(8,12,20,0.9); border: 1px solid rgba(56,189,248,0.4);
+    font-size: 11.5px; font-weight: 700; color: #f8fafc; white-space: nowrap;
+    transition: all 340ms var(--ease-spring); text-align: center;
+  }
+  .tac-island.expanded { border-radius: 14px; padding: 8px 18px; min-width: 280px; }
+  .tac-island.nuke { border-color: rgba(251,113,133,0.75); background: rgba(32,7,14,0.92); color: #fda4af; }
+  .tac-island.cyber { border-color: rgba(34,232,255,0.75); background: rgba(6,22,30,0.92); color: #67e8f9; }
+  .tac-island-sub { font-size: 10px; color: #94a3b8; font-weight: 500; margin-top: 2px; }
+
+  .tac-scan {
+    position: absolute; left: 50%; top: 56%; transform: translateX(-50%); z-index: 10;
+    font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 8px;
+    opacity: 0; transition: opacity 180ms; white-space: nowrap; pointer-events: none;
+  }
+  .tac-scan.show { opacity: 1; }
+  .tac-scan.ok { background: rgba(6,30,22,0.9); border: 1px solid rgba(52,211,153,0.6); color: #34D399; }
+  .tac-scan.deny { background: rgba(36,8,16,0.92); border: 1px solid rgba(251,113,133,0.65); color: #FB7185; }
+  @keyframes shakeX {
+    0%,100% { transform: translateX(-50%); }
+    20% { transform: translateX(calc(-50% - 10px)); }
+    40% { transform: translateX(calc(-50% + 9px)); }
+    60% { transform: translateX(calc(-50% - 6px)); }
+    80% { transform: translateX(calc(-50% + 4px)); }
+  }
+  .shake { animation: shakeX 360ms ease-out; }
+
+  .tac-prog {
+    position: absolute; left: 50%; top: 68%; transform: translateX(-50%); z-index: 10;
+    font-size: 11px; color: #22E8FF; opacity: 0; transition: opacity 180ms; text-align: center;
+  }
+  .tac-prog.show { opacity: 1; }
+
+  .tac-toasts {
+    position: absolute; right: 14px; top: 58px; z-index: 10;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: none;
+  }
+  .tac-toast {
+    background: rgba(10,15,25,0.9); border-right: 2px solid #22E8FF;
+    padding: 5px 10px; border-radius: 6px; font-size: 10.8px; color: #e2e8f0;
+    animation: toastIn 260ms var(--ease-spring);
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+
+  .tac-vitals {
+    position: absolute; left: 16px; bottom: 16px; z-index: 10;
+    font-size: 11.5px; color: #f8fafc;
+  }
+  .hp-track {
+    position: relative; width: 166px; height: 9px; border-radius: 3px;
+    background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 4px;
+  }
+  .hp-ghost {
+    position: absolute; inset: 0 auto 0 0; width: 100%; background: rgba(255,255,255,0.75);
+    transition: width 650ms ease-out;
+  }
+  .hp-real {
+    position: absolute; inset: 0 auto 0 0; width: 100%; background: #34D399;
+    transition: width 160ms var(--ease-out), background 200ms;
+  }
+  @keyframes vitalsShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+  .v-shake { animation: vitalsShake 280ms ease-out; }
+
+  .tac-role {
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 10;
+    text-align: center; opacity: 0; transition: opacity 220ms; pointer-events: none;
+  }
+  .tac-role.show { opacity: 1; }
+
+  /* Panel 4: Web Motion-Kit 6-Category Playground */
+  .wm-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 600px) { .wm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .wm-card {
+    background: var(--card, rgba(255,255,255,0.03));
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    border-radius: var(--radius, 12px);
+    padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 152px;
+  }
+  .wm-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .wm-id { font-size: 10px; font-weight: 800; color: var(--primary, #38bdf8); }
+  .wm-title { font-size: 12px; font-weight: 700; }
+  .wm-demo {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: rgba(6,10,18,0.55); border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 9px; padding: 10px; margin-bottom: 8px; min-height: 68px;
+  }
+  .wm-list { font-size: 10px; color: var(--muted-foreground, #94a3b8); line-height: 1.45; }
+
+  /* Micro-motion live elements */
+  .beam-btn {
+    position: relative; padding: 7px 14px; border-radius: 999px; border: none;
+    color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    background:
+      linear-gradient(#0f172a, #0f172a) padding-box,
+      conic-gradient(from var(--beam-deg), #0ea5e9, #6366f1, #22e8ff, #0ea5e9) border-box;
+    border: 1.5px solid transparent;
+    animation: spinBeam 2.6s linear infinite;
+    transition: transform 180ms var(--ease-spring);
+  }
+  .beam-btn:active { transform: scale(0.94); }
+  @keyframes spinBeam { to { --beam-deg: 360deg; } }
+
+  .mag-pill {
+    padding: 6px 13px; border-radius: 999px; background: rgba(34,232,255,0.14);
+    border: 1px solid rgba(34,232,255,0.5); color: #22E8FF; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: transform 140ms var(--ease-out);
+  }
+  .scramble-box {
+    font-size: 12px; font-weight: 700; color: #34D399; cursor: pointer; letter-spacing: 0.04em;
+  }
+  .liq-wrap { width: 100%; cursor: pointer; }
+  .liq-track { height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+  .liq-fill {
+    height: 100%; width: 64%; border-radius: 999px;
+    background: linear-gradient(90deg, #3B82D6, #22E8FF);
+    transition: width 520ms var(--ease-spring);
+  }
+  .shake-input {
+    width: 100%; padding: 6px 8px; border-radius: 7px; font-size: 11px;
+    background: rgba(15,23,42,0.85); border: 1px solid rgba(251,113,133,0.5);
+    color: #fda4af; text-align: center; cursor: pointer;
+  }
+  .aurora-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    background: linear-gradient(120deg, rgba(99,102,241,0.28), rgba(34,232,255,0.22));
+    border: 1px solid rgba(129,140,248,0.45); font-size: 11px; font-weight: 700; color: #e0e7ff;
+    cursor: pointer;
+  }
+  .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #34D399;
+    box-shadow: 0 0 0 0 rgba(52,211,153,0.7);
+    animation: ping 1.4s infinite;
+  }
+  @keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgba(52,211,153,0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
+    100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
+  }
+</style>
+</head>
+<body>
+  <!-- 4 Series Switcher -->
+  <div class="tabs" id="seriesTabs">
+    <button class="tab active" data-panel="samsara">
+      <div class="tab-code mono">SERIES 01 · SM-01~05</div>
+      <div class="tab-name">轮回 49s 剧场 HUD</div>
+      <div class="tab-sub">双侧气密 · 空间站 · 黑障再入</div>
+    </button>
+    <button class="tab" data-panel="entrance">
+      <div class="tab-code mono">SERIES 02 · EN-A~D</div>
+      <div class="tab-name">阵营通用入场库</div>
+      <div class="tab-sub">4 套 TMP 风格一键切换</div>
+    </button>
+    <button class="tab" data-panel="tactical">
+      <div class="tab-code mono">SERIES 03 · HUD-01~06</div>
+      <div class="tab-name">SCP:SL 实战 HUD</div>
+      <div class="tab-sub">灵动岛 · 刷卡 · 残影血条 · Toast</div>
+    </button>
+    <button class="tab" data-panel="web">
+      <div class="tab-code mono">SERIES 04 · WM-01~06</div>
+      <div class="tab-name">36 Web 微动效套件</div>
+      <div class="tab-sub">6 大类交互源码 + MotionKit</div>
+    </button>
+  </div>
+
+  <!-- ==================== PANEL 1: SAMSARA ==================== -->
+  <section class="panel active" id="panel-samsara">
+    <div class="stage" id="smStage">
+      <div class="bg-layer bg-bay" id="smBgBay"></div>
+      <div class="bg-layer bg-orbit" id="smBgOrbit" style="opacity:0"></div>
+      <div class="bg-layer bg-drop" id="smBgDrop" style="opacity:0"></div>
+      <div class="bg-layer bg-white" id="smBgWhite" style="opacity:0"></div>
+      <svg class="scene-svg" viewBox="0 0 728 360" preserveAspectRatio="none">
+        <g id="svgBay" stroke="rgba(59,130,214,0.22)" stroke-width="1" fill="none">
+          <rect x="210" y="34" width="308" height="292" rx="4" />
+          <line x1="0" y1="34" x2="210" y2="34" /><line x1="518" y1="34" x2="728" y2="34" />
+          <line x1="0" y1="326" x2="210" y2="326" /><line x1="518" y1="326" x2="728" y2="326" />
+          <line x1="364" y1="34" x2="364" y2="326" stroke-dasharray="4 5" stroke="rgba(34,232,255,0.24)" />
+        </g>
+        <g id="svgOrbit" style="opacity:0" fill="none">
+          <circle cx="465" cy="435" r="245" stroke="rgba(34,232,255,0.45)" stroke-width="1.5" />
+          <ellipse cx="420" cy="245" rx="76" ry="26" stroke="rgba(52,211,153,0.5)" stroke-dasharray="4 4" />
+          <line x1="175" y1="138" x2="530" y2="138" stroke="rgba(216,228,240,0.4)" stroke-width="3" />
+          <rect x="312" y="122" width="84" height="32" rx="4" stroke="#22E8FF" fill="rgba(12,24,42,0.85)" />
+        </g>
+        <g id="svgDrop" style="opacity:0" stroke="rgba(251,113,133,0.45)" stroke-width="1.4" fill="none">
+          <line x1="110" y1="20" x2="22" y2="340" /><line x1="618" y1="20" x2="706" y2="340" />
+          <line x1="175" y1="45" x2="95" y2="320" stroke="rgba(245,158,11,0.45)" />
+          <line x1="553" y1="45" x2="633" y2="320" stroke="rgba(245,158,11,0.45)" />
+          <rect x="274" y="102" width="180" height="148" rx="14" stroke="rgba(216,228,240,0.34)" stroke-width="2" />
+        </g>
+      </svg>
+      <div class="visor-rim" id="smRim"></div>
+      <div class="center-pill mono" id="smCenter">3D 画面安全区 · 中心零遮挡</div>
+      <div class="slot-top mono" id="smTop"></div>
+      <div class="slot-side slot-left mono" id="smLeft"></div>
+      <div class="slot-side slot-right mono" id="smRight"></div>
+      <div class="slot-bottom" id="smBottom"></div>
+    </div>
+    <div class="dock">
+      <div class="dock-row">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn primary" id="smPlayBtn">▶ 播放 49s 全流程</button>
+          <span class="mono" style="font-size:11px;color:var(--muted-foreground,#94a3b8);" id="smTimeLbl">T = 23.5s / 49.3s</span>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:#22E8FF;" id="smCodeLbl">SM-03 · 面罩气密自检</span>
+      </div>
+      <input type="range" class="range" id="smRange" min="0" max="49.3" step="0.1" value="23.5" />
+      <div class="btn-grid" id="smJumps">
+        <button class="btn" data-t="0.4">SM-01 神经睁眼</button>
+        <button class="btn" data-t="13.5">SM-02 电焊点火</button>
+        <button class="btn on" data-t="23.5">SM-03 气密自检</button>
+        <button class="btn" data-t="35.5">SM-04 空间站</button>
+        <button class="btn" data-t="43.2">SM-05 再入黑障</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 2: ENTRANCE STUDIO ==================== -->
+  <section class="panel" id="panel-entrance">
+    <div class="stage en-stage">
+      <div class="en-meta mono">
+        <span class="tag-pill" id="enTag">EN-A // 机密档案解封</span>
+        <span class="tag-pill">SCP:SL TMP 原生字距 + 乱码</span>
+      </div>
+      <div class="en-layer" id="enCanvas"></div>
+    </div>
+    <div class="dock">
+      <div class="dock-row">
+        <span style="font-size:11.5px;color:var(--muted-foreground,#94a3b8);">点击下方 4 套入场预设实时重播开场动画：</span>
+        <button class="btn primary" id="enReplay">↻ 重播当前入场</button>
+      </div>
+      <div class="en-grid" id="enBtns">
+        <button class="btn on" data-st="A">EN-A 机密档案</button>
+        <button class="btn" data-st="B">EN-B 战术空降</button>
+        <button class="btn" data-st="C">EN-C 异常故障</button>
+        <button class="btn" data-st="D">EN-D 宽银幕极简</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 3: TACTICAL HUD ==================== -->
+  <section class="panel" id="panel-tactical">
+    <div class="stage tac-stage">
+      <div class="crosshair"></div>
+      <div class="tac-island mono" id="tacIsland">
+        <div>● SITE-02 待命 · 存活 18 · 04:12</div>
+      </div>
+      <div class="tac-toasts mono" id="tacToasts"></div>
+      <div class="tac-scan mono" id="tacScan"></div>
+      <div class="tac-prog mono" id="tacProg"></div>
+      <div class="tac-role" id="tacRole"></div>
+      <div class="tac-vitals mono" id="tacVitals">
+        <div>HP <strong id="hpNum">100</strong> <span style="color:#38bdf8;font-size:10px;">+25 AHP</span></div>
+        <div class="hp-track">
+          <div class="hp-ghost" id="hpGhost"></div>
+          <div class="hp-real" id="hpReal"></div>
+        </div>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="dock-row" style="gap:6px;justify-content:flex-start;">
+        <button class="btn primary" id="btnMtIsland">HUD-01 九尾狐灵动岛</button>
+        <button class="btn danger" id="btnNukeIsland">HUD-01 核弹警报</button>
+        <button class="btn" id="btn079Island">HUD-01 079 断电</button>
+        <button class="btn ok" id="btnScanOk">HUD-02 刷卡通过</button>
+        <button class="btn danger" id="btnScanDeny">HUD-02 权限拒绝</button>
+        <button class="btn" id="btnRole">HUD-03 角色解码</button>
+        <button class="btn danger" id="btnDmg">HUD-04 残影扣血</button>
+        <button class="btn" id="btnToast">HUD-05 堆叠通知</button>
+        <button class="btn" id="btnProg">HUD-06 技能读条</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 4: WEB MOTION-KIT ==================== -->
+  <section class="panel" id="panel-web">
+    <div class="wm-grid">
+      <div class="wm-card">
+        <div class="wm-head"><span class="wm-title">按钮触控 · 6 项</span><span class="wm-id mono">WM-01</span></div>
+        <div class="wm-demo">
+          <button class="beam-btn" id="wmBeamBtn">流光边框 CTA</button>
+        </div>
+        <div class="wm-list">磁吸按钮 · 水波纹 · 流光 CTA · 提交变形 · 长按环 · 果冻开关</div>
+      </div>
+      <div class="wm-card">
+        <div class="wm-head"><span class="wm-title">灵动形态 · 6 项</span><span class="wm-id mono">WM-02</span></div>
+        <div class="wm-demo">
+          <div class="mag-pill" id="wmMag">悬停磁吸灵动岛</div>
+        </div>
+        <div class="wm-list">灵动岛 · 磁性底座 · 3D 视差 · 光标聚光 · 手风琴 · 共享展开</div>
+      </div>
+      <div class="wm-card">
+        <div class="wm-head"><span class="wm-title">AI 与前沿 · 6 项</span><span class="wm-id mono">WM-03</span></div>
+        <div class="wm-demo">
+          <div class="scramble-box mono" id="wmScramble">CLICK: DECODE AI</div>
+        </div>
+        <div class="wm-list">思考胶囊 · 打字机 · 文字解码 · 声波球 · 面容扫描 · ⌘K 面板</div>
+      </div>
+      <div class="wm-card">
+        <div class="wm-head"><span class="wm-title">数据物理 · 6 项</span><span class="wm-id mono">WM-04</span></div>
+        <div class="wm-demo">
+          <div class="liq-wrap" id="wmLiq">
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px;" class="mono">
+              <span style="color:#94a3b8;">点击切换流体弹性</span><span style="color:#22E8FF;" id="wmLiqVal">64%</span>
+            </div>
+            <div class="liq-track"><div class="liq-fill" id="wmLiqFill"></div></div>
+          </div>
+        </div>
+        <div class="wm-list">里程计滚轮 · 流体条 · 描边折线 · 小票撕裂 · 下拉刷新 · 错峰列表</div>
+      </div>
+      <div class="wm-card">
+        <div class="wm-head"><span class="wm-title">表单微细节 · 6 项</span><span class="wm-id mono">WM-05</span></div>
+        <div class="wm-demo">
+          <div class="shake-input mono" id="wmShake">点击触发错误抖动 [X]</div>
+        </div>
+        <div class="wm-list">悬浮光晕 · 错误抖动 · 一笔画勾选 · 点赞粒子 · 汉堡变形 · 星级弹跳</div>
+      </div>
+      <div class="wm-card">
+        <div class="wm-head"><span class="wm-title">导航与氛围 · 6 项</span><span class="wm-id mono">WM-06</span></div>
+        <div class="wm-demo">
+          <div class="aurora-badge" id="wmAurora"><span class="pulse-dot"></span><span>极光呼吸角标 · ONLINE</span></div>
+        </div>
+        <div class="wm-list">弹性标签栏 · 骨架流光 · 无限跑马灯 · 堆叠通知 · 左滑操作 · 极光角标</div>
+      </div>
+    </div>
+  </section>
+
+<script>
+(() => {
+  const bar = (v, n = 10, col = "#22E8FF") => {
+    const p = Math.round(Math.max(0, Math.min(1, v)) * 100);
+    const w = n * 7;
+    return `<span style="display:inline-block;vertical-align:middle;width:${w}px;height:7px;background:rgba(148,163,184,0.22);border-radius:2px;overflow:hidden;margin-left:3px;"><span style="display:block;height:100%;width:${p}%;background:${col};"></span></span>`;
+  };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const scramble = (txt, p) => {
+    const pool = "01X#/%A9K7";
+    const lock = Math.floor(txt.length * clamp01(p));
+    let out = "";
+    for (let i = 0; i < txt.length; i++) {
+      out += i < lock || txt[i] === " " ? txt[i] : pool[(i * 7 + Math.floor(p * 40)) % pool.length];
+    }
+    return out;
+  };
+
+  /* ---------- Top Series Tabs ---------- */
+  document.getElementById("seriesTabs").onclick = e => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    const key = btn.dataset.panel;
+    document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + key));
+    if (key === "entrance") playEntrance(curEntrance);
+  };
+
+  /* ---------- PANEL 1: SAMSARA 49s ---------- */
+  let smT = 23.5, smPlaying = false, smLast = 0;
+  const smRange = document.getElementById("smRange");
+  const smPlayBtn = document.getElementById("smPlayBtn");
+
+  function renderSamsara(t) {
+    smT = Math.max(0, Math.min(49.3, t));
+    smRange.value = smT.toFixed(1);
+    document.getElementById("smTimeLbl").textContent = `T = ${smT.toFixed(1)}s / 49.3s`;
+
+    const isOrbit = smT >= 30.7 && smT < 38.5;
+    const isDrop = smT >= 38.5 && smT < 48.0;
+    const isWhite = smT >= 48.0;
+
+    document.getElementById("smBgBay").style.opacity = (!isOrbit && !isDrop && !isWhite) ? 1 : 0;
+    document.getElementById("smBgOrbit").style.opacity = isOrbit ? 1 : 0;
+    document.getElementById("smBgDrop").style.opacity = isDrop ? 1 : 0;
+    document.getElementById("smBgWhite").style.opacity = isWhite ? Math.min(1, (smT - 48.0) * 2.2) : 0;
+    document.getElementById("svgBay").style.opacity = (!isOrbit && !isDrop && !isWhite) ? 1 : 0;
+    document.getElementById("svgOrbit").style.opacity = isOrbit ? 1 : 0;
+    document.getElementById("svgDrop").style.opacity = isDrop ? 1 : 0;
+
+    const rim = document.getElementById("smRim");
+    rim.classList.toggle("on", smT >= 22.0 && !isWhite);
+    rim.classList.toggle("warn", isDrop && smT >= 42.2);
+
+    let code = "SM-01 · 突触神经唤醒", top = "", left = "", right = "", bottom = "", center = "3D 战甲装配舱 · 中心零遮挡";
+    let activeIdx = 0;
+
+    if (smT < 2.5) {
+      activeIdx = 0;
+      const p = clamp01(smT / 2.0);
+      code = "SM-01 · 突触神经唤醒 (0.0-2.5s)";
+      top = `<span style="color:#22E8FF">┃ DNL // DIRECT NEURAL LINK</span> <span style="color:#8A99AD">· HOST: IRANTU #43</span>`;
+      left = `<div class="sh" style="color:#22E8FF">┃ NEURAL BOOT</div>
+              <div class="sr" style="color:#D8E4F0">皮层同步  ${(p*99.4).toFixed(1)}% <span style="color:#22E8FF">${bar(p,8)}</span></div>
+              <div class="sr" style="color:#8A99AD">神经链路  <span style="color:#34D399">SYNAPSE LOCKED</span></div>`;
+      right = `<div class="sh" style="color:#3B82D6">PROJECT SAMSARA ┃</div>
+               <div class="sr" style="color:#D8E4F0">ITERATION <span style="color:#22E8FF">#43</span></div>
+               <div class="sr" style="color:#8A99AD">光学标定  OPTICAL FIT</div>`;
+      bottom = `<div class="sb-main" style="color:#D8E4F0">${scramble("突触唤醒 · 迭代体 #43 上线", p)}</div>
+                <div class="sb-sub">TAU-5 SAMSARA // DIRECT NEURAL LINK</div>`;
+    } else if (smT < 21.8) {
+      activeIdx = 1;
+      const weld = smT >= 12.8 && smT <= 15.2;
+      const p = clamp01((smT - 2.5) / 19.3);
+      code = "SM-02 · 战甲装配与电弧点火 (2.5-21.8s)";
+      top = `<span style="color:#22E8FF">┃ ARMOR RIG</span> <span style="color:#8A99AD">· ${weld ? "ARC SEAM WELD // LOCKED" : "AETHER REACTOR STANDBY"}</span>`;
+      left = `<div class="sh" style="color:#22E8FF">┃ 装配队列</div>
+              <div class="sr" style="color:#34D399">[OK] 胸甲液压锁止 24.0 MPa</div>
+              <div class="sr" style="color:${smT>11?'#34D399':'#22E8FF'}">[${smT>11?'OK':'>>'}] 双臂伺服扭矩标定</div>
+              <div class="sr" style="color:${weld?'#F59E0B':'#D8E4F0'}">[${weld?'!!':'>>'}] 高压电弧焊缝 ${Math.round(p*100)}%</div>`;
+      right = `<div class="sh" style="color:#3B82D6">以太核心遥测 ┃</div>
+               <div class="sr" style="color:#D8E4F0">核心出力  <span style="color:#22E8FF">${Math.round(40+p*60)}%</span></div>
+               <div class="sr" style="color:#8A99AD">液压峰值  24.0 MPa</div>
+               <div class="sr" style="color:#8A99AD">装配进度  <span style="color:#3B82D6">${bar(p,8)}</span></div>`;
+      bottom = `<div class="sb-main" style="color:${weld?'#F59E0B':'#D8E4F0'}">${weld ? "高压电弧焊缝锁死" : "以太动力炉点火序列"}</div>
+                <div class="sb-sub">${weld ? "ARC SEAM WELD // TORQUE VERIFIED" : "AETHER REACTOR IGNITION"}</div>`;
+    } else if (smT < 30.7) {
+      activeIdx = 2;
+      const seal = clamp01((smT - 22.0) / 2.6);
+      const vent = smT >= 25.2;
+      code = "SM-03 · 面罩气密自检 (21.8-30.7s)";
+      top = `<span style="color:${seal>=1?'#34D399':'#22E8FF'}">┃ VISOR SEALED</span> <span style="color:#8A99AD">· ${vent ? "BAY DEPRESSURIZATION" : "HERMETIC TEST"}</span>`;
+      left = `<div class="sh" style="color:#22E8FF">┃ 防护与气密</div>
+              <div class="sr" style="color:#D8E4F0">气密完整  <span style="color:${seal>=1?'#34D399':'#22E8FF'}">${Math.round(seal*100)}% ${bar(seal,7)}</span></div>
+              <div class="sr" style="color:#D8E4F0">舱内正压  ${vent ? "38.4 kPa [泄压]" : "101.3 kPa · O2 99.8%"}</div>
+              <div class="sr" style="color:#8A99AD">认知滤镜  <span style="color:#34D399">SCRAMBLE ACTIVE</span></div>`;
+      right = `<div class="sh" style="color:#3B82D6">奇术与现实稳定 ┃</div>
+               <div class="sr" style="color:#D8E4F0">休谟指数  <span style="color:#34D399">1.00 Hm [NOMINAL]</span></div>
+               <div class="sr" style="color:#D8E4F0">皮下铭文  <span style="color:#22E8FF">SUBDERMAL ONLINE</span></div>
+               <div class="sr" style="color:#8A99AD">心率监测  74 BPM · LVL-5</div>`;
+      bottom = `<div class="sb-main" style="color:${seal>=1?'#34D399':'#22E8FF'}">${vent ? "均压泄压完成 · 出击许可" : "面罩闭锁 · 气密性检定中"}</div>
+                <div class="sb-sub">${vent ? "EXIT CLEAR // PROCEED TO POD-01" : "HERMETIC SEAL CHECK // 101.3 kPa"}</div>`;
+      center = vent ? "双开防爆门滑开 · 前往 POD-01" : "目镜玻璃已闭合 · 气密正压稳定";
+    } else if (smT < 38.5) {
+      activeIdx = 3;
+      const chg = clamp01((smT - 30.7) / 7.2);
+      code = "SM-04 · ORBITAL-07 空间站投放 (30.7-38.5s)";
+      top = `<span style="color:#22E8FF">┃ ORBITAL-07 // PROJECT SAMSARA</span> <span style="color:#8A99AD">· ALT 408 KM</span>`;
+      left = `<div class="sh" style="color:#22E8FF">┃ 轨道目标锁定</div>
+              <div class="sr" style="color:#D8E4F0">着陆区域  <span style="color:#34D399">GREENLAND // SITE-02</span></div>
+              <div class="sr" style="color:#D8E4F0">空降舱体  POD-01 磁锁就绪</div>
+              <div class="sr" style="color:#8A99AD">分离倒计  T-${Math.max(0, 38.5 - smT).toFixed(1)}s</div>`;
+      right = `<div class="sh" style="color:#3B82D6">模块化以太基座 ┃</div>
+               <div class="sr" style="color:#D8E4F0">基座充能  <span style="color:#22E8FF">${Math.round(chg*100)}% ${bar(chg,7)}</span></div>
+               <div class="sr" style="color:#D8E4F0">离轨矢量  NOMINAL</div>
+               <div class="sr" style="color:#8A99AD">应急评级  HIGHLY EXPENDABLE</div>`;
+      bottom = `<div class="sb-main" style="color:#22E8FF">ORBITAL-07 离轨弹道分离准备</div>
+                <div class="sb-sub">MODULAR AETHER BASE CHARGING // GREENLAND SITE-02</div>`;
+      center = "560m 巨型地球 + ORBITAL-07 空间站全景";
+    } else if (smT < 48.0) {
+      activeIdx = 4;
+      const dp = clamp01((smT - 38.5) / 9.5);
+      const blackout = smT >= 42.2 && smT <= 46.2;
+      const alt = Math.max(0.4, (1 - dp) * 120).toFixed(1);
+      const mach = (4.2 + Math.sin(dp * Math.PI) * 10.6).toFixed(1);
+      const gval = (2.1 + dp * 9.7).toFixed(1);
+      const tps = Math.round(620 + Math.sin(dp * Math.PI) * 1860);
+      code = "SM-05 · 10s 大气再入黑障 & P.E.C. (38.5-49.3s)";
+      top = `<span style="color:${blackout?'#FB7185':'#F59E0B'}">┃ ${blackout ? scramble("[!] PLASMA SHEATH BLACKOUT", 0.55) : "ENTRY INTERFACE // ATMOSPHERIC DROP"}</span>`;
+      left = `<div class="sh" style="color:#FB7185">┃ 再入弹道遥测</div>
+              <div class="sr" style="color:#D8E4F0">当前高度  <span style="color:#22E8FF">${alt} KM</span></div>
+              <div class="sr" style="color:#D8E4F0">终端速度  <span style="color:#F59E0B">MACH ${mach}</span></div>
+              <div class="sr" style="color:#FB7185">惯性过载  ${gval} G · 烧蚀 ${tps} K</div>`;
+      right = `<div class="sh" style="color:#F59E0B">P.E.C. 势能转换器 ┃</div>
+               <div class="sr" style="color:#FB7185">过载蓄能  ${Math.round(dp*100)}% ${bar(dp,7)}</div>
+               <div class="sr" style="color:${blackout?'#FB7185':'#34D399'}">通信链路  ${blackout ? scramble("SIGNAL LOST", 0.35) : "LOCKED"}</div>
+               <div class="sr" style="color:#8A99AD">触地冲击  T-${Math.max(0, 48.0 - smT).toFixed(1)}s</div>`;
+      bottom = `<div class="sb-main" style="color:${blackout?'#FB7185':'#F59E0B'}">${blackout ? "等离子体黑障 · 通讯中断" : "P.E.C. 势能转换器 100% 过载"}</div>
+                <div class="sb-sub">ABLATIVE TPS ${tps} K // PREPARE FOR IMPACT</div>`;
+      center = "10 秒平视降落舱舷窗 · 烧蚀等离子气流";
+    } else {
+      activeIdx = 4;
+      code = "SM-05 · P.E.C. 触地白光释放 (48.0-49.3s)";
+      top = `<span style="color:#0f172a">┃ P.E.C. DISCHARGE // TOUCHDOWN</span>`;
+      left = ""; right = "";
+      bottom = `<div class="sb-main" style="color:#0f172a;text-shadow:none;">触地势能脉冲释放 · 轮回特遣队已部署</div>
+                <div class="sb-sub" style="color:#334155;">HANDING OVER TO TACTICAL HUD...</div>`;
+      center = "P.E.C. 白光冲击 · 无缝切回实战 HUD";
+    }
+
+    document.getElementById("smCodeLbl").textContent = code;
+    document.getElementById("smTop").innerHTML = top;
+    document.getElementById("smLeft").innerHTML = left;
+    document.getElementById("smRight").innerHTML = right;
+    document.getElementById("smBottom").innerHTML = bottom;
+    document.getElementById("smCenter").textContent = center;
+    document.querySelectorAll("#smJumps .btn").forEach((b, i) => b.classList.toggle("on", i === activeIdx));
+  }
+
+  function smLoop(ts) {
+    if (!smPlaying) return;
+    if (!smLast) smLast = ts;
+    const dt = (ts - smLast) / 1000;
+    smLast = ts;
+    smT += dt * 1.4;
+    if (smT >= 49.3) { smT = 49.3; smPlaying = false; smPlayBtn.textContent = "▶ 重新播放 49s"; }
+    renderSamsara(smT);
+    if (smPlaying) requestAnimationFrame(smLoop);
+  }
+  smPlayBtn.onclick = () => {
+    if (smPlaying) { smPlaying = false; smPlayBtn.textContent = "▶ 继续播放"; return; }
+    if (smT >= 49.2) smT = 0;
+    smPlaying = true; smLast = 0; smPlayBtn.textContent = "⏸ 暂停";
+    requestAnimationFrame(smLoop);
+  };
+  smRange.oninput = () => { smPlaying = false; smPlayBtn.textContent = "▶ 播放 49s 全流程"; renderSamsara(Number(smRange.value)); };
+  document.getElementById("smJumps").onclick = e => {
+    const b = e.target.closest(".btn"); if (!b) return;
+    smPlaying = false; smPlayBtn.textContent = "▶ 播放 49s 全流程";
+    renderSamsara(Number(b.dataset.t));
+  };
+  renderSamsara(23.5);
+
+  /* ---------- PANEL 2: ENTRANCE STUDIO (EN-A~D) ---------- */
+  let curEntrance = "A", enTimer = null;
+  const enStyles = {
+    A: { tag: "EN-A // 机密档案解封（科学家 / 警卫 / D级）", color: "#38BDF8", sub: "CLASSIFIED DOSSIER · SITE-02", title: "九尾狐机动特遣队 · 队长", line1: "▸ 撤离设施内全部研究人员", line2: "▸ 压制收容失效异常个体" },
+    B: { tag: "EN-B // 特遣队战术空降（MTF / 混沌增援）", color: "#22E8FF", sub: "[ UNIT: E11-ALPHA · DROP INBOUND ]", title: "【 战术空降 · 火力压制 】", line1: "▓▓▓▓▓▓▓▓▓▓ 100% 加密信道建立", line2: "目标扇区：重收容区 HCZ · -180m" },
+    C: { tag: "EN-C // 异常失效故障态（SCP 阵营专属）", color: "#FB7185", sub: "!! CONTAINMENT BREACH DETECTED !!", title: "SCP-096 · 异常实体激活", line1: "[ERR] 视觉认知滤镜失效", line2: "▸ 清除设施内所有目击目标" },
+    D: { tag: "EN-D // 宽银幕极简大字（电影级零遮挡）", color: "#E2E8F0", sub: "F O U N D A T I O N   S I T E - 0 2", title: "E P S I L O N - 1 1", line1: "零遮挡宽银幕入场 · 自动淡出", line2: "PROTOCOL: SECURE · CONTAIN · PROTECT" }
+  };
+
+  function playEntrance(key) {
+    curEntrance = key;
+    const cfg = enStyles[key];
+    document.getElementById("enTag").textContent = cfg.tag;
+    document.querySelectorAll("#enBtns .btn").forEach(b => b.classList.toggle("on", b.dataset.st === key));
+    if (enTimer) clearInterval(enTimer);
+    let step = 0;
+    const canvas = document.getElementById("enCanvas");
+    const draw = () => {
+      step++;
+      const p = clamp01(step / 18);
+      const sp = ((1 - p) * 14).toFixed(1);
+      const ruleW = Math.round(p * 26);
+      const rule = "─".repeat(ruleW);
+      const jitter = key === "C" && p < 0.7 ? ((step % 2 === 0 ? -4 : 4)) : 0;
+      canvas.innerHTML = `
+        <div class="en-line mono" style="font-size:11px;color:${cfg.color};opacity:${(0.3+p*0.7).toFixed(2)};letter-spacing:0.14em;">${cfg.sub}</div>
+        <div class="en-line mono" style="font-size:11px;color:${cfg.color};opacity:0.55;margin:4px 0;">${rule}</div>
+        <div class="en-line" style="font-size:24px;font-weight:800;color:#fff;letter-spacing:${sp}px;transform:translateX(${jitter}px);text-shadow:0 0 18px ${cfg.color}66;">${scramble(cfg.title, p)}</div>
+        <div class="en-line mono" style="font-size:11px;color:${cfg.color};opacity:0.55;margin:6px 0 8px;">${rule}</div>
+        <div class="en-line mono" style="font-size:12px;color:#e2e8f0;opacity:${clamp01((p-0.35)/0.4).toFixed(2)};">${cfg.line1}</div>
+        <div class="en-line mono" style="font-size:11.5px;color:#94a3b8;opacity:${clamp01((p-0.55)/0.4).toFixed(2)};margin-top:2px;">${cfg.line2}</div>
+      `;
+      if (step >= 20) clearInterval(enTimer);
+    };
+    draw();
+    enTimer = setInterval(draw, 55);
+  }
+  document.getElementById("enBtns").onclick = e => { const b = e.target.closest(".btn"); if (b) playEntrance(b.dataset.st); };
+  document.getElementById("enReplay").onclick = () => playEntrance(curEntrance);
+  playEntrance("A");
+
+  /* ---------- PANEL 3: TACTICAL HUD (HUD-01~06) ---------- */
+  const tacIsland = document.getElementById("tacIsland");
+  let islTimer = null;
+  function pushIsland(cls, title, sub) {
+    tacIsland.className = "tac-island mono expanded " + cls;
+    tacIsland.innerHTML = `<div>${title}</div><div class="tac-island-sub">${sub}</div>`;
+    clearTimeout(islTimer);
+    islTimer = setTimeout(() => {
+      tacIsland.className = "tac-island mono";
+      tacIsland.innerHTML = `<div>● SITE-02 待命 · 存活 18 · 04:12</div>`;
+    }, 3200);
+  }
+  document.getElementById("btnMtIsland").onclick = () => pushIsland("", "┃ 九尾狐特遣队已抵达地表", "UNIT EPSILON-11 · 12 名干员入场");
+  document.getElementById("btnNukeIsland").onclick = () => pushIsland("nuke", "┃ [!] 阿尔法核弹倒计时启动", "DETONATION IN T-89s · 撤离至地表");
+  document.getElementById("btn079Island").onclick = () => pushIsland("cyber", "┃ SCP-079 重收容区电力劫持", "SYSTEM BREACH // CAMERA LOCKOUT");
+
+  const tacScan = document.getElementById("tacScan");
+  let scanTimer = null;
+  document.getElementById("btnScanOk").onclick = () => {
+    tacScan.className = "tac-scan mono ok show";
+    tacScan.textContent = "[OK] GATE-A 权限验证通过 ██████████";
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => tacScan.classList.remove("show"), 1800);
+  };
+  document.getElementById("btnScanDeny").onclick = () => {
+    tacScan.className = "tac-scan mono deny show";
+    void tacScan.offsetWidth;
+    tacScan.classList.add("shake");
+    tacScan.textContent = "[X] 权限不足 · 需要 O5 级门禁卡";
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => tacScan.classList.remove("show"), 1800);
+  };
+
+  let hp = 100;
+  document.getElementById("btnDmg").onclick = () => {
+    hp = hp <= 22 ? 100 : hp - 24;
+    const v = document.getElementById("tacVitals");
+    v.classList.remove("v-shake"); void v.offsetWidth; v.classList.add("v-shake");
+    document.getElementById("hpNum").textContent = hp;
+    const real = document.getElementById("hpReal");
+    real.style.width = hp + "%";
+    real.style.background = hp <= 30 ? "#FB7185" : "#34D399";
+    setTimeout(() => { document.getElementById("hpGhost").style.width = hp + "%"; }, 260);
+  };
+
+  let toastCount = 0;
+  document.getElementById("btnToast").onclick = () => {
+    toastCount++;
+    const box = document.getElementById("tacToasts");
+    const item = document.createElement("div");
+    item.className = "tac-toast";
+    const msgs = ["+150 积分 · 协助收容", "设施广播：轻收容 3 分钟净化", "拾取：O5 级密钥卡"];
+    item.textContent = msgs[toastCount % msgs.length];
+    box.prepend(item);
+    while (box.children.length > 3) box.lastChild.remove();
+    setTimeout(() => item.remove(), 3400);
+  };
+
+  let progTimer = null;
+  document.getElementById("btnProg").onclick = () => {
+    const el = document.getElementById("tacProg");
+    el.classList.add("show");
+    let p = 0;
+    clearInterval(progTimer);
+    progTimer = setInterval(() => {
+      p += 0.12;
+      el.innerHTML = `技能充能  ${bar(p, 12)}  ${Math.min(100, Math.round(p * 100))}%`;
+      if (p >= 1.05) { clearInterval(progTimer); setTimeout(() => el.classList.remove("show"), 600); }
+    }, 90);
+  };
+
+  let roleTimer = null;
+  document.getElementById("btnRole").onclick = () => {
+    const el = document.getElementById("tacRole");
+    el.classList.add("show");
+    let k = 0;
+    clearInterval(roleTimer);
+    roleTimer = setInterval(() => {
+      k++;
+      const p = clamp01(k / 12);
+      el.innerHTML = `<div style="font-size:15px;font-weight:800;color:#22E8FF;">${scramble("MTF-E11 机动特遣队专家", p)}</div>
+                      <div class="mono" style="font-size:10.5px;color:#94a3b8;">BRIEFING: 重新收容全部异常个体</div>`;
+      if (k >= 28) { clearInterval(roleTimer); el.classList.remove("show"); }
+    }, 85);
+  };
+
+  /* ---------- PANEL 4: WEB MOTION-KIT DEMOS ---------- */
+  const wmMag = document.getElementById("wmMag");
+  wmMag.onmousemove = e => {
+    const r = wmMag.getBoundingClientRect();
+    const dx = (e.clientX - r.left - r.width / 2) * 0.28;
+    const dy = (e.clientY - r.top - r.height / 2) * 0.28;
+    wmMag.style.transform = `translate(${dx}px, ${dy}px)`;
+  };
+  wmMag.onmouseleave = () => { wmMag.style.transform = "translate(0,0)"; };
+
+  const wmScramble = document.getElementById("wmScramble");
+  wmScramble.onclick = () => {
+    let i = 0;
+    const target = "MOTION-KIT // READY";
+    const t = setInterval(() => {
+      i++;
+      wmScramble.textContent = scramble(target, i / 12);
+      if (i >= 12) clearInterval(t);
+    }, 45);
+  };
+
+  let liqIdx = 0;
+  const liqVals = [92, 34, 78, 100, 64];
+  document.getElementById("wmLiq").onclick = () => {
+    const v = liqVals[liqIdx++ % liqVals.length];
+    document.getElementById("wmLiqFill").style.width = v + "%";
+    document.getElementById("wmLiqVal").textContent = v + "%";
+  };
+
+  const wmShake = document.getElementById("wmShake");
+  wmShake.onclick = () => {
+    wmShake.classList.remove("v-shake"); void wmShake.offsetWidth; wmShake.classList.add("v-shake");
+  };
+})();
+</script>
+</body>
+</html>

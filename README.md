@@ -1,0 +1,75 @@
+# MotionLab SL
+
+SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
+
+游戏内插件是 **MotionLabSL v1.1.0**（LabAPI 1.1.7，零第三方硬依赖）。检测到 HintServiceMeow 时走独立图层；没有时装原生 `SendHint` 合成器。
+
+总览页（浏览器打开即可切换四套系列）：[`ui-showcase-hub.html`](ui-showcase-hub.html)
+
+## 仓库里有什么
+
+| 系列 | 编号 | 内容 | 从这里看 |
+| --- | --- | --- | --- |
+| SAMSARA | `SM-01`–`SM-05` | 轮回 49 秒剧场 HUD：神经唤醒、战甲装配、气密自检、轨道投放、大气再入 | [`samsara-master-ui.html`](scpsl-motion-plugin/samsara-master-ui.html) |
+| ENTRANCE | `EN-A`–`EN-D` | 阵营入场：机密档案、战术空降、异常故障、宽银幕极简 | [`entrance-ui-studio.html`](scpsl-motion-plugin/entrance-ui-studio.html) |
+| TACTICAL | `HUD-01`–`HUD-06` | 日常实战：灵动岛、门禁扫描、角色简报、残影血条、堆叠通知、技能读条 | [`hud-simulator.html`](scpsl-motion-plugin/hud-simulator.html) |
+| WEB-MOTION | `WM-01`–`WM-06` | 36 个网页微动效，外加零依赖 `motion-kit` | [`index.html`](index.html) |
+
+战甲时间轴对齐预览：[`armor-rig-hud-preview.html`](scpsl-motion-plugin/armor-rig-hud-preview.html)
+
+## SAMSARA · 轮回剧场
+
+双侧 HUD，屏幕中心留给 3D。配色锁定青 / 战甲蓝 / 陶瓷白 / 钛灰。
+
+| 编号 | 名称 | 时间 |
+| --- | --- | --- |
+| `SM-01` | 突触神经唤醒 Neural Boot | 0.0–2.5s |
+| `SM-02` | 战甲装配与电弧点火 Armor Assembly & Weld | 2.5–21.8s |
+| `SM-03` | 面罩气密自检 Hermetic Visor Check | 21.8–30.7s |
+| `SM-04` | 轨道空间站与投放 POD-01 & ORBITAL-07 | 30.7–38.5s |
+| `SM-05` | 大气再入黑障与触地白光 Atmospheric Drop & P.E.C. | 38.5–49.3s |
+
+词库与跨插件对接：[`SAMSARA_UI_SPEC.md`](scpsl-motion-plugin/SAMSARA_UI_SPEC.md)
+
+## ENTRANCE · 阵营入场
+
+| 编号 | 名称 | 适合 |
+| --- | --- | --- |
+| `EN-A` | 机密档案解封 Classified Dossier | 科学家 / 警卫 / D 级 |
+| `EN-B` | 特遣队战术空降 MTF Tactical Drop | 九尾狐 / 混沌 |
+| `EN-C` | 异常失效故障态 Containment Glitch | SCP |
+| `EN-D` | 宽银幕极简大字 Widescreen Minimal | 全阵营电影风 |
+
+## TACTICAL · 日常 HUD
+
+| 编号 | 名称 | 进服测试 |
+| --- | --- | --- |
+| `HUD-01` | 顶部物理灵动岛 | `.motion test island` / `nuke` / `079` |
+| `HUD-02` | 门禁生物扫描 | `.motion test ok` / `deny` |
+| `HUD-03` | 角色解码简报 | `.motion test role` |
+| `HUD-04` | 战术残影血条 | `.motion test dmg` |
+| `HUD-05` | 右侧堆叠通知 | `.motion test toast` |
+| `HUD-06` | 通用技能读条 | `.motion test prog` |
+
+剧场连播：`.motion samsara`，或 `visor` / `orbital` / `drop`。档位：`.motion full` / `minimal` / `off`。
+
+其他插件通过 `MotionLabApi` 调用。用法见 [`API_USAGE.md`](scpsl-motion-plugin/release/API_USAGE.md)。
+
+## WEB-MOTION · 36 个微动效
+
+| 编号 | 分组 |
+| --- | --- |
+| `WM-01` | 按钮触控 01–06 |
+| `WM-02` | 灵动形态 07–12 |
+| `WM-03` | AI 与前沿 13–18 |
+| `WM-04` | 数据物理 19–24 |
+| `WM-05` | 表单微细节 25–30 |
+| `WM-06` | 导航与氛围 31–36 |
+
+可复用套件在 [`motion-kit/`](motion-kit/)。工具与提示词见 [`AI_UI_MOTION_GUIDE.md`](AI_UI_MOTION_GUIDE.md)。
+
+## 放进服务器
+
+成品：[`scpsl-motion-plugin/release/MotionLabSL.dll`](scpsl-motion-plugin/release/MotionLabSL.dll)
+
+放到 `LabAPI/plugins/global/`，重启服务端。编译与安装步骤见 [`BUILD_AND_INSTALL.md`](scpsl-motion-plugin/BUILD_AND_INSTALL.md)。架构说明见 [`DESIGN.md`](scpsl-motion-plugin/DESIGN.md)。

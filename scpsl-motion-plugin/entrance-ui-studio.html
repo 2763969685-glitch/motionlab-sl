@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    color: var(--foreground, #f1f5f9);
+  }
+
+  /* Top Style Selector */
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 580px) { .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .scard {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: var(--card, rgba(255,255,255,0.04));
+    color: var(--foreground, #f1f5f9);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 180ms var(--ease-out);
+  }
+  .scard:hover { border-color: var(--primary, #6366f1); }
+  .scard.on {
+    border-color: var(--primary, #6366f1);
+    background: var(--secondary, rgba(99,102,241,0.16));
+    box-shadow: 0 0 0 1px rgba(99,102,241,0.35);
+  }
+  .scard-k { font-size: 10px; font-weight: 700; color: var(--primary, #818cf8); font-family: var(--font-mono, monospace); }
+  .scard-t { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+  .scard-d { font-size: 10.5px; color: var(--muted-foreground, #94a3b8); margin-top: 2px; }
+
+  /* SCP:SL Simulated 16:9 Stage */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 368px;
+    border-radius: var(--radius, 14px);
+    overflow: hidden;
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background:
+      radial-gradient(circle at 50% 48%, rgba(24, 34, 52, 0.55), rgba(5, 7, 12, 0.98) 74%),
+      linear-gradient(180deg, #070a10 0%, #0c121d 50%, #05070b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .stage::before {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px);
+  }
+  .stage-corridor {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.28;
+  }
+  .stage-hud-top {
+    position: absolute; top: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px; color: #94a3b8; z-index: 4;
+  }
+  .pill-tag {
+    background: rgba(6, 9, 14, 0.72); border: 1px solid rgba(255,255,255,0.1);
+    padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* Vanilla HP bar reference at bottom-left */
+  .vanilla-hp {
+    position: absolute; left: 14px; bottom: 12px; z-index: 3;
+    width: 128px; height: 18px; border-radius: 2px;
+    background: rgba(180, 92, 16, 0.55); border: 1px solid rgba(234, 138, 46, 0.65);
+    display: grid; place-items: center;
+    font-size: 10.5px; font-weight: 700; color: rgba(255,220,180,0.85);
+    pointer-events: none;
+  }
+
+  /* Crosshair reference */
+  .crosshair {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%,-50%);
+    width: 10px; height: 10px; opacity: 0.25; pointer-events: none;
+  }
+  .crosshair::before, .crosshair::after { content: ""; position: absolute; background: #fff; }
+  .crosshair::before { left: 4.5px; top: 0; width: 1px; height: 10px; }
+  .crosshair::after { top: 4.5px; left: 0; height: 1px; width: 10px; }
+
+  /* Rendered TMP Entrance Canvas */
+  .tmp-layer {
+    position: relative;
+    z-index: 6;
+    width: 90%;
+    text-align: center;
+    line-height: 1.38;
+    pointer-events: none;
+    transform: translateY(10px);
+  }
+  .tmp-line { white-space: pre; overflow: hidden; }
+  .mono { font-family: var(--font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace); }
+
+  /* Progress timeline bar at bottom of stage */
+  .timeline {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: rgba(255,255,255,0.06); z-index: 8;
+  }
+  .timeline-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #6366f1, #22d3ee);
+  }
+
+  /* Bottom Bar: Factions + Playback + Metrics */
+  .bar {
+    margin-top: 10px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: var(--card, rgba(255,255,255,0.04));
+    color: var(--muted-foreground, #94a3b8);
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all 150ms;
+  }
+  .chip:hover { color: var(--foreground, #fff); }
+  .chip.on { background: var(--primary, #6366f1); color: #fff; border-color: transparent; }
+  .play-btn {
+    border: none;
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    color: #fff; font-size: 12px; font-weight: 700;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    transition: transform 130ms var(--ease-spring);
+  }
+  .play-btn:active { transform: scale(0.95); }
+
+  /* Spec strip */
+  .spec-strip {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(148,163,184,0.18));
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; color: var(--muted-foreground, #94a3b8);
+  }
+  .spec-strip strong { color: var(--foreground, #f1f5f9); }
+</style>
+</head>
+<body>
+  <!-- 4 Entrance UI Style Cards -->
+  <div class="style-grid" id="styleGrid">
+    <button class="scard on" data-style="dossier">
+      <div class="scard-k">STYLE A · 推荐</div>
+      <div class="scard-t">机密档案解封</div>
+      <div class="scard-d">激光中线展开 + 字距收缩 + 错峰任务</div>
+    </button>
+    <button class="scard" data-style="tactical">
+      <div class="scard-k">STYLE B · 军事</div>
+      <div class="scard-t">特遣队战术空降</div>
+      <div class="scard-d">瞄准括号锁紧 + 扫频进度条 + 战术代码</div>
+    </button>
+    <button class="scard" data-style="breach">
+      <div class="scard-k">STYLE C · SCP</div>
+      <div class="scard-t">异常失效故障态</div>
+      <div class="scard-d">高危脉冲 + 故障微抖 + 乱码解码锁定</div>
+    </button>
+    <button class="scard" data-style="cinematic">
+      <div class="scard-k">STYLE D · 电影</div>
+      <div class="scard-t">宽银幕极简大字</div>
+      <div class="scard-d">大字距英文代号滑入 + 零遮挡高级感</div>
+    </button>
+  </div>
+
+  <!-- Live 1:1 SCP:SL TMP Entrance Preview Stage -->
+  <div class="stage" id="stage">
+    <svg class="stage-corridor" viewBox="0 0 728 368" preserveAspectRatio="none">
+      <polygon points="0,0 230,96 230,272 0,368" fill="none" stroke="#64748b" stroke-width="1"/>
+      <polygon points="728,0 498,96 498,272 728,368" fill="none" stroke="#64748b" stroke-width="1"/>
+      <rect x="230" y="96" width="268" height="176" fill="none" stroke="#475569" stroke-width="1.2"/>
+    </svg>
+
+    <div class="stage-hud-top">
+      <span class="pill-tag" id="hudLeft">TMP 100% 兼容 · 0 深色 mark · 0 缺字方块</span>
+      <span class="pill-tag" id="hudRight">12 Hz 真实游戏采样 · 0.0s / 4.2s</span>
+    </div>
+
+    <div class="crosshair"></div>
+    <div class="vanilla-hp">100 HP</div>
+
+    <div class="tmp-layer" id="tmpLayer"></div>
+
+    <div class="timeline"><div class="timeline-fill" id="tlFill"></div></div>
+  </div>
+
+  <!-- Faction & Playback Controls -->
+  <div class="bar">
+    <div class="group" id="roleGroup">
+      <button class="chip on" data-role="mtf">九尾狐指挥官</button>
+      <button class="chip" data-role="chaos">混沌分裂者</button>
+      <button class="chip" data-role="scp">SCP-096</button>
+      <button class="chip" data-role="classd">D级人员</button>
+      <button class="chip" data-role="sci">科学家</button>
+    </div>
+    <div class="group">
+      <button class="chip on" data-hz="12" id="btnHz12">12Hz 实机</button>
+      <button class="chip" data-hz="60" id="btnHz60">60Hz 对比</button>
+      <button class="play-btn" id="btnReplay">▶ 重播入场</button>
+    </div>
+  </div>
+
+  <!-- Live Technical Spec -->
+  <div class="spec-strip">
+    <span id="specDesc"><strong>风格 A · 机密档案解封</strong>：用 TMP 原生 <code>&lt;cspace&gt;</code> 字距收缩 + 对称横线展开 + 乱码解码，既有电影感又不挡准星。</span>
+    <span class="mono" id="specBytes">TMP 载荷：~580 B / 帧</span>
+  </div>
+
+<script>
+const ROLES = {
+  mtf: {
+    code: 'NTF // EPSILON-11',
+    unit: 'CLEARANCE LVL-4  |  UNIT: NINE-TAILED FOX',
+    title: '九尾狐 · 指挥官',
+    accent: '#38BDF8',
+    sub: '#BAE6FD',
+    threat: 'SQUAD: 08  |  DROP: GATE-B',
+    objs: ['护送设施内所有科学家安全撤离至地表', '收容或清除重收容区内的全部异常实体'],
+    brief: 'CASSIE // 加密战术链路已接通，祝行动顺利。'
+  },
+  chaos: {
+    code: 'CHAOS // INSURGENCY',
+    unit: 'UNREGISTERED SIGNAL  |  SURFACE BREACH',
+    title: '混沌分裂者 · 突击手',
+    accent: '#10B981',
+    sub: '#A7F3D0',
+    threat: 'CELL: DELTA  |  DROP: GATE-A',
+    objs: ['突破基金会防线，营救并护送 D级人员逃生', '压制九尾狐特遣队并夺取高危异常物品'],
+    brief: '加密电台 // 基金会控制已崩溃，自由行动。'
+  },
+  scp: {
+    code: 'ANOMALY // SCP-096',
+    unit: 'OBJECT CLASS: EUCLID  |  THREAT: CRITICAL',
+    title: 'SCP-096 · 羞涩的人',
+    accent: '#FB7185',
+    sub: '#FECDD3',
+    threat: 'CONTAINMENT STATUS: BREACHED',
+    objs: ['清除所有目击你面部的目标，无视一切掩体', '与其他异常实体协同封锁地表撤离通道'],
+    brief: '收容警报 // 设施封锁已失效，狩猎开始。'
+  },
+  classd: {
+    code: 'SUBJECT // CLASS-D',
+    unit: 'SECTOR: LCZ-CELL  |  STATUS: UNARMED',
+    title: 'D级人员 · 测试对象',
+    accent: '#F59E0B',
+    sub: '#FDE68A',
+    threat: 'PRIORITY: SURVIVE & ESCAPE',
+    objs: ['搜寻门禁卡并升级权限，尽快离开轻收容区', '躲避安保与 SCP，寻找混沌分裂者接应'],
+    brief: '机密频道 // 记住，混沌分裂者是你的盟友。'
+  },
+  sci: {
+    code: 'RESEARCH // SCIENTIST',
+    unit: 'CLEARANCE LVL-2  |  SECTOR: LCZ-LAB',
+    title: '基金会科学家',
+    accent: '#FDE047',
+    sub: '#FEF9C3',
+    threat: 'PRIORITY: EVACUATION',
+    objs: ['利用自带门禁卡快速撤离轻收容区', '配合设施警卫与九尾狐特遣队撤往地表'],
+    brief: 'CASSIE // 优先保障高价值研究数据安全。'
+  }
+};
+
+const SPECS = {
+  dossier: '<strong>风格 A · 机密档案解封</strong>：利用 TMP <code>&lt;cspace&gt;</code> 字距由宽收紧 + 对称激光分割线展开 + 乱码解码，最贴合 SCP 基金会世界观。',
+  tactical: '<strong>风格 B · 特遣队战术空降</strong>：瞄准括号 <code>[  ]</code> 向内收紧 + 8 阶方块加载条扫满 + 战术编号逐行切入，适合 MTF / 混沌增援。',
+  breach: '<strong>风格 C · 异常失效故障态</strong>：红色高危脉冲 + 故障微抖（<code>HorizontalShake</code>）+ 高频乱码锁定，适合 SCP 阵营或全服事件。',
+  cinematic: '<strong>风格 D · 宽银幕极简大字</strong>：大片级超宽英文代号字距滑入 + 细线展开 + 零遮挡排版，竞技党最爱。'
+};
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*+';
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const easeOutExpo = t => { t = clamp01(t); return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); };
+const dampedShake = (t, cyc = 4) => { t = clamp01(t); return Math.sin(t * Math.PI * 2 * cyc) * (1 - t) * (1 - t); };
+
+function scramble(text, p, seed) {
+  p = clamp01(p);
+  if (p >= 1) return text;
+  const rev = Math.floor(p * text.length);
+  return text.split('').map((c, i) => {
+    if (c === ' ' || i < rev) return c;
+    return GLYPHS[Math.abs((i * 31 + seed * 17)) % GLYPHS.length];
+  }).join('');
+}
+
+function makeBar(p, n = 12) {
+  p = clamp01(p);
+  const ex = p * n;
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    if (i + 0.65 <= ex) out += '█';
+    else if (i + 0.15 <= ex) out += '▓';
+    else out += '░';
+  }
+  return out;
+}
+
+let curStyle = 'dossier';
+let curRole = 'mtf';
+let hz = 12;
+let elapsed = 0;
+let seed = 0;
+let timer = null;
+const DURATION = 4.2;
+
+const layer = document.getElementById('tmpLayer');
+const tlFill = document.getElementById('tlFill');
+const hudRight = document.getElementById('hudRight');
+const specDesc = document.getElementById('specDesc');
+const specBytes = document.getElementById('specBytes');
+
+function renderFrame() {
+  const r = ROLES[curRole];
+  const t = elapsed;
+  const masterA = t > 3.5 ? clamp01(1 - (t - 3.5) / 0.7) : 1;
+  const pLine = easeOutExpo(t / 0.55);
+  const pTitle = easeOutExpo(t / 0.75);
+  const segs = Math.max(2, Math.round(pLine * 22));
+  const rule = '─'.repeat(segs);
+
+  let html = '';
+  let byteEst = 540;
+
+  if (curStyle === 'dossier') {
+    const cs = (0.42 * (1 - pTitle) + 0.04).toFixed(3);
+    const title = scramble(r.title, t / 0.62, seed);
+    const o0 = easeOutExpo((t - 0.55) / 0.35);
+    const o1 = easeOutExpo((t - 0.72) / 0.35);
+    const tp = clamp01((t - 1.05) / 1.35);
+    const brief = r.brief.slice(0, Math.floor(tp * r.brief.length)) + (tp > 0 && tp < 1 && (seed % 2 === 0) ? '_' : '');
+    html = `
+      <div class="tmp-line mono" style="font-size:11px;letter-spacing:0.14em;color:${r.accent};opacity:${masterA * pLine}">[ ${r.unit} ]</div>
+      <div class="tmp-line mono" style="font-size:11px;color:${r.accent};opacity:${masterA * 0.65};margin:2px 0 6px">${rule}</div>
+      <div class="tmp-line" style="font-size:27px;font-weight:800;color:#fff;letter-spacing:${cs}em;opacity:${masterA};text-shadow:0 0 18px ${r.accent}55">${title}</div>
+      <div class="tmp-line mono" style="font-size:11px;color:${r.accent};opacity:${masterA * 0.65};margin:6px 0 10px">${rule}</div>
+      <div class="tmp-line" style="font-size:13px;color:#e2e8f0;opacity:${masterA * o0};transform:translateY(${(1-o0)*8}px)"><span style="color:${r.accent}">┃</span>  ${r.objs[0]}</div>
+      <div class="tmp-line" style="font-size:13px;color:#e2e8f0;opacity:${masterA * o1};transform:translateY(${(1-o1)*8}px);margin-top:3px"><span style="color:${r.accent}">┃</span>  ${r.objs[1]}</div>
+      <div class="tmp-line mono" style="font-size:11.5px;color:#94a3b8;opacity:${masterA};margin-top:10px;min-height:16px">${brief}</div>
+    `;
+    byteEst = 610;
+  } else if (curStyle === 'tactical') {
+    const gap = Math.round((1 - pTitle) * 44);
+    const barP = easeOutExpo(t / 0.85);
+    const pct = Math.round(barP * 100);
+    const o0 = easeOutExpo((t - 0.6) / 0.35);
+    const o1 = easeOutExpo((t - 0.78) / 0.35);
+    html = `
+      <div class="tmp-line mono" style="font-size:11px;color:${r.accent};opacity:${masterA}">[ SYNC ${makeBar(barP, 10)} ${pct}% ]  ${r.threat}</div>
+      <div class="tmp-line" style="margin:10px 0 8px;opacity:${masterA}">
+        <span class="mono" style="font-size:26px;color:${r.accent};margin-right:${gap + 10}px">[</span>
+        <span style="font-size:26px;font-weight:800;color:#fff">${scramble(r.title, t / 0.5, seed)}</span>
+        <span class="mono" style="font-size:26px;color:${r.accent};margin-left:${gap + 10}px">]</span>
+      </div>
+      <div class="tmp-line mono" style="font-size:11px;color:${r.sub};letter-spacing:0.18em;opacity:${masterA * 0.9};margin-bottom:10px">${r.code}</div>
+      <div class="tmp-line" style="font-size:12.5px;color:#e2e8f0;opacity:${masterA * o0}"><span class="mono" style="color:${r.accent}">[01]</span> ${r.objs[0]}</div>
+      <div class="tmp-line" style="font-size:12.5px;color:#e2e8f0;opacity:${masterA * o1};margin-top:3px"><span class="mono" style="color:${r.accent}">[02]</span> ${r.objs[1]}</div>
+    `;
+    byteEst = 590;
+  } else if (curStyle === 'breach') {
+    const glitch = t < 0.55 ? dampedShake(t / 0.55, 5) * 16 : 0;
+    const pulse = 0.55 + 0.45 * Math.sin(t * 9);
+    const title = scramble(r.title, t / 0.72, seed);
+    const tp = clamp01((t - 0.85) / 1.4);
+    const brief = r.brief.slice(0, Math.floor(tp * r.brief.length)) + (tp > 0 && tp < 1 && (seed % 2 === 0) ? '_' : '');
+    const col = curRole === 'scp' ? '#FB7185' : r.accent;
+    html = `
+      <div class="tmp-line mono" style="font-size:11.5px;font-weight:700;color:${col};opacity:${masterA * pulse};letter-spacing:0.12em">[ ! ]  SIGNAL OVERRIDE // ${r.code}  [ ! ]</div>
+      <div class="tmp-line" style="font-size:29px;font-weight:900;color:${col};opacity:${masterA};transform:translateX(${glitch.toFixed(1)}px);margin:10px 0 6px;text-shadow:0 0 20px ${col}66">${title}</div>
+      <div class="tmp-line mono" style="font-size:11px;color:#cbd5e1;opacity:${masterA * pLine};margin-bottom:10px">${'▓'.repeat(Math.round(pLine*8))}  ${r.unit}  ${'▓'.repeat(Math.round(pLine*8))}</div>
+      <div class="tmp-line" style="font-size:12.5px;color:#f1f5f9;opacity:${masterA * easeOutExpo((t-0.6)/0.35)}">> ${r.objs[0]}</div>
+      <div class="tmp-line mono" style="font-size:11.5px;color:${col};opacity:${masterA * 0.9};margin-top:10px;min-height:16px">${brief}</div>
+    `;
+    byteEst = 560;
+  } else {
+    const cs = (0.58 * (1 - easeOutExpo(t / 1.1)) + 0.24).toFixed(3);
+    const subA = easeOutExpo((t - 0.5) / 0.55);
+    const lineW = '─'.repeat(Math.max(2, Math.round(pLine * 28)));
+    html = `
+      <div class="tmp-line mono" style="font-size:11.5px;color:${r.accent};letter-spacing:${cs}em;opacity:${masterA * pLine};margin-bottom:8px">${r.code}</div>
+      <div class="tmp-line" style="font-size:30px;font-weight:800;color:#ffffff;letter-spacing:0.08em;opacity:${masterA * pTitle}">${r.title}</div>
+      <div class="tmp-line mono" style="font-size:10px;color:#64748b;opacity:${masterA * 0.8};margin:9px 0">${lineW}</div>
+      <div class="tmp-line" style="font-size:12.5px;color:#cbd5e1;opacity:${masterA * subA}">${r.objs[0]}</div>
+      <div class="tmp-line mono" style="font-size:11px;color:#64748b;opacity:${masterA * subA};margin-top:6px">${r.brief}</div>
+    `;
+    byteEst = 440;
+  }
+
+  layer.innerHTML = html;
+  tlFill.style.width = `${(clamp01(t / DURATION) * 100).toFixed(1)}%`;
+  hudRight.textContent = `${hz} Hz ${hz===12?'实机采样':'对比预览'} · ${t.toFixed(1)}s / ${DURATION.toFixed(1)}s`;
+  specDesc.innerHTML = SPECS[curStyle];
+  specBytes.textContent = `TMP 载荷：~${byteEst} B / 帧`;
+}
+
+function play(startAt = 0) {
+  clearInterval(timer);
+  elapsed = startAt;
+  seed = 0;
+  renderFrame();
+  const dt = 1 / hz;
+  timer = setInterval(() => {
+    seed++;
+    elapsed += dt;
+    if (elapsed > DURATION + 0.35) elapsed = 0;
+    renderFrame();
+  }, 1000 / hz);
+}
+
+document.getElementById('styleGrid').onclick = e => {
+  const c = e.target.closest('.scard'); if (!c) return;
+  document.querySelectorAll('.scard').forEach(x => x.classList.remove('on'));
+  c.classList.add('on');
+  curStyle = c.dataset.style;
+  play(0);
+};
+document.getElementById('roleGroup').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  document.querySelectorAll('#roleGroup .chip').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  curRole = b.dataset.role;
+  play(0);
+};
+document.getElementById('btnHz12').onclick = () => {
+  hz = 12;
+  document.getElementById('btnHz12').classList.add('on');
+  document.getElementById('btnHz60').classList.remove('on');
+  play(0);
+};
+document.getElementById('btnHz60').onclick = () => {
+  hz = 60;
+  document.getElementById('btnHz60').classList.add('on');
+  document.getElementById('btnHz12').classList.remove('on');
+  play(0);
+};
+document.getElementById('btnReplay').onclick = () => play(0);
+
+// Start at 1.4s on initial load so static preview shows the full entrance peak, then loops cleanly
+play(1.4);
+</script>
+</body>
+</html>

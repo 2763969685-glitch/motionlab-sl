@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif);
+    color: var(--foreground, #f1f5f9);
+  }
+
+  /* Viewport representing SCP:SL in-game screen */
+  .viewport {
+    position: relative;
+    width: 100%;
+    height: 418px;
+    border-radius: var(--radius, 14px);
+    overflow: hidden;
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background:
+      radial-gradient(circle at 50% 44%, rgba(30, 41, 59, 0.45), rgba(4, 6, 10, 0.96) 72%),
+      repeating-linear-gradient(90deg, rgba(148,163,184,0.035) 0 1px, transparent 1px 44px),
+      linear-gradient(180deg, #090d14 0%, #0d131d 48%, #07090e 100%);
+    user-select: none;
+  }
+  .viewport.warhead-tint::after {
+    content: "";
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(244, 63, 94, 0.28));
+    animation: warheadPulse 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes warheadPulse { from { opacity: 0.35; } to { opacity: 0.95; } }
+
+  /* Subtle HCZ corridor perspective lines */
+  .corridor {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.32;
+  }
+
+  /* Telemetry corner */
+  .telemetry {
+    position: absolute; top: 10px; left: 12px; z-index: 5;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px; color: #94a3b8;
+    background: rgba(6, 9, 14, 0.72); border: 1px solid rgba(255,255,255,0.09);
+    padding: 4px 8px; border-radius: 7px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tel-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+
+  .quality-tag {
+    position: absolute; top: 10px; right: 12px; z-index: 5;
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px; color: #94a3b8;
+    background: rgba(6, 9, 14, 0.72); border: 1px solid rgba(255,255,255,0.09);
+    padding: 4px 8px; border-radius: 7px;
+  }
+
+  /* Crosshair */
+  .crosshair {
+    position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; pointer-events: none; opacity: 0.55;
+  }
+  .crosshair::before, .crosshair::after {
+    content: ""; position: absolute; background: rgba(248, 250, 252, 0.85);
+  }
+  .crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+  .crosshair::after { top: 6px; left: 0; height: 2px; width: 14px; }
+
+  /* 1. Top Dynamic Island HUD (HSM Slot Y=42) */
+  .island-wrap {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    z-index: 10; display: flex; flex-direction: column; align-items: center;
+  }
+  .island {
+    background: rgba(7, 9, 15, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 6px 14px;
+    min-width: 168px;
+    text-align: center;
+    color: #f8fafc;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    transition: all 420ms var(--ease-spring);
+  }
+  .island.expanded {
+    min-width: 288px;
+    border-radius: 16px;
+    padding: 9px 18px;
+  }
+  .island.warhead { border-color: rgba(244, 63, 94, 0.65); background: rgba(28, 7, 13, 0.92); }
+  .island.breach { border-color: rgba(34, 211, 238, 0.65); background: rgba(6, 20, 28, 0.92); }
+  .island.mtf { border-color: rgba(56, 189, 248, 0.65); background: rgba(7, 16, 30, 0.92); }
+  .island-main { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .island-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; animation: pdot 1s ease-in-out infinite alternate; }
+  @keyframes pdot { from { transform: scale(0.8); opacity: 0.6; } to { transform: scale(1.25); opacity: 1; } }
+
+  /* 2. Keycard Biometric Scan (HSM Slot Y=675, below crosshair) */
+  .keycard-slot {
+    position: absolute; left: 50%; top: 57%; transform: translateX(-50%);
+    z-index: 12; pointer-events: none;
+  }
+  .kc-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 13px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-spring);
+    white-space: nowrap;
+  }
+  .kc-badge.show { opacity: 1; transform: translateY(0); }
+  .kc-badge.ok {
+    background: rgba(6, 28, 20, 0.9); border: 1px solid rgba(16, 185, 129, 0.55); color: #34d399;
+  }
+  .kc-badge.deny {
+    background: rgba(34, 8, 14, 0.92); border: 1px solid rgba(244, 63, 94, 0.65); color: #fb7185;
+  }
+  .kc-badge.shake { animation: kcShake 420ms cubic-bezier(.36,.07,.19,.97); }
+  @keyframes kcShake {
+    10%,90% { transform: translateX(-3px); }
+    20%,80% { transform: translateX(6px); }
+    30%,50%,70% { transform: translateX(-9px); }
+    40%,60% { transform: translateX(9px); }
+  }
+  .sub-bar { font-family: var(--font-mono, monospace); letter-spacing: -1px; font-size: 12px; }
+
+  /* 3. Role Scramble & Stagger Briefing (HSM Slot Y=800) */
+  .role-slot {
+    position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+    text-align: center; z-index: 11; width: 420px; max-width: 90%;
+    pointer-events: none;
+    transition: opacity 380ms var(--ease-out);
+    opacity: 0;
+  }
+  .role-slot.show { opacity: 1; }
+  .role-title {
+    font-size: 20px; font-weight: 800; letter-spacing: 0.04em; color: #38bdf8;
+    text-shadow: 0 2px 16px rgba(56, 189, 248, 0.45);
+    margin-bottom: 5px;
+  }
+  .role-obj {
+    font-size: 11.5px; color: #e2e8f0; margin: 2px 0;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 320ms var(--ease-out), transform 360ms var(--ease-spring);
+  }
+  .role-obj.in { opacity: 1; transform: translateY(0); }
+  .role-brief {
+    margin-top: 6px; font-size: 10.5px; color: #94a3b8;
+    font-family: var(--font-mono, monospace);
+    min-height: 15px;
+  }
+
+  /* 4. Bottom-Left Tactical Vitals with Delayed Trail & Damage Shake */
+  .vitals {
+    position: absolute; left: 16px; bottom: 14px; z-index: 9;
+    width: 196px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(7, 10, 16, 0.82); border: 1px solid rgba(255,255,255,0.1);
+  }
+  .vitals.dmg { border-color: rgba(244, 63, 94, 0.7); animation: kcShake 380ms ease-out; }
+  .v-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; margin-bottom: 4px; }
+  .v-hp { font-family: var(--font-mono, monospace); font-size: 15px; font-weight: 800; color: #f8fafc; }
+  .v-bar-wrap { position: relative; height: 8px; border-radius: 4px; background: rgba(148,163,184,0.18); overflow: hidden; }
+  .v-trail {
+    position: absolute; inset: 0 auto 0 0; width: 100%; background: #f8fafc; opacity: 0.78;
+    transition: width 680ms var(--ease-out) 160ms;
+  }
+  .v-fill {
+    position: absolute; inset: 0 auto 0 0; width: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 160ms var(--ease-out), background 240ms;
+  }
+  .v-fill.low { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+  .v-sub { font-size: 10px; color: #94a3b8; margin-top: 5px; display: flex; justify-content: space-between; font-family: var(--font-mono, monospace); }
+
+  /* 5. SSS F4 Tactical Command Palette Overlay */
+  .sss-overlay {
+    position: absolute; inset: 0; z-index: 20;
+    background: rgba(4, 6, 12, 0.58); backdrop-filter: blur(4px);
+    display: grid; place-items: center;
+    opacity: 0; pointer-events: none; transition: opacity 220ms;
+  }
+  .sss-overlay.open { opacity: 1; pointer-events: auto; }
+  .sss-panel {
+    width: 316px; border-radius: 14px; background: rgba(13, 17, 27, 0.96);
+    border: 1px solid rgba(148,163,184,0.24); padding: 13px; color: #f1f5f9;
+    transform: scale(0.92) translateY(8px); transition: transform 320ms var(--ease-spring);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.65);
+  }
+  .sss-overlay.open .sss-panel { transform: scale(1) translateY(0); }
+  .sss-tabs {
+    position: relative; display: flex; padding: 3px; border-radius: 9px;
+    background: rgba(255,255,255,0.05); margin: 8px 0 10px;
+  }
+  .sss-ind {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 6px;
+    background: #6366f1; transition: transform 360ms var(--ease-spring), width 360ms var(--ease-spring);
+  }
+  .sss-tab {
+    flex: 1; position: relative; z-index: 1; border: none; background: transparent;
+    color: #94a3b8; font-size: 11.5px; font-weight: 600; padding: 5px 0; cursor: pointer;
+  }
+  .sss-tab.on { color: #fff; }
+  .sss-body { font-size: 11.5px; color: #cbd5e1; min-height: 76px; }
+
+  /* Control Dock Below Viewport */
+  .controls {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 580px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cbtn {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: var(--card, rgba(255,255,255,0.04));
+    color: var(--foreground, #f1f5f9);
+    border-radius: 10px; padding: 8px 10px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    text-align: left; display: flex; align-items: center; gap: 7px;
+    transition: transform 140ms var(--ease-spring), border-color 180ms, background 180ms;
+  }
+  .cbtn:hover { border-color: var(--primary, #6366f1); background: var(--secondary, rgba(99,102,241,0.12)); }
+  .cbtn:active { transform: scale(0.96); }
+
+  .meta-bar {
+    margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 11.5px; color: var(--muted-foreground, #94a3b8);
+  }
+  .fps-pills { display: inline-flex; gap: 5px; }
+  .fp {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: var(--card, rgba(255,255,255,0.04));
+    color: var(--muted-foreground, #94a3b8);
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .fp.on { background: var(--primary, #6366f1); color: #fff; border-color: transparent; }
+</style>
+</head>
+<body>
+  <div class="viewport" id="vp">
+    <!-- Subtle HCZ hallway SVG backdrop -->
+    <svg class="corridor" viewBox="0 0 728 418" preserveAspectRatio="none">
+      <polygon points="0,0 240,120 240,300 0,418" fill="none" stroke="#64748b" stroke-width="1"/>
+      <polygon points="728,0 488,120 488,300 728,418" fill="none" stroke="#64748b" stroke-width="1"/>
+      <rect x="240" y="120" width="248" height="180" fill="none" stroke="#475569" stroke-width="1.2"/>
+      <line x1="364" y1="120" x2="364" y2="300" stroke="#334155" stroke-width="1"/>
+    </svg>
+
+    <div class="telemetry">
+      <span class="tel-dot"></span>
+      <span id="telText">HSM Sync · 12 Hz · Idle 0 B/s</span>
+    </div>
+    <div class="quality-tag" id="qualTag">Motion: FULL · Site-02 HCZ</div>
+    <div class="crosshair"></div>
+
+    <!-- 1. Top Dynamic Island -->
+    <div class="island-wrap">
+      <div class="island" id="island">
+        <div class="island-main" id="islandMain">
+          <span class="pulse-dot" style="background:#10b981"></span>
+          <span>08:42  │  存活 14</span>
+        </div>
+        <div class="island-sub" id="islandSub" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- 2. Keycard Scan below crosshair -->
+    <div class="keycard-slot">
+      <div class="kc-badge" id="kcBadge"></div>
+    </div>
+
+    <!-- 3. Role Scramble & Stagger Reveal -->
+    <div class="role-slot" id="roleSlot">
+      <div class="role-title" id="roleTitle"></div>
+      <div class="role-obj" id="obj0"></div>
+      <div class="role-obj" id="obj1"></div>
+      <div class="role-obj" id="obj2"></div>
+      <div class="role-brief" id="roleBrief"></div>
+    </div>
+
+    <!-- 4. Tactical Vitals -->
+    <div class="vitals" id="vitals">
+      <div class="v-row">
+        <span style="color:#94a3b8;font-weight:600">HP · 生命值</span>
+        <span class="v-hp" id="hpVal">100</span>
+      </div>
+      <div class="v-bar-wrap">
+        <div class="v-trail" id="hpTrail"></div>
+        <div class="v-fill" id="hpFill"></div>
+      </div>
+      <div class="v-sub">
+        <span id="subBlocks">████████████</span>
+        <span>AHP 25</span>
+      </div>
+    </div>
+
+    <!-- 5. SSS F4 Command Palette -->
+    <div class="sss-overlay" id="sssOv">
+      <div class="sss-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:12.5px">⌨ MotionLab 战术面板 (F4 · SSS)</strong>
+          <button class="fp" id="sssClose">ESC</button>
+        </div>
+        <div class="sss-tabs" id="sssTabs">
+          <div class="sss-ind" id="sssInd"></div>
+          <button class="sss-tab on" data-t="0">动效档位</button>
+          <button class="sss-tab" data-t="1">对局统计</button>
+          <button class="sss-tab" data-t="2">插件状态</button>
+        </div>
+        <div class="sss-body" id="sssBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Trigger Buttons -->
+  <div class="controls">
+    <button class="cbtn" id="btnMtf">🚁 MTF 增援灵动岛</button>
+    <button class="cbtn" id="btnNuke">☢ 核弹警报脉冲</button>
+    <button class="cbtn" id="btn079">⚡ 079 乱码入侵</button>
+    <button class="cbtn" id="btnRole">🎭 角色解码入场</button>
+    <button class="cbtn" id="btnKcOk">🔓 刷卡：权限通过</button>
+    <button class="cbtn" id="btnKcNo">🚫 刷卡：拒绝抖动</button>
+    <button class="cbtn" id="btnDmg">💥 模拟受击 (-35)</button>
+    <button class="cbtn" id="btnF4">⌨ F4 战术菜单</button>
+  </div>
+
+  <div class="meta-bar">
+    <span>点击上方按钮模拟 SCP:SL 真实对局事件（基于 HintServiceMeow 安全坐标带布局）</span>
+    <div class="fps-pills">
+      <button class="fp on" data-hz="12">12 Hz (标准)</button>
+      <button class="fp" data-hz="8">8 Hz (高负载)</button>
+      <button class="fp" data-hz="6">6 Hz (极省流)</button>
+    </div>
+  </div>
+
+<script>
+  const vp = document.getElementById('vp');
+  const island = document.getElementById('island');
+  const islandMain = document.getElementById('islandMain');
+  const islandSub = document.getElementById('islandSub');
+  const telText = document.getElementById('telText');
+  const kcBadge = document.getElementById('kcBadge');
+  const roleSlot = document.getElementById('roleSlot');
+  const vitals = document.getElementById('vitals');
+
+  let simHz = 12;
+  let islandTimer = null;
+  let kcTimer = null;
+  let roleTimer = null;
+  let hp = 100;
+
+  function setTel(active, kb = '0.68 KB') {
+    telText.textContent = active
+      ? `HSM Sync · ${simHz} Hz · Active ${kb}`
+      : `HSM Sync · ${simHz} Hz · Idle 0 B/s`;
+  }
+
+  document.querySelectorAll('.fp[data-hz]').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.fp[data-hz]').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      simHz = Number(b.dataset.hz);
+      setTel(false);
+    };
+  });
+
+  function resetIsland() {
+    vp.classList.remove('warhead-tint');
+    island.className = 'island';
+    islandMain.innerHTML = `<span class="pulse-dot" style="background:#10b981"></span><span>08:42  │  存活 14</span>`;
+    islandSub.style.display = 'none';
+    setTel(false);
+  }
+
+  function pushIsland(cls, dotColor, title, sub, ms = 3200, scramble = false) {
+    clearTimeout(islandTimer);
+    vp.classList.toggle('warhead-tint', cls === 'warhead');
+    island.className = `island expanded ${cls}`;
+    islandSub.style.display = 'block';
+    islandSub.textContent = sub;
+    setTel(true, '0.74 KB');
+
+    if (scramble) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%';
+      let step = 0, steps = Math.max(6, Math.round(simHz * 0.65));
+      const iv = setInterval(() => {
+        step++;
+        const rev = Math.floor((step / steps) * title.length);
+        const s = title.split('').map((c, i) => c === ' ' ? ' ' : i < rev ? c : chars[Math.floor(Math.random()*chars.length)]).join('');
+        islandMain.innerHTML = `<span class="pulse-dot" style="background:${dotColor}"></span><span>${s}</span>`;
+        if (step >= steps) clearInterval(iv);
+      }, 1000 / simHz);
+    } else {
+      islandMain.innerHTML = `<span class="pulse-dot" style="background:${dotColor}"></span><span>${title}</span>`;
+    }
+
+    islandTimer = setTimeout(resetIsland, ms);
+  }
+
+  document.getElementById('btnMtf').onclick = () =>
+    pushIsland('mtf', '#38bdf8', '九尾狐特遣队 · Epsilon-11 已抵达', '剩余 SCP 目标：3  │  护送科学家至地表', 3400);
+
+  document.getElementById('btnNuke').onclick = () =>
+    pushIsland('warhead', '#f43f5e', '⚠ ALPHA 核弹引爆倒计时 00:45', '全体人员立即前往地表撤离区域', 3600);
+
+  document.getElementById('btn079').onclick = () =>
+    pushIsland('breach', '#22d3ee', '079 ACCESS OVERRIDE · 区域断电', '重收容区 B 走廊门禁已被接管', 3400, true);
+
+  // Keycard Scan
+  const subChars = [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉', '█'];
+  function makeSubBar(p, n = 8) {
+    let out = '', ex = p * n;
+    for (let i = 0; i < n; i++) {
+      if (i + 1 <= ex) out += '█';
+      else if (i < ex) out += subChars[Math.round((ex - i) * 8)];
+      else out += '░';
+    }
+    return out;
+  }
+
+  document.getElementById('btnKcOk').onclick = () => {
+    clearTimeout(kcTimer);
+    kcBadge.className = 'kc-badge ok show';
+    setTel(true, '0.62 KB');
+    let f = 0, total = Math.max(5, Math.round(simHz * 0.45));
+    const iv = setInterval(() => {
+      f++;
+      const p = 1 - Math.pow(2, -8 * (f / total));
+      kcBadge.innerHTML = `<span>✓ 权限核验通过 · GATE-A</span><span class="sub-bar">${makeSubBar(Math.min(1, p))}</span>`;
+      if (f >= total) clearInterval(iv);
+    }, 1000 / simHz);
+    kcTimer = setTimeout(() => { kcBadge.classList.remove('show'); setTel(false); }, 1800);
+  };
+
+  document.getElementById('btnKcNo').onclick = () => {
+    clearTimeout(kcTimer);
+    kcBadge.className = 'kc-badge deny show';
+    kcBadge.innerHTML = `<span>✕ 权限不足 · 需要 O5 权限卡</span>`;
+    void kcBadge.offsetWidth;
+    kcBadge.classList.add('shake');
+    setTel(true, '0.51 KB');
+    kcTimer = setTimeout(() => { kcBadge.classList.remove('show', 'shake'); setTel(false); }, 1650);
+  };
+
+  // Role Scramble + Stagger + Typewriter
+  document.getElementById('btnRole').onclick = () => {
+    clearTimeout(roleTimer);
+    roleSlot.classList.add('show');
+    setTel(true, '1.08 KB');
+    const titleEl = document.getElementById('roleTitle');
+    const briefEl = document.getElementById('roleBrief');
+    const objs = [
+      '▸ 协助所有设施科学家安全撤离至地表',
+      '▸ 收容或消灭重收容区域内的异常实体',
+      '▸ 警惕混沌分裂者渗透与 079 电力干扰'
+    ];
+    const target = '九尾狐 · 指挥官 [NTF-E11]';
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*';
+
+    [0,1,2].forEach(i => {
+      const el = document.getElementById('obj'+i);
+      el.textContent = objs[i];
+      el.classList.remove('in');
+    });
+    briefEl.textContent = '';
+
+    let s = 0, total = Math.max(6, Math.round(simHz * 0.65));
+    const iv = setInterval(() => {
+      s++;
+      const rev = Math.floor((s / total) * target.length);
+      titleEl.textContent = target.split('').map((c, i) => c === ' ' ? ' ' : i < rev ? c : chars[Math.floor(Math.random()*chars.length)]).join('');
+      if (s >= total) clearInterval(iv);
+    }, 1000 / simHz);
+
+    [0,1,2].forEach(i => setTimeout(() => document.getElementById('obj'+i).classList.add('in'), 520 + i * 140));
+
+    const brief = 'CASSIE // 加密频道已建立，祝你好运，特工。';
+    setTimeout(() => {
+      let idx = 0;
+      const tiv = setInterval(() => {
+        idx++;
+        briefEl.textContent = brief.slice(0, idx) + (idx < brief.length ? '▍' : '');
+        if (idx >= brief.length) clearInterval(tiv);
+      }, Math.max(45, 1000 / simHz));
+    }, 1000);
+
+    roleTimer = setTimeout(() => { roleSlot.classList.remove('show'); setTel(false); }, 4200);
+  };
+
+  // Damage Shake + Trail HP Bar + Odometer
+  document.getElementById('btnDmg').onclick = () => {
+    const prev = hp;
+    hp = hp <= 20 ? 100 : Math.max(10, hp - 35);
+    const fill = document.getElementById('hpFill');
+    const trail = document.getElementById('hpTrail');
+    const hpVal = document.getElementById('hpVal');
+    const blocks = document.getElementById('subBlocks');
+
+    if (hp < prev) {
+      vitals.classList.remove('dmg'); void vitals.offsetWidth; vitals.classList.add('dmg');
+    } else {
+      trail.style.transition = 'none'; trail.style.width = '100%'; void trail.offsetWidth; trail.style.transition = '';
+    }
+    fill.style.width = hp + '%';
+    fill.classList.toggle('low', hp <= 35);
+    trail.style.width = hp + '%';
+    blocks.textContent = makeSubBar(hp / 100, 12);
+
+    // Smooth numeric roll
+    const start = performance.now();
+    (function roll(now) {
+      const t = Math.min(1, (now - start) / 420);
+      const val = Math.round(prev + (hp - prev) * (1 - Math.pow(1 - t, 3)));
+      hpVal.textContent = val;
+      if (t < 1) requestAnimationFrame(roll);
+    })(start);
+  };
+
+  // SSS F4 Menu + Elastic Tabs
+  const sssOv = document.getElementById('sssOv');
+  const sssInd = document.getElementById('sssInd');
+  const sssBody = document.getElementById('sssBody');
+  const sssTabs = [...document.querySelectorAll('.sss-tab')];
+  const tabContents = [
+    `<div style="margin-bottom:6px">个人 HUD 动效档位（即时生效，不卡客户端）：</div>
+     <div style="display:flex;gap:6px"><button class="fp on" onclick="setQual('FULL')">完整 12Hz</button><button class="fp" onclick="setQual('MINIMAL')">精简 6Hz</button><button class="fp" onclick="setQual('OFF')">关闭动效</button></div>`,
+    `<div>本局击杀：<b>4</b>  │  协助撤离：<b>2</b></div><div style="margin-top:4px;color:#94a3b8">平均伤害反馈延迟：&lt; 83ms (12Hz HSM)</div>`,
+    `<div>框架：EXILED 9 / LabAPI + HintServiceMeow</div><div style="margin-top:4px;color:#34d399">● 0 Hint 冲突 · 自动负载降频已开启</div>`
+  ];
+  window.setQual = q => {
+    document.getElementById('qualTag').textContent = `Motion: ${q} · Site-02 HCZ`;
+    sssOv.classList.remove('open');
+  };
+  function selectSss(idx) {
+    sssTabs.forEach((b, i) => b.classList.toggle('on', i === idx));
+    const btn = sssTabs[idx];
+    sssInd.style.width = btn.offsetWidth + 'px';
+    sssInd.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+    sssBody.innerHTML = tabContents[idx];
+  }
+  sssTabs.forEach((b, i) => b.onclick = () => selectSss(i));
+  document.getElementById('btnF4').onclick = () => {
+    sssOv.classList.add('open');
+    requestAnimationFrame(() => selectSss(0));
+  };
+  document.getElementById('sssClose').onclick = () => sssOv.classList.remove('open');
+  sssOv.onclick = e => { if (e.target === sssOv) sssOv.classList.remove('open'); };
+
+  // Trigger a welcome role reveal lightly on load so preview looks alive
+  setTimeout(() => document.getElementById('btnMtf').click(), 180);
+</script>
+</body>
+</html>

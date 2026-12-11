@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MotionLabSL</AssemblyName>
+    <RootNamespace>MotionLabSL</RootNamespace>
+    <Version>1.0.0</Version>
+    <Optimize>true</Optimize>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+
+    <!-- 自动探测本机 SCP:SL Dedicated Server Managed 目录与 LabAPI 全局插件目录（也可通过环境变量覆盖） -->
+    <ScpslManagedDir Condition="'$(ScpslManagedDir)' == '' and Exists('$(SCPSL_MANAGED)')">$(SCPSL_MANAGED)</ScpslManagedDir>
+    <ScpslManagedDir Condition="'$(ScpslManagedDir)' == '' and Exists('D:\SteamLibrary\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed')">D:\SteamLibrary\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed</ScpslManagedDir>
+    <ScpslManagedDir Condition="'$(ScpslManagedDir)' == '' and Exists('C:\Program Files (x86)\Steam\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed')">C:\Program Files (x86)\Steam\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed</ScpslManagedDir>
+
+    <LabApiGlobalPlugins Condition="'$(LabApiGlobalPlugins)' == '' and Exists('$(APPDATA)\SCP Secret Laboratory\LabAPI\plugins\global')">$(APPDATA)\SCP Secret Laboratory\LabAPI\plugins\global</LabApiGlobalPlugins>
+    <DefineConstants Condition="Exists('$(LabApiGlobalPlugins)\HintServiceMeow-LabAPI.dll')">$(DefineConstants);HAS_HSM</DefineConstants>
+  </PropertyGroup>
+
+  <!-- 纯服务端运行期提供程序集：统一 Private=false，保证输出目录仅生成干净的 MotionLabSL.dll 与 MotionLabSL.xml -->
+  <ItemGroup>
+    <Reference Include="LabApi">
+      <HintPath>$(ScpslManagedDir)\LabApi.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ScpslManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp-firstpass">
+      <HintPath>$(ScpslManagedDir)\Assembly-CSharp-firstpass.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CommandSystem.Core">
+      <HintPath>$(ScpslManagedDir)\CommandSystem.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(ScpslManagedDir)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Mirror">
+      <HintPath>$(ScpslManagedDir)\Mirror.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 软依赖 HintServiceMeow：运行期自动探测，有则零冲突挂载，无则自动降级原生合成器 -->
+    <Reference Include="HintServiceMeow" Condition="Exists('$(LabApiGlobalPlugins)\HintServiceMeow-LabAPI.dll')">
+      <HintPath>$(LabApiGlobalPlugins)\HintServiceMeow-LabAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

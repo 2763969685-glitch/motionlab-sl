@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  :root {
+    --cyan: #22E8FF;
+    --blue: #3B82D6;
+    --white: #D8E4F0;
+    --grey: #8A99AD;
+    --emerald: #34D399;
+    --amber: #F59E0B;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+    color: var(--foreground, #f1f5f9);
+  }
+
+  /* 16:9 First-Person Armor Bay + Visor Viewport */
+  .vp {
+    position: relative;
+    width: 100%;
+    height: 416px;
+    border-radius: var(--radius, 14px);
+    overflow: hidden;
+    border: 1px solid var(--border, rgba(59, 130, 214, 0.35));
+    background:
+      radial-gradient(circle at 50% 48%, rgba(22, 46, 78, 0.45), rgba(8, 10, 14, 0.98) 74%),
+      linear-gradient(180deg, #070a10 0%, #0d1624 52%, #06080d 100%);
+    user-select: none;
+  }
+
+  /* Visor glass subtle rim & tint after 22.0s */
+  .visor-rim {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    opacity: 0;
+    box-shadow: inset 0 0 65px rgba(34, 232, 255, 0.16), inset 0 0 0 2px rgba(34, 232, 255, 0.22);
+    background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(12, 34, 52, 0.42) 100%);
+    transition: opacity 260ms var(--ease-out);
+  }
+  .visor-rim.on { opacity: 1; }
+
+  /* Horizontal laser scanline sweeping down visor at 22.2s */
+  .visor-scan {
+    position: absolute; left: 0; right: 0; height: 2px; z-index: 9;
+    background: linear-gradient(90deg, transparent 5%, rgba(34,232,255,0.95) 50%, transparent 95%);
+    box-shadow: 0 0 14px rgba(34, 232, 255, 0.9);
+    opacity: 0; pointer-events: none;
+  }
+
+  /* Weld arc flash pulse (12.85s - 14.55s) */
+  .weld-flash {
+    position: absolute; right: 24%; top: 36%; width: 170px; height: 170px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(210, 245, 255, 0.85), rgba(34, 232, 255, 0.25) 45%, transparent 72%);
+    pointer-events: none; z-index: 3; opacity: 0;
+  }
+
+  /* Chamber wireframe & sliding blast door SVG */
+  .chamber-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+  }
+
+  /* Top status strip inside viewport */
+  .top-strip {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 8; text-align: center; white-space: nowrap;
+    font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 12px rgba(34, 232, 255, 0.35);
+  }
+
+  /* LEFT SIDE HUD (HSM Alignment=Left, X=-20, Y=260..660) */
+  .side-hud {
+    position: absolute;
+    top: 66px;
+    width: 248px;
+    z-index: 8;
+    font-family: var(--font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
+    pointer-events: none;
+  }
+  .side-left { left: 16px; text-align: left; }
+  .side-right { right: 16px; text-align: right; }
+
+  .hud-hdr {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+    color: var(--cyan);
+    margin-bottom: 4px;
+  }
+  .hud-rule {
+    font-size: 10px; color: rgba(59, 130, 214, 0.85);
+    margin-bottom: 7px; letter-spacing: -0.05em;
+  }
+  .hud-row {
+    font-size: 11.5px; line-height: 1.55; color: var(--white);
+    white-space: pre;
+    transition: opacity 120ms;
+  }
+  .hud-sub {
+    font-size: 10.5px; color: var(--grey); line-height: 1.4;
+    margin-top: 2px;
+  }
+  .bar-txt { letter-spacing: -0.04em; }
+
+  /* Center-bottom phase callout (never blocks crosshair/doors) */
+  .bottom-callout {
+    position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    z-index: 8; text-align: center; white-space: nowrap; pointer-events: none;
+  }
+  .bc-main {
+    font-size: 15px; font-weight: 800; color: #fff;
+    text-shadow: 0 0 14px rgba(34, 232, 255, 0.45);
+  }
+  .bc-sub {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px; color: var(--grey); margin-top: 2px;
+  }
+
+  /* Center mechanical silhouette caption */
+  .center-mech {
+    position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+    z-index: 5; text-align: center; pointer-events: none;
+    opacity: 0.8;
+  }
+  .mech-tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px; color: rgba(138, 153, 173, 0.9);
+    background: rgba(8, 12, 20, 0.55);
+    border: 1px solid rgba(59, 130, 214, 0.25);
+    padding: 3px 9px; border-radius: 999px;
+  }
+
+  /* Scrubber & Beat Buttons */
+  .scrub-wrap {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(148,163,184,0.2));
+  }
+  .scrub-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 8px; font-size: 12px;
+  }
+  .scrub-range {
+    width: 100%; accent-color: #22E8FF; cursor: pointer;
+  }
+  .beats {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (max-width: 580px) { .beats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .bbtn {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: transparent;
+    color: var(--muted-foreground, #94a3b8);
+    border-radius: 8px; padding: 6px 6px;
+    font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+    transition: all 140ms;
+  }
+  .bbtn:hover { color: var(--foreground, #fff); border-color: #3B82D6; }
+  .bbtn.on { background: rgba(34, 232, 255, 0.14); color: #22E8FF; border-color: rgba(34, 232, 255, 0.65); }
+
+  .play-ctl {
+    border: none; border-radius: 999px; padding: 5px 13px;
+    background: linear-gradient(135deg, #3B82D6, #0ea5e9);
+    color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .mode-btn {
+    border: 1px solid var(--border, rgba(148,163,184,0.22));
+    background: transparent; color: var(--muted-foreground, #94a3b8);
+    border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .mode-btn.on { background: var(--primary, #6366f1); color: #fff; border-color: transparent; }
+</style>
+</head>
+<body>
+  <div class="vp" id="vp">
+    <!-- 3D Bay & Blast Door Simulation -->
+    <svg class="chamber-svg" viewBox="0 0 728 416" preserveAspectRatio="none">
+      <!-- Bay walls -->
+      <polygon points="0,0 248,108 248,308 0,416" fill="none" stroke="rgba(59,130,214,0.25)" stroke-width="1"/>
+      <polygon points="728,0 480,108 480,308 728,416" fill="none" stroke="rgba(59,130,214,0.25)" stroke-width="1"/>
+      <!-- Blast door frame -->
+      <rect x="248" y="108" width="232" height="200" fill="rgba(10,16,26,0.55)" stroke="rgba(77,87,102,0.55)" stroke-width="1.5"/>
+      <!-- Left & Right sliding blast doors -->
+      <rect id="doorL" x="248" y="108" width="116" height="200" fill="rgba(26,51,87,0.52)" stroke="rgba(59,130,214,0.45)" stroke-width="1"/>
+      <rect id="doorR" x="364" y="108" width="116" height="200" fill="rgba(26,51,87,0.52)" stroke="rgba(59,130,214,0.45)" stroke-width="1"/>
+      <!-- Cyan seam glow on doors -->
+      <line id="doorSeam" x1="364" y1="112" x2="364" y2="304" stroke="#22E8FF" stroke-width="1.5" opacity="0.5"/>
+      <!-- Subtle curved helmet bracket guides (visible after 22s) -->
+      <path id="visorArcL" d="M 276 74 Q 254 208 276 342" fill="none" stroke="#22E8FF" stroke-width="1.2" opacity="0"/>
+      <path id="visorArcR" d="M 452 74 Q 474 208 452 342" fill="none" stroke="#22E8FF" stroke-width="1.2" opacity="0"/>
+    </svg>
+
+    <div class="weld-flash" id="weldFlash"></div>
+    <div class="visor-rim" id="visorRim"></div>
+    <div class="visor-scan" id="visorScan"></div>
+
+    <!-- Top Center Strip -->
+    <div class="top-strip" id="topStrip"></div>
+
+    <!-- Left Side Telemetry HUD -->
+    <div class="side-hud side-left" id="leftHud"></div>
+
+    <!-- Right Side Telemetry HUD -->
+    <div class="side-hud side-right" id="rightHud"></div>
+
+    <!-- Center 3D Stage Action Indicator -->
+    <div class="center-mech">
+      <div class="mech-tag" id="mechTag">3D 装配台实时动作：面罩气密测试</div>
+    </div>
+
+    <!-- Center Bottom Callout -->
+    <div class="bottom-callout" id="bottomCallout">
+      <div class="bc-main" id="bcMain"></div>
+      <div class="bc-sub" id="bcSub"></div>
+    </div>
+  </div>
+
+  <!-- Interactive 28-Second Timeline Scrubber -->
+  <div class="scrub-wrap">
+    <div class="scrub-top">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="play-ctl" id="btnPlay">⏸ 暂停</button>
+        <button class="mode-btn on" id="btn12">12Hz 实机</button>
+        <button class="mode-btn" id="btn60">60Hz</button>
+        <span style="font-family:var(--font-mono,monospace);font-size:11.5px;color:#22E8FF;font-weight:700" id="timeRead">T+23.6s / 28.0s</span>
+      </div>
+      <span style="font-size:11px;color:var(--muted-foreground,#94a3b8)" id="phaseLabel">阶段 IV · 头盔目镜气密测试</span>
+    </div>
+
+    <input class="scrub-range" id="scrubber" type="range" min="0" max="28" step="0.05" value="23.6" />
+
+    <div class="beats" id="beatBar">
+      <button class="bbtn" data-t="1.4">1. 校准扫描 (1.4s)</button>
+      <button class="bbtn" data-t="9.4">2. 胸臂腰装 (9.4s)</button>
+      <button class="bbtn" data-t="13.6">3. 电焊点火 (13.6s)</button>
+      <button class="bbtn on" data-t="22.1">4. 面罩气密 (22.1s)</button>
+      <button class="bbtn" data-t="25.2">5. 泄压开门 (25.2s)</button>
+    </div>
+  </div>
+
+<script>
+// Exact timestamps synced 1:1 with ArmorEntranceRig/Core/IArmorModule.cs (RigTimeline)
+const TL = {
+  Duration: 28.0,
+  CalibrationStart: 0.65,
+  Beat2: 3.75,
+  ChestLocked: 7.05,
+  ForearmsLocked: 7.42,
+  WaistStart: 9.14,
+  Beat3: 11.8,
+  PauldronsLocked: 12.35,
+  WeldStart: 12.85,
+  WeldEnd: 14.55,
+  CoreIgnition: 15.18,
+  Beat4: 17.5,
+  HelmetSealed: 22.0,
+  PressureTestStart: 22.65,
+  PressureTestPassed: 24.5,
+  DoorsUnlock: 25.0,
+  ExitClear: 27.10,
+  DoorsOpen: 27.25
+};
+
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => b <= a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a));
+const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const easeOut = x => { x = clamp01(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const pressureTest = t => smooth(seg(t, TL.PressureTestStart, TL.PressureTestPassed));
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*';
+function scramble(txt, p, seed) {
+  p = clamp01(p);
+  if (p >= 1) return txt;
+  const rev = Math.floor(p * txt.length);
+  return txt.split('').map((c, i) => (c === ' ' || i < rev) ? c : GLYPHS[Math.abs(i * 31 + seed * 17) % GLYPHS.length]).join('');
+}
+
+function makeBar(p, n = 10, fillCol = '#22E8FF', emptyCol = '#334155') {
+  p = clamp01(p);
+  const ex = p * n;
+  let out = '<span class="bar-txt">';
+  for (let i = 0; i < n; i++) {
+    if (i + 0.65 <= ex) out += `<span style="color:${fillCol}">█</span>`;
+    else if (i + 0.15 <= ex) out += `<span style="color:${fillCol}">▓</span>`;
+    else out += `<span style="color:${emptyCol}">░</span>`;
+  }
+  return out + '</span>';
+}
+
+const leftHud = document.getElementById('leftHud');
+const rightHud = document.getElementById('rightHud');
+const topStrip = document.getElementById('topStrip');
+const bcMain = document.getElementById('bcMain');
+const bcSub = document.getElementById('bcSub');
+const mechTag = document.getElementById('mechTag');
+const visorRim = document.getElementById('visorRim');
+const visorScan = document.getElementById('visorScan');
+const weldFlash = document.getElementById('weldFlash');
+const doorL = document.getElementById('doorL');
+const doorR = document.getElementById('doorR');
+const doorSeam = document.getElementById('doorSeam');
+const visorArcL = document.getElementById('visorArcL');
+const visorArcR = document.getElementById('visorArcR');
+const scrubber = document.getElementById('scrubber');
+const timeRead = document.getElementById('timeRead');
+const phaseLabel = document.getElementById('phaseLabel');
+
+let t = 23.6;
+let playing = true;
+let hz = 12;
+let seed = 0;
+let timer = null;
+
+function render(nowT) {
+  // Update door slide animation (25.0s -> 27.25s)
+  const doorOpen = smooth(seg(nowT, TL.DoorsUnlock + 0.35, TL.DoorsOpen));
+  doorL.setAttribute('x', (248 - doorOpen * 108).toFixed(1));
+  doorR.setAttribute('x', (364 + doorOpen * 108).toFixed(1));
+  doorSeam.setAttribute('opacity', (1 - doorOpen).toFixed(2));
+
+  // Weld flash (12.85s -> 14.55s)
+  const welding = nowT >= TL.WeldStart && nowT <= TL.WeldEnd;
+  weldFlash.style.opacity = welding ? (0.35 + 0.65 * Math.abs(Math.sin(nowT * 42))).toFixed(2) : '0';
+
+  // Visor sealed at 22.0s
+  const visorOn = nowT >= TL.HelmetSealed;
+  visorRim.classList.toggle('on', visorOn);
+  const arcOp = visorOn ? (0.55 * easeOut(seg(nowT, 22.0, 22.6)) * (1 - seg(nowT, 27.4, 28.0))) : 0;
+  visorArcL.setAttribute('opacity', arcOp.toFixed(2));
+  visorArcR.setAttribute('opacity', arcOp.toFixed(2));
+
+  // Visor horizontal laser sweep (22.15s -> 23.15s)
+  const sw = seg(nowT, TL.HelmetSealed + 0.15, TL.HelmetSealed + 1.15);
+  if (sw > 0 && sw < 1) {
+    visorScan.style.opacity = (Math.sin(sw * Math.PI)).toFixed(2);
+    visorScan.style.top = (30 + sw * 356).toFixed(1) + 'px';
+  } else {
+    visorScan.style.opacity = '0';
+  }
+
+  // Global fade-out at very end (27.45s -> 28.0s)
+  const endFade = 1 - seg(nowT, 27.45, 28.0);
+
+  // Sync top strip & mech action label
+  let beatName = '阶段 I · 舱室供电与光学测绘';
+  let mechDesc = '3D 装配台：左右探头错峰光学扫描';
+  if (nowT >= TL.DoorsUnlock) { beatName = '阶段 V · 舱室泄压与气密门开启'; mechDesc = '3D 装配台：蒸汽泄压 → 重型气密门滑开'; }
+  else if (nowT >= TL.HelmetSealed) { beatName = '阶段 IV · 面罩扣死 & 气密测试'; mechDesc = '3D 装配台：头盔锁环扣死 · 激光扫屏自检'; }
+  else if (nowT >= TL.Beat4) { beatName = '阶段 IV · 头盔下行与扣合'; mechDesc = '3D 装配台：上方机械爪托举弧面头盔下落'; }
+  else if (nowT >= TL.CoreIgnition) { beatName = '阶段 III · 核心点火与腕部自检'; mechDesc = '3D 装配台：胸口动力炉点火 + 左右腕部翻转自检'; }
+  else if (nowT >= TL.Beat3) { beatName = '阶段 III · 重肩甲合拢与气动电焊'; mechDesc = '3D 装配台：重肩甲合拢 + 高频蓝白电弧焊缝锁死'; }
+  else if (nowT >= TL.WaistStart) { beatName = '阶段 II · 双侧腰部挂具装配'; mechDesc = '3D 装配台：两支腰部装配臂同步抓取并对接挂具'; }
+  else if (nowT >= TL.Beat2) { beatName = '阶段 II · 胸甲与双侧护臂锁定'; mechDesc = '3D 装配台：胸甲归位砸落 + 护臂卡扣依次闭合'; }
+
+  phaseLabel.textContent = beatName;
+  mechTag.textContent = mechDesc;
+  timeRead.textContent = `T+${nowT.toFixed(1)}s / 28.0s`;
+  scrubber.value = nowT.toFixed(2);
+
+  // Highlight active beat button
+  const bIdx = nowT >= 25.0 ? 4 : nowT >= 22.0 ? 3 : nowT >= 11.8 ? 2 : nowT >= 3.75 ? 1 : 0;
+  document.querySelectorAll('.bbtn').forEach((b, i) => b.classList.toggle('on', i === bIdx));
+
+  // ==================== RENDER LEFT & RIGHT SIDE HUDS ====================
+  if (!visorOn) {
+    // STAGE 1 (0.0s - 22.0s): Assembly Bay Edge Telemetry (Light, Non-intrusive)
+    const pOpen = easeOut(seg(nowT, 0.2, 1.0));
+    const calP = seg(nowT, TL.CalibrationStart, TL.Beat2);
+    const chestOk = nowT >= TL.ChestLocked;
+    const armOk = nowT >= TL.ForearmsLocked;
+    const waistP = seg(nowT, TL.WaistStart, TL.WaistStart + 2.4);
+    const weldP = seg(nowT, TL.WeldStart, TL.WeldEnd);
+    const coreP = smooth(seg(nowT, TL.CoreIgnition, 17.2));
+    const totalP = clamp01(nowT / TL.HelmetSealed * 0.85);
+    const mpa = (nowT < 1.2 ? 6.4 : welding ? 24.0 : (14.2 + 7.3 * Math.abs(Math.sin(nowT * 0.7)))).toFixed(1);
+
+    topStrip.innerHTML = `<span style="color:#3B82D6;opacity:${pOpen}">[</span> <span style="color:#22E8FF;opacity:${pOpen}">●</span> <span style="color:#D8E4F0;opacity:${pOpen}">ARMOR BAY-04  |  T+${nowT.toFixed(1)}s</span> <span style="color:#3B82D6;opacity:${pOpen}">]</span>`;
+
+    const tag = (ok, active, pct) => ok
+      ? `<span style="color:#34D399">[LOCK]</span>`
+      : active ? `<span style="color:#22E8FF">${Math.round(pct*100).toString().padStart(3,' ')}%</span>`
+      : `<span style="color:#475569">WAIT</span>`;
+
+    leftHud.style.opacity = pOpen;
+    leftHud.innerHTML = `
+      <div class="hud-hdr">┃ SUIT ASSEMBLY · 装配队列</div>
+      <div class="hud-rule">──────────────────────</div>
+      <div class="hud-row">┃ 光学测绘    ${tag(calP>=1, calP>0, calP)}</div>
+      <div class="hud-row">┃ 胸甲主壳    ${tag(chestOk, nowT>=TL.Beat2 && !chestOk, seg(nowT, TL.Beat2, TL.ChestLocked))}</div>
+      <div class="hud-row">┃ 护臂卡扣    ${tag(armOk, nowT>=TL.Beat2 && !armOk, seg(nowT, TL.Beat2, TL.ForearmsLocked))}</div>
+      <div class="hud-row">┃ 腰部挂具    ${tag(waistP>=1, waistP>0 && waistP<1, waistP)}</div>
+      <div class="hud-row">┃ 肩甲电焊    ${welding ? `<span style="color:#22E8FF">ARC ${Math.round(weldP*100)}%</span>` : tag(weldP>=1, false, 0)}</div>
+      <div class="hud-row">┃ 动力核心    ${tag(coreP>=1, coreP>0 && coreP<1, coreP)}</div>
+    `;
+
+    rightHud.style.opacity = pOpen;
+    rightHud.innerHTML = `
+      <div class="hud-hdr">TELEMETRY · 装配台遥测 ┃</div>
+      <div class="hud-rule">──────────────────────</div>
+      <div class="hud-row">液压输出  <span style="color:#22E8FF">${mpa} MPa</span> ┃</div>
+      <div class="hud-row">${makeBar(Number(mpa)/24, 10)} ┃</div>
+      <div class="hud-row" style="margin-top:4px">装配总进度  <b><span style="color:#D8E4F0">${Math.round(totalP*100)}%</span></b> ┃</div>
+      <div class="hud-row">${makeBar(totalP, 10, '#3B82D6')} ┃</div>
+      <div class="hud-sub">${nowT >= TL.Beat4 ? '<span style="color:#22E8FF">头盔锁环准备扣合...</span>' : '等待面罩闭合后启动气密自检'} ┃</div>
+    `;
+
+    bcMain.innerHTML = welding
+      ? `<span style="color:#22E8FF">气动焊缝锁定中 · ${Math.round(weldP*100)}%</span>`
+      : nowT >= TL.CoreIgnition && nowT < 17.5
+      ? `<span style="color:#22E8FF">核心动力炉点火 · OUTPUT ${Math.round(coreP*100)}%</span>`
+      : nowT >= TL.Beat4
+      ? `<span style="color:#D8E4F0">弧面面罩下行 · 即将接管光学目镜</span>`
+      : '';
+    bcSub.textContent = welding ? 'HIGH-VOLTAGE ARC SEALING // RIGHT PAULDRON' : '';
+  } else {
+    // STAGE 2 (22.0s - 28.0s): FULL HELMET VISOR SIDE HUD BOOT + AIR-TIGHTNESS TEST!!
+    const boot = easeOut(seg(nowT, TL.HelmetSealed, TL.HelmetSealed + 0.75));
+    const sealP = pressureTest(nowT); // 22.65s -> 24.50s (0% -> 100%)
+    const sealPct = Math.round(sealP * 100);
+    const sealOk = nowT >= TL.PressureTestPassed;
+    const venting = nowT >= TL.DoorsUnlock && nowT < TL.ExitClear;
+    const exitClear = nowT >= TL.ExitClear;
+
+    const kpa = (76.0 + 25.3 * sealP).toFixed(1);
+    const o2 = (94.0 + 5.8 * sealP).toFixed(1);
+    const armorPct = Math.round(easeOut(seg(nowT, 22.1, 23.0)) * 100);
+    const powerPct = Math.round(easeOut(seg(nowT, 22.2, 23.2)) * 100);
+    const bpm = Math.round(88 - 14 * sealP);
+    const bayKpa = venting ? (101.3 * (1 - seg(nowT, TL.DoorsUnlock, TL.ExitClear) * 0.42)).toFixed(1) : '101.3';
+
+    const hdrL = scramble('VISOR // 防护与气密', seg(nowT, 22.05, 22.65), seed);
+    const hdrR = scramble('CORE // 动力与战术', seg(nowT, 22.05, 22.65), seed);
+
+    topStrip.style.opacity = endFade;
+    topStrip.innerHTML = exitClear
+      ? `<span style="color:#34D399">┃ ● VISOR ONLINE  |  ALL SYSTEMS GREEN  |  出击许可 ┃</span>`
+      : sealOk
+      ? `<span style="color:#22E8FF">┃ ● 气密核验通过 [100%]  |  ${venting ? '舱室泄压中...' : '锁环双侧锁定'} ┃</span>`
+      : `<span style="color:#22E8FF">┃ ● 头盔目镜上线  |  正在执行气密加压测试 ${sealPct}% ┃</span>`;
+
+    // Staggered row reveal after helmet seals
+    const rA = i => (easeOut(seg(nowT, 22.08 + i * 0.11, 22.42 + i * 0.11)) * endFade).toFixed(2);
+    const sealCol = sealOk ? '#34D399' : '#22E8FF';
+
+    leftHud.style.opacity = endFade;
+    leftHud.innerHTML = `
+      <div class="hud-hdr">┃ ${hdrL}</div>
+      <div class="hud-rule">──────────────────────</div>
+      <div class="hud-row" style="opacity:${rA(0)}">┃ 气密性    <b><span style="color:${sealCol}">${sealPct.toString().padStart(3,' ')}%</span></b> ${makeBar(sealP, 8, sealCol)}</div>
+      <div class="hud-row" style="opacity:${rA(1)}">┃ 舱内气压  <span style="color:#D8E4F0">${kpa} kPa</span>  ${sealOk ? '<span style="color:#34D399">[OK]</span>' : '<span style="color:#22E8FF">TEST</span>'}</div>
+      <div class="hud-row" style="opacity:${rA(2)}">┃ 装甲完整  <b><span style="color:#D8E4F0">${armorPct}%</span></b> ${makeBar(armorPct/100, 8, '#3B82D6')}</div>
+      <div class="hud-row" style="opacity:${rA(3)}">┃ 面罩锁环  <span style="color:#34D399">L-LOCK  /  R-LOCK</span></div>
+      <div class="hud-row" style="opacity:${rA(4)}">┃ 供氧纯度  <span style="color:#D8E4F0">${o2}%</span> · <span style="color:#8A99AD">心率 ${bpm} BPM</span></div>
+    `;
+
+    rightHud.style.opacity = endFade;
+    rightHud.innerHTML = `
+      <div class="hud-hdr">${hdrR} ┃</div>
+      <div class="hud-rule">──────────────────────</div>
+      <div class="hud-row" style="opacity:${rA(0)}">${makeBar(powerPct/100, 8, '#22E8FF')} <b><span style="color:#22E8FF">${powerPct}%</span></b>  核心出力 ┃</div>
+      <div class="hud-row" style="opacity:${rA(1)}"><span style="color:#34D399">[ 稳定 ]</span> 休谟指数 1.00 Hm ┃</div>
+      <div class="hud-row" style="opacity:${rA(2)}"><span style="color:#22E8FF">SITE-02</span>  加密战术链路 ┃</div>
+      <div class="hud-row" style="opacity:${rA(3)}">${venting ? `<span style="color:#F59E0B">泄压 ${bayKpa} kPa</span>` : `<span style="color:#D8E4F0">${bayKpa} kPa</span>`}  装配舱压 ┃</div>
+      <div class="hud-row" style="opacity:${rA(4)}">${exitClear ? '<span style="color:#34D399">[ 气密门已开 · 出击 ]</span>' : venting ? '<span style="color:#F59E0B">[ 泄压解锁中 ]</span>' : '<span style="color:#8A99AD">[ 气密门锁定 ]</span>'}  出舱状态 ┃</div>
+    `;
+
+    bcMain.style.opacity = endFade;
+    bcSub.style.opacity = endFade;
+    if (exitClear) {
+      const cs = (0.34 * (1 - easeOut(seg(nowT, TL.ExitClear, TL.ExitClear + 0.6))) + 0.08).toFixed(3);
+      bcMain.innerHTML = `<span style="color:#34D399;letter-spacing:${cs}em">ALL SYSTEMS GREEN  |  出击许可</span>`;
+      bcSub.textContent = 'AIRLOCK OPEN // VISOR HUD LOCKED IN';
+    } else if (venting) {
+      bcMain.innerHTML = `<span style="color:#22E8FF">气密通过 · 装配舱泄压开门中</span>`;
+      bcSub.textContent = 'PRESSURE EQUALIZED // BLAST DOORS UNLOCKING';
+    } else if (sealOk) {
+      bcMain.innerHTML = `<span style="color:#34D399">[OK] 头盔气密测试通过 · 100%</span>`;
+      bcSub.textContent = 'SEAL INTEGRITY VERIFIED // READY TO VENT';
+    } else {
+      bcMain.innerHTML = `<span style="color:#22E8FF">头盔气密加压测试 · ${sealPct}%</span>`;
+      bcSub.textContent = 'VERIFYING HELMET LATCH & HERMETIC SEAL...';
+    }
+  }
+}
+
+function startLoop() {
+  clearInterval(timer);
+  const dt = 1 / hz;
+  timer = setInterval(() => {
+    if (!playing) return;
+    seed++;
+    t += dt;
+    if (t > TL.Duration + 0.6) t = 0;
+    render(Math.min(TL.Duration, t));
+  }, 1000 / hz);
+}
+
+scrubber.oninput = () => { t = Number(scrubber.value); render(t); };
+document.getElementById('btnPlay').onclick = e => {
+  playing = !playing;
+  e.currentTarget.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+};
+document.getElementById('btn12').onclick = () => {
+  hz = 12; document.getElementById('btn12').classList.add('on'); document.getElementById('btn60').classList.remove('on'); startLoop();
+};
+document.getElementById('btn60').onclick = () => {
+  hz = 60; document.getElementById('btn60').classList.add('on'); document.getElementById('btn12').classList.remove('on'); startLoop();
+};
+document.getElementById('beatBar').onclick = e => {
+  const b = e.target.closest('.bbtn'); if (!b) return;
+  t = Number(b.dataset.t);
+  render(t);
+};
+
+render(t);
+startLoop();
+</script>
+</body>
+</html>
