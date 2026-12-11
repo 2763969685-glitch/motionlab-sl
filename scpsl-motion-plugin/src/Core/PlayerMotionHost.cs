@@ -38,6 +38,9 @@ namespace MotionLabSL.Core
         public ToastDeckModule ToastDeck { get; }
         public ActionProgressModule Progress { get; }
         public SamsaraCinematicController Samsara { get; }
+        internal DashboardHud Dashboard { get; } = new();
+        internal ChaosEntryHud ChaosEntry { get; } = new();
+        internal FactionEntryHud FactionEntry { get; } = new();
 
         private int _frameIndex;
         private string _lastFrameSignature = string.Empty;
@@ -110,7 +113,12 @@ namespace MotionLabSL.Core
             Quality = quality;
             _lastFrameSignature = string.Empty;
             if (quality == MotionQuality.Off)
+            {
+                Dashboard.Stop();
+                ChaosEntry.Stop();
+                FactionEntry.Stop();
                 _backend.Clear(_player);
+            }
         }
 
         public void ClearDisplay()
@@ -131,11 +139,37 @@ namespace MotionLabSL.Core
                 return;
 
             float stepDt = Quality == MotionQuality.Minimal ? dt * 2f : dt;
-            bool anyAnimating = false;
             _frameLayers.Clear();
 
             // 剧场模式激活时由 4 个 Samsara 槽位接管画面，常规 HUD 暂避防重叠
-            List<IMotionWidget> activeList = Samsara.IsActive ? _samsaraWidgets : _gameplayWidgets;
+            if (!Samsara.IsActive && ChaosEntry.IsActive)
+                ChaosEntry.AppendFrame(_frameLayers, _player, stepDt);
+            if (!Samsara.IsActive && !ChaosEntry.IsActive && FactionEntry.IsActive)
+                FactionEntry.AppendFrame(_frameLayers, stepDt);
+            if (!Samsara.IsActive && !ChaosEntry.IsActive && !FactionEntry.IsActive && Dashboard.IsActive)
+                Dashboard.AppendFrame(_frameLayers, stepDt);
+
+            // A first frame can be empty while its rows fade in. Keep the selected overlay in control.
+            bool isOverlayActive = !Samsara.IsActive && (ChaosEntry.IsActive || FactionEntry.IsActive || Dashboard.IsActive);
+            bool widgetsAnimating = TickWidgets(Samsara.IsActive ? _samsaraWidgets : _gameplayWidgets, stepDt, render: !isOverlayActive);
+            bool anyAnimating = isOverlayActive || widgetsAnimating;
+
+            string sig = BuildSignature(_frameLayers);
+            bool isNativeFallback = _backend.BackendName == "NativeLabApi";
+            float holdSeconds = anyAnimating ? 0.55f : 2.8f;
+            bool needKeepAlive = isNativeFallback && _frameLayers.Count > 0 && _sinceLastPush >= holdSeconds * 0.65f;
+
+            if (sig == _lastFrameSignature && !needKeepAlive)
+                return;
+
+            _lastFrameSignature = sig;
+            _sinceLastPush = 0f;
+            _backend.PushFrame(_player, _frameLayers, holdSeconds);
+        }
+
+        private bool TickWidgets(List<IMotionWidget> activeList, float stepDt, bool render)
+        {
+            bool anyAnimating = false;
 
             for (int i = 0; i < activeList.Count; i++)
             {
@@ -146,6 +180,9 @@ namespace MotionLabSL.Core
                     widget.Tick(stepDt, _frameIndex);
                 }
 
+                if (!render)
+                    continue;
+
                 string content = widget.Render();
                 if (!string.IsNullOrEmpty(content))
                 {
@@ -153,24 +190,7 @@ namespace MotionLabSL.Core
                 }
             }
 
-            string sig = BuildSignature(_frameLayers);
-            bool isNativeFallback = _backend.BackendName == "NativeLabApi";
-            bool needKeepAlive = isNativeFallback && _frameLayers.Count > 0 && _sinceLastPush >= 2.1f;
-
-            if (sig == _lastFrameSignature && !needKeepAlive)
-                return;
-
-            _lastFrameSignature = sig;
-            _sinceLastPush = 0f;
-
-            if (_frameLayers.Count == 0)
-            {
-                _backend.PushFrame(_player, _frameLayers, 0.2f);
-                return;
-            }
-
-            float holdSeconds = anyAnimating ? 0.55f : 2.8f;
-            _backend.PushFrame(_player, _frameLayers, holdSeconds);
+            return anyAnimating;
         }
 
         private static string BuildSignature(List<HintLayer> layers)

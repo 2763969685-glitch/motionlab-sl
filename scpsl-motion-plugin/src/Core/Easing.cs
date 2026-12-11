@@ -13,6 +13,12 @@ namespace MotionLabSL.Core
             return t < 0f ? 0f : (t > 1f ? 1f : t);
         }
 
+        internal static float SmoothStep(float t)
+        {
+            t = Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+
         public static int SafeFontSize(float size, int min = 12, int max = 36)
         {
             if (float.IsNaN(size) || float.IsInfinity(size)) return min;

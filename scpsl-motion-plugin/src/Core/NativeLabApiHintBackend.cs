@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using LabApi.Features.Wrappers;
 
@@ -58,7 +59,7 @@ namespace MotionLabSL.Core
 
                 hasContent = true;
                 _buffer.Append("<align=").Append(layer.Alignment).Append('>');
-                _buffer.Append("<voffset=").Append(layer.VerticalOffsetEm.ToString("F2")).Append("em>");
+                _buffer.Append("<voffset=").Append(layer.VerticalOffsetEm.ToString("F2", CultureInfo.InvariantCulture)).Append("em>");
                 _buffer.Append(layer.Content);
                 _buffer.Append("</voffset></align>\n");
             }
@@ -66,7 +67,10 @@ namespace MotionLabSL.Core
             _buffer.Append("</line-height>");
 
             if (!hasContent)
+            {
+                Clear(player);
                 return;
+            }
 
             player.SendHint(_buffer.ToString(), holdSeconds);
         }

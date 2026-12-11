@@ -90,6 +90,8 @@ namespace MotionLabSL.Modules
             _briefing = briefing;
         }
 
+        internal void Stop() => _active = false;
+
         public void Tick(float dt, int frameIndex)
         {
             if (!_active) return;

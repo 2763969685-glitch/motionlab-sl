@@ -3,6 +3,7 @@ using CommandSystem;
 using LabApi.Features.Wrappers;
 using MotionLabSL.Api;
 using MotionLabSL.Modules;
+using PlayerRoles;
 
 namespace MotionLabSL.Commands
 {
@@ -16,7 +17,7 @@ namespace MotionLabSL.Commands
     {
         public string Command => "motion";
         public string[] Aliases => new[] { "ml", "hud" };
-        public string Description => "切换 MotionLabSL 个人微动效档位或触发演示（.motion full|minimal|off|test|samsara）";
+        public string Description => "切换 MotionLabSL 动效档位或预览 HUD（.motion full|minimal|off|test|samsara|board|chaos|entry）";
 
         public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
         {
@@ -34,7 +35,7 @@ namespace MotionLabSL.Commands
 
             if (arguments.Count == 0)
             {
-                response = $"当前动效档位：{MotionLabApi.GetPlayerQuality(player)} | 后端：{MotionLabApi.ActiveBackendName}\n用法：.motion full | minimal | off | test [island|nuke|079|ok|deny|role|dmg|toast|prog]";
+                response = $"当前动效档位：{MotionLabApi.GetPlayerQuality(player)} | 后端：{MotionLabApi.ActiveBackendName}\n用法：.motion full | minimal | off | test [...] | samsara [...] | board [...] | chaos [...] | entry [...]";
                 return true;
             }
 
@@ -66,10 +67,134 @@ namespace MotionLabSL.Commands
                     string phase = arguments.Count > 1 ? arguments.At(1).ToLowerInvariant() : "all";
                     return RunSamsaraDemo(player, phase, out response);
 
+                case "board":
+                case "chaos":
+                case "entry":
+                    return RunOverlay(player, sub, arguments, out response);
+
                 default:
-                    response = "未知参数。用法：.motion full | minimal | off | test [...] | samsara [all|visor|pod|orbital|drop|impact|stop]";
+                    response = "未知参数。输入 .motion 查看用法。";
                     return false;
             }
+        }
+
+        private static bool RunOverlay(Player player, string command, ArraySegment<string> arguments, out string response)
+        {
+            var host = MotionLabPlugin.Instance?.EnsureHost(player);
+            if (host is null)
+            {
+                response = "HUD 尚未就绪。";
+                return false;
+            }
+
+            string option = arguments.Count > 1 ? arguments.At(1).ToLowerInvariant() : command switch
+            {
+                "chaos" => "rifleman",
+                "entry" => "scientist",
+                _ => "all"
+            };
+            if (option == "stop")
+            {
+                switch (command)
+                {
+                    case "chaos": host.ChaosEntry.Stop(); break;
+                    case "entry": host.FactionEntry.Stop(); break;
+                    default: host.Dashboard.Stop(); break;
+                }
+                response = "已关闭当前类型的预览。";
+                return true;
+            }
+
+            if (host.Quality == MotionQuality.Off)
+            {
+                response = "个人动效已关闭。输入 .motion full 或 .motion minimal 后重试。";
+                return false;
+            }
+
+            if (host.Samsara.IsActive)
+            {
+                response = "轮回剧场正在播放。等待结束，或输入 .motion samsara stop。";
+                return false;
+            }
+
+            if (command == "entry")
+            {
+                RoleTypeId role = option switch
+                {
+                    "scientist" => RoleTypeId.Scientist,
+                    "classd" => RoleTypeId.ClassD,
+                    "guard" => RoleTypeId.FacilityGuard,
+                    "ntf" => RoleTypeId.NtfCaptain,
+                    "scp" => RoleTypeId.Scp173,
+                    "079" => RoleTypeId.Scp079,
+                    _ => RoleTypeId.None
+                };
+                if (role == RoleTypeId.None || arguments.Count > 2)
+                {
+                    response = "用法：.motion entry [scientist|classd|guard|ntf|scp|079|stop]";
+                    return false;
+                }
+
+                host.Dashboard.Stop();
+                host.ChaosEntry.Stop();
+                host.FactionEntry.StartForRole(role);
+                response = "已开始播放阵营入场。关闭控制台查看 HUD。";
+                return true;
+            }
+
+            if (command == "chaos")
+            {
+                RoleTypeId role = option switch
+                {
+                    "rifleman" => RoleTypeId.ChaosRifleman,
+                    "conscript" => RoleTypeId.ChaosConscript,
+                    "marauder" => RoleTypeId.ChaosMarauder,
+                    "repressor" => RoleTypeId.ChaosRepressor,
+                    _ => RoleTypeId.None
+                };
+                if (role == RoleTypeId.None || arguments.Count > 2)
+                {
+                    response = "用法：.motion chaos [rifleman|conscript|marauder|repressor|stop]";
+                    return false;
+                }
+
+                host.Dashboard.Stop();
+                host.FactionEntry.Stop();
+                host.ChaosEntry.Start(role, preview: true);
+                response = "混沌分裂者简报已开始播放。关闭控制台查看 HUD。";
+                return true;
+            }
+
+            DashboardPage? page = option switch
+            {
+                "all" => DashboardPage.Cycle,
+                "assets" => DashboardPage.Assets,
+                "tasks" => DashboardPage.Tasks,
+                "flow" => DashboardPage.Flow,
+                "halo" => DashboardPage.Halo,
+                _ => null
+            };
+            string detail = arguments.Count > 2 ? arguments.At(2).ToLowerInvariant() : string.Empty;
+            int selected = page switch
+            {
+                DashboardPage.Assets => detail switch { "1w" => 0, "" or "1m" => 1, "3m" => 2, "1y" => 3, _ => -1 },
+                DashboardPage.Tasks => detail is "" or "1" ? 0 : detail switch { "2" => 1, "3" => 2, "4" => 3, _ => -1 },
+                DashboardPage.Flow => detail switch { "" or "3" => 2, "1" => 0, "2" => 1, "4" => 3, "5" => 4, _ => -1 },
+                DashboardPage.Halo => detail switch { "" or "teal" => 0, "ember" => 1, _ => -1 },
+                DashboardPage.Cycle when detail.Length == 0 => 0,
+                _ => -1
+            };
+            if (!page.HasValue || selected < 0 || arguments.Count > 3)
+            {
+                response = "用法：.motion board all | assets [1w|1m|3m|1y] | tasks [1-4] | flow [1-5] | halo [teal|ember] | stop";
+                return false;
+            }
+
+            host.ChaosEntry.Stop();
+            host.FactionEntry.Stop();
+            host.Dashboard.Start(page.Value, selected);
+            response = "动态面板已开启。关闭控制台查看 HUD。";
+            return true;
         }
 
         private static bool RunDemo(Player player, string kind, out string response)

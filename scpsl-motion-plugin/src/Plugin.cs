@@ -30,7 +30,7 @@ namespace MotionLabSL
         public override string Name => "MotionLabSL";
         public override string Description => "LabAPI 物理微动效 HUD 引擎与公共插件接口（支持 HSM 自动对接与原生降级）。";
         public override string Author => "MotionLabSL";
-        public override Version Version => new(1, 1, 0);
+        public override Version Version => new(1, 3, 0);
         public override Version RequiredApiVersion => LabApiProperties.CurrentVersion;
 
         public string ActiveBackendName => _hintBackend.BackendName;
@@ -283,7 +283,7 @@ namespace MotionLabSL
             }
         }
 
-        private PlayerMotionHost? EnsureHost(Player? player)
+        internal PlayerMotionHost? EnsureHost(Player? player)
         {
             if (player is null || player.IsNpc || string.IsNullOrEmpty(player.UserId))
                 return null;
@@ -328,11 +328,20 @@ namespace MotionLabSL
             RoleTypeId role = ev.NewRole.RoleTypeId;
             bool isAliveRole = role is not RoleTypeId.Spectator and not RoleTypeId.Overwatch and not RoleTypeId.None and not RoleTypeId.Filmmaker;
 
+            host.ChaosEntry.Stop();
+            host.FactionEntry.Stop();
+            host.RoleReveal.Stop();
             host.Vitals.SetVisible(isAliveRole);
             if (isAliveRole)
             {
                 host.Vitals.Snap(ev.Player.Health, ev.Player.MaxHealth, ev.Player.ArtificialHealth);
-                if (Config.EnableRoleReveal)
+                if (Config.EnableChaosEntry && host.Quality != MotionQuality.Off &&
+                    role is (RoleTypeId.ChaosConscript or RoleTypeId.ChaosMarauder or RoleTypeId.ChaosRepressor or RoleTypeId.ChaosRifleman))
+                {
+                    host.ChaosEntry.Start(role);
+                }
+                else if (Config.EnableRoleReveal &&
+                    (!Config.EnableFactionEntrances || host.Quality == MotionQuality.Off || !host.FactionEntry.StartForRole(role)))
                 {
                     (string title, string hex, string[] objs, string brief) = GetRolePreset(role);
                     host.RoleReveal.Trigger(title, hex, objs, brief);
@@ -352,6 +361,8 @@ namespace MotionLabSL
         {
             var victimHost = GetHost(ev.Player);
             victimHost?.Vitals.SetVisible(false);
+            victimHost?.ChaosEntry.Stop();
+            victimHost?.FactionEntry.Stop();
 
             if (ev.Attacker is not null && ev.Attacker != ev.Player)
             {
@@ -388,7 +399,12 @@ namespace MotionLabSL
         private void OnRoundRestarted()
         {
             foreach (var host in _hosts.Values)
+            {
                 host.Vitals.SetVisible(false);
+                host.ChaosEntry.Stop();
+                host.FactionEntry.Stop();
+                host.Dashboard.Stop();
+            }
         }
 
         private void OnWaveRespawned(WaveRespawnedEventArgs ev)

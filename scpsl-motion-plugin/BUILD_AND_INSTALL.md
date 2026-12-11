@@ -27,11 +27,34 @@
    - 或仅 7777 端口生效：`%AppData%\SCP Secret Laboratory\LabAPI\plugins\7777\MotionLabSL.dll`
 2. 重启服务端，看到如下日志即加载成功：
    ```text
-   [MotionLabSL] v1.0.0 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
+   [MotionLabSL] v1.3.0 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
    ```
 3. 进服按 `~` 控制台测试所有动效：
    - `.motion test island` / `nuke` / `079` / `ok` / `deny` / `role` / `dmg` / `toast` / `prog`
    - `.motion full` / `minimal` / `off`（玩家随时切换个人动效档位）
+
+## 四套动态面板与混沌入场
+
+在游戏内打开客户端控制台输入命令，再关掉控制台观看。面板只对发出命令的玩家显示。四套面板使用模拟数据，轮播约 36 秒，单套约 60 秒。
+
+| 命令 | 效果 |
+| --- | --- |
+| `.motion board` | 依次播放澄金资产台、矢量工单席、气浮工段、光晕观测墙 |
+| `.motion board assets 1m` | 动态权益与趋势，周期可选 `1w`、`1m`、`3m`、`1y` |
+| `.motion board tasks 2` | 实时推进的工单进度，查看编号 `1–4` |
+| `.motion board flow 3` | 工位遥测和液位、回流读数，查看工位 `1–5` |
+| `.motion board halo ember` | 动态负荷山脊与链路占用，配色可选 `teal` 或 `ember` |
+| `.motion board stop` | 关闭动态面板 |
+| `.motion chaos` | 预览混沌步枪手的入场简报。也可指定 `conscript`、`marauder`、`repressor` |
+| `.motion chaos stop` | 关闭混沌入场简报 |
+
+混沌专属 HUD 会在玩家切换为混沌分裂者时播放约七秒，显示当前兵种、生命值、私频接入进度和阵营指令。自动播放可在插件配置中通过 `enable_chaos_entry` 关闭。
+
+## 六套新增角色入场
+
+科学家、D 级、设施警卫、九尾狐、SCP 实体与 SCP-079 切换角色时自动播放约六秒。可用 `.motion entry scientist|classd|guard|ntf|scp|079` 单独预览，`.motion entry stop` 结束播放。九尾狐会显示实际兵种，异常解封会显示实际 SCP 编号。
+
+将 `enable_faction_entrances` 设为 `false` 可切回原有角色简报。自动角色简报仍由 `enable_role_reveal` 控制。
 
 ---
 

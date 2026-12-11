@@ -2,7 +2,9 @@
 
 SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
 
-游戏内插件是 **MotionLabSL v1.1.0**（LabAPI 1.1.7，零第三方硬依赖）。检测到 HintServiceMeow 时走独立图层；没有时装原生 `SendHint` 合成器。
+游戏内插件是 **MotionLabSL v1.3.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+
+[游戏内 HUD 交互预览](b-end/sl-hud-preview.html) · [对比演示视频](b-end/sl-hud-preview.mp4) · [下载插件 DLL](scpsl-motion-plugin/release/MotionLabSL.dll)
 
 总览页（浏览器打开即可切换四套系列）：[`ui-showcase-hub.html`](ui-showcase-hub.html)
 
@@ -12,8 +14,10 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 | --- | --- | --- | --- |
 | SAMSARA | `SM-01`–`SM-05` | 轮回 49 秒剧场 HUD：神经唤醒、战甲装配、气密自检、轨道投放、大气再入 | [`samsara-master-ui.html`](scpsl-motion-plugin/samsara-master-ui.html) |
 | ENTRANCE | `EN-A`–`EN-D` | 阵营入场：机密档案、战术空降、异常故障、宽银幕极简 | [`entrance-ui-studio.html`](scpsl-motion-plugin/entrance-ui-studio.html) |
+| FACTION HUD | 7 套 | 混沌私频、科学家档案、D 级撤离、设施警卫、九尾狐部署、异常解封、079 终端 | [`sl-hud-preview.html`](b-end/sl-hud-preview.html) |
 | TACTICAL | `HUD-01`–`HUD-06` | 日常实战：灵动岛、门禁扫描、角色简报、残影血条、堆叠通知、技能读条 | [`hud-simulator.html`](scpsl-motion-plugin/hud-simulator.html) |
 | WEB-MOTION | `WM-01`–`WM-06` | 36 个网页微动效，外加零依赖 `motion-kit` | [`index.html`](index.html) |
+| B-END | `BE-01`–`BE-04` | 深色后台四席：资产、工单、气浮工艺、观测墙 | [`b-end/studio.html`](b-end/studio.html) |
 
 战甲时间轴对齐预览：[`armor-rig-hud-preview.html`](scpsl-motion-plugin/armor-rig-hud-preview.html)
 
@@ -31,7 +35,23 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 词库与跨插件对接：[`SAMSARA_UI_SPEC.md`](scpsl-motion-plugin/SAMSARA_UI_SPEC.md)
 
-## ENTRANCE · 阵营入场
+## 游戏内阵营入场
+
+角色切换时自动播放。也可以打开游戏控制台输入下列命令，关闭控制台后观看。
+
+| 界面 | 画面与动效 | 预览命令 |
+| --- | --- | --- |
+| 混沌私频 | 橄榄绿双侧目镜，私频加载和生命值 | `.motion chaos` |
+| 科研人员档案 | 冰青左栏，凭证扫描与逐字撤离指令 | `.motion entry scientist` |
+| D 级撤离 | 琥珀色底部印章，两段任务接续 | `.motion entry classd` |
+| 安保护送清单 | 翠绿右栏，三条清单错峰亮起 | `.motion entry guard` |
+| 九尾狐部署 | 冷蓝校准横线，左右两侧分发任务 | `.motion entry ntf` |
+| 异常解封 | 猩红告警，档案编号解码锁定 | `.motion entry scp` |
+| SCP-079 终端 | 荧绿启动进度，状态由 BOOT 切到 READY | `.motion entry 079` |
+
+四套动态后台也可在游戏内用 `.motion board` 轮播。后台读数使用模拟遥测。完整参数见 [安装指南](scpsl-motion-plugin/BUILD_AND_INSTALL.md)。
+
+## ENTRANCE · 网页入场概念
 
 | 编号 | 名称 | 适合 |
 | --- | --- | --- |

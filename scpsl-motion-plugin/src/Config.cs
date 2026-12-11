@@ -33,6 +33,12 @@ namespace MotionLabSL
 
         [Description("新玩家默认动效档位（Full / Minimal / Off）")]
         public MotionQuality DefaultQuality { get; set; } = MotionQuality.Full;
+
+        [Description("切换为混沌分裂者时自动播放专属入场 HUD")]
+        public bool EnableChaosEntry { get; set; } = true;
+
+        [Description("使用各角色的专属入场样式，需要开启 EnableRoleReveal")]
+        public bool EnableFactionEntrances { get; set; } = true;
     }
 
     public enum MotionQuality

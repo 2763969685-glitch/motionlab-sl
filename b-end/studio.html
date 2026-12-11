@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LUMEN 深色后台</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #07090d; }
+  body {
+    font-family: var(--font-sans, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif);
+    color: var(--foreground, #e8eef8);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .mono { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-variant-numeric: tabular-nums; }
+
+  .board {
+    position: relative;
+    border-radius: var(--radius, 16px);
+    padding: 12px;
+    margin: 0 0 12px;
+    color: #e7eef8;
+    overflow: hidden;
+  }
+  .board:last-child { margin-bottom: 0; }
+  .board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 4px);
+    opacity: 0.35;
+  }
+  .board > * { position: relative; z-index: 1; }
+
+  .aurum {
+    background:
+      radial-gradient(420px 180px at 92% 0%, rgba(52,211,153,0.16), transparent 60%),
+      linear-gradient(180deg, #121820 0%, #0b1016 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .vectra {
+    background:
+      radial-gradient(380px 160px at 70% 40%, rgba(61,255,154,0.08), transparent 62%),
+      linear-gradient(180deg, #10151c 0%, #0a0e13 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .floe {
+    background:
+      radial-gradient(480px 200px at 18% 0%, rgba(56,189,248,0.12), transparent 55%),
+      linear-gradient(180deg, #10151c 0%, #0c1016 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .dept, .stat, .metric, .kpi, .act, .st, .row, .mood button, .seg button, .halo {
+    transition: border-color 180ms ease, transform 180ms ease, background 420ms ease, box-shadow 180ms ease;
+  }
+  .dept:hover, .stat:hover, .metric:hover, .kpi:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
+  .row:hover { background: rgba(255,255,255,0.05); }
+  .st:hover { transform: translateY(-2px); }
+  .act:active, .row:active { transform: scale(0.985); }
+  button:focus-visible { outline: 2px solid rgba(125,211,252,0.85); outline-offset: 2px; }
+  .halo {
+    background:
+      radial-gradient(520px 220px at 50% 30%, rgba(46,230,199,0.1), transparent 58%),
+      linear-gradient(180deg, #0c141c 0%, #070b10 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .halo[data-mood="ember"] {
+    background:
+      radial-gradient(480px 200px at 20% 40%, rgba(255,90,60,0.14), transparent 55%),
+      radial-gradient(420px 180px at 80% 30%, rgba(46,230,199,0.12), transparent 50%),
+      linear-gradient(180deg, #120d12 0%, #09080c 100%);
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .brand { display: flex; align-items: center; gap: 7px; font-weight: 750; letter-spacing: -0.02em; }
+  .mark {
+    width: 18px; height: 18px; border-radius: 6px;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 800; color: #062016;
+    background: linear-gradient(135deg, #6ee7b7, #22c55e);
+  }
+  .mark.v { color: #04210f; background: linear-gradient(135deg, #b8ffd4, #3dff9a); border-radius: 5px; }
+  .mark.f { color: #041018; background: linear-gradient(135deg, #7dd3fc, #38bdf8); }
+  .mark.h { color: #04221c; background: linear-gradient(135deg, #5eead4, #14b8a6); }
+  .name { font-size: 13px; font-weight: 700; }
+  .sub { font-size: 10px; color: #8ea0b8; letter-spacing: 0.08em; }
+  .code {
+    font-size: 9px; letter-spacing: 0.12em; color: #7f90a6;
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; padding: 2px 6px;
+  }
+  .spacer { flex: 1; }
+  .seg { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgba(255,255,255,0.04); }
+  .seg button, .chip, .pill {
+    border: 0;
+    background: transparent;
+    color: #9aabC2;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .seg button.on, .chip.on { background: rgba(255,255,255,0.08); color: #f4f7fb; }
+  .who { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #b7c3d4; }
+  .avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #dbeafe, #6366f1 55%, #1e1b4b);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.2);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(0.72); opacity: 0.55; } }
+
+  .hero { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 10px; margin-top: 8px; align-items: center; }
+  .kicker { font-size: 11px; color: #93a4ba; }
+  .figure { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+  .figure strong { font-size: 30px; letter-spacing: -0.045em; font-weight: 720; line-height: 1; }
+  .delta { font-size: 12px; font-weight: 700; }
+  .up { color: #34d399; }
+  .down { color: #fb7185; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .act {
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    color: #d5deea;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .act.primary { background: #34d399; color: #052117; border-color: transparent; font-weight: 700; }
+  .act:hover { border-color: rgba(52,211,153,0.45); }
+  .torus { width: 100%; height: 92px; display: block; }
+
+  .split { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 8px; margin-top: 8px; }
+  .panel, .dept, .stat, .metric, .kpi, .spark-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 18px rgba(0,0,0,0.16);
+  }
+  .panel {
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 8px 8px 6px;
+  }
+  .panel-h { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .panel-h span { font-size: 12px; font-weight: 680; }
+  .legend { display: flex; gap: 8px; font-size: 10px; color: #93a4ba; }
+  .legend i { display: inline-block; width: 12px; height: 2px; margin-right: 3px; vertical-align: middle; border-radius: 2px; }
+  .chart { width: 100%; height: 148px; display: block; }
+  .dept .unit { display: block; margin-top: 1px; font-size: 9px; color: #7f90a6; font-style: normal; font-weight: 500; }
+  .depts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dept {
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 7px 8px 6px;
+    min-height: 64px;
+  }
+  .dept-top { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #a9b6c8; }
+  .ico {
+    width: 16px; height: 16px; border-radius: 5px;
+    display: grid; place-items: center; font-size: 9px; font-weight: 800; color: white;
+  }
+  .ico.o { background: #f59e0b; }
+  .ico.p { background: #8b5cf6; }
+  .ico.g { background: #10b981; }
+  .ico.b { background: #64748b; }
+  .dept b { display: block; margin-top: 4px; font-size: 14px; letter-spacing: -0.03em; }
+  .dept em { font-style: normal; font-size: 10px; font-weight: 700; }
+
+  .vgrid { display: grid; grid-template-columns: 46px 1fr; gap: 8px; margin-top: 8px; }
+  .rail { display: flex; flex-direction: column; gap: 4px; }
+  .rail button {
+    height: 32px; border-radius: 8px; border: 0;
+    background: transparent; color: #8ea0b5;
+    display: grid; place-items: center;
+  }
+  .rail button svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .rail button.on { background: rgba(61,255,154,0.12); color: #b9ffd8; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stat {
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 6px 8px 7px;
+  }
+  .stat small { display: block; color: #8ea0b5; font-size: 10px; }
+  .stat b { font-size: 18px; letter-spacing: -0.04em; }
+  .work { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8px; margin-top: 8px; }
+  .rows { display: flex; flex-direction: column; gap: 4px; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    text-align: left;
+    width: 100%;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.025);
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
+  .row.on { border-color: rgba(61,255,154,0.35); background: rgba(61,255,154,0.06); }
+  .row.on::before {
+    content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 2px;
+    border-radius: 2px; background: #3dff9a;
+  }
+  .row { position: relative; }
+  .row .t { font-size: 11.5px; font-weight: 650; }
+  .row .m { font-size: 10px; color: #8ea0b5; }
+  .tag { font-size: 10px; padding: 1px 6px; border-radius: 99px; background: rgba(255,255,255,0.06); color: #c5d2e2; }
+  .tag.ok { color: #6ee7b7; background: rgba(52,211,153,0.14); }
+  .tag.bad { color: #fda4af; background: rgba(251,113,133,0.14); }
+  .bar { height: 3px; border-radius: 99px; background: rgba(255,255,255,0.08); grid-column: 1 / -1; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #14532d, #3dff9a); transition: width 460ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .fan-wrap { position: relative; height: 148px; }
+  .fan { position: absolute; inset: 18px 8px 8px; }
+  .plate {
+    position: absolute; left: 50%; bottom: 8px; z-index: var(--i);
+    width: 58px; height: 84px; margin-left: -29px;
+    border-radius: 7px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: linear-gradient(180deg, rgba(214,255,230,0.42), rgba(22,70,44,0.28));
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+    transform-origin: 50% 130%;
+    transform: rotate(calc((var(--i) - 2.5) * 8deg));
+    animation: sway 4.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.38s);
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 8px;
+    font-size: 9px; letter-spacing: 0.04em; color: #eafff3;
+  }
+  .plate::after {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,0.42), transparent 46%);
+  }
+  .fan-wrap:hover .plate { animation: none; transform: rotate(calc((var(--i) - 2.5) * 13deg)) translateY(-6px); }
+  @keyframes sway {
+    0%, 100% { transform: rotate(calc((var(--i) - 2.5) * 7deg)); }
+    50% { transform: rotate(calc((var(--i) - 2.5) * 12deg)) translateY(-7px); }
+  }
+  .fan-cap { position: absolute; left: 10px; top: 0; font-size: 10px; color: #9fb0c4; }
+  .timebar { margin-top: 8px; }
+  .timebar .scale { display: flex; justify-content: space-between; font-size: 9px; color: #7f90a6; margin-bottom: 4px; }
+  .track { position: relative; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.06); }
+  .track .fill { position: absolute; left: 8%; width: 46%; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(61,255,154,0.2), #3dff9a); }
+  .playhead {
+    position: absolute; left: 54%; top: -3px; width: 2px; height: 12px; background: #ecfff4;
+    box-shadow: 0 0 8px #3dff9a;
+  }
+
+  .floe-top {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .floe-top h2 { margin: 0; font-size: 14px; font-weight: 720; letter-spacing: -0.02em; }
+  .clock { font-size: 10px; color: #93a4ba; }
+  .floe-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 8px; margin-top: 8px; }
+  .machine { width: 100%; height: 168px; display: block; background: rgba(0,0,0,0.18); border-radius: 12px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .metric { border-radius: 10px; padding: 6px 7px 5px; border: 1px solid rgba(255,255,255,0.06); }
+  .metric small { display: block; color: #8ea0b5; font-size: 10px; }
+  .metric b { font-size: 16px; letter-spacing: -0.04em; }
+  .metric span { display: block; font-size: 10px; color: #9fb0c4; }
+  .bars { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .hb { display: grid; grid-template-columns: 46px 1fr 28px; gap: 6px; align-items: center; font-size: 10px; color: #9fb0c4; }
+  .hb i { display: block; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .hb i span { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 480ms ease; }
+  .strip {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: linear-gradient(90deg, #c2410c, #ea580c 40%, #f97316);
+    border-radius: 8px;
+    color: #fff7ed;
+    overflow: hidden;
+  }
+  .strip div { padding: 7px 8px; box-shadow: inset 1px 0 0 rgba(255,255,255,0.18); }
+  .strip div:first-child { box-shadow: none; }
+  .strip small { display: block; opacity: 0.8; font-size: 10px; }
+  .strip b { font-size: 14px; }
+  .line-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-top: 8px; }
+  .stations { display: flex; align-items: flex-end; gap: 6px; height: 78px; padding: 6px; border-radius: 12px; background: rgba(0,0,0,0.2); }
+  .st {
+    flex: 1; border: 0; border-radius: 8px; height: 54px;
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    color: #dbe7f5; font-size: 10px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .st.on { outline: none; box-shadow: inset 0 0 0 1px rgba(125,211,252,0.9), 0 0 14px rgba(56,189,248,0.28); }
+  .station-note { margin-top: 6px; font-size: 10px; color: #9fb4c8; }
+  .st i { display: block; width: 7px; height: 7px; border-radius: 50%; margin: 0 auto 4px; background: #34d399; box-shadow: 0 0 8px #34d399; }
+  .st.warn i { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+  .dials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .dial { text-align: center; }
+  .dial svg { width: 100%; height: 62px; }
+  .dial small { display: block; margin-top: -4px; font-size: 10px; color: #93a4ba; }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .kpi { border-radius: 9px; padding: 6px 6px 5px; border: 1px solid rgba(255,255,255,0.06); }
+  .kpi small { display: block; font-size: 9.5px; color: #8ea0b5; }
+  .kpi b { font-size: 15px; letter-spacing: -0.03em; display: block; line-height: 1.15; }
+  .kpi em { font-style: normal; font-size: 9px; font-weight: 700; }
+  .halo-grid { display: grid; grid-template-columns: 0.78fr 1.45fr 0.82fr; gap: 6px; margin-top: 8px; }
+  .mini { height: 78px; width: 100%; display: block; }
+  .mountain { width: 100%; height: 168px; display: block; }
+  .side-stack { display: flex; flex-direction: column; gap: 6px; }
+  .meter { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .meter span { display: block; height: 100%; width: 90%; background: linear-gradient(90deg, #0f766e, #2ee6c7); }
+  .halo[data-mood="ember"] .meter span { width: 64%; background: linear-gradient(90deg, #ff5a3c, #2ee6c7); }
+  .nodes { position: relative; height: 54px; border-radius: 8px; background: rgba(0,0,0,0.25); overflow: hidden; }
+  .nodes b {
+    position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #2ee6c7;
+    box-shadow: 0 0 8px #2ee6c7;
+  }
+  .foot { display: grid; grid-template-columns: 1.1fr 0.9fr 1fr; gap: 6px; margin-top: 6px; }
+  .spark-card { border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 6px 8px 2px; }
+  .spark-card span { display: block; font-size: 10px; color: #8ea0b5; }
+  .spark { width: 100%; height: 42px; display: block; }
+  .mood { display: flex; gap: 4px; }
+  .mood button { border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.03); border-radius: 999px; padding: 3px 8px; font-size: 10px; color: #c5d0de; }
+  .mood button.on { border-color: rgba(46,230,199,0.6); color: #d8fff6; }
+
+  .bubble { animation: rise 2.8s linear infinite; }
+  @keyframes rise {
+    from { transform: translateY(0); opacity: 0.15; }
+    to { transform: translateY(-28px); opacity: 0; }
+  }
+  .skim { animation: skim 3.2s ease-in-out infinite; }
+  @keyframes skim { 50% { transform: translateX(16px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble, .skim, .dot, .plate { animation: none; }
+    .dept, .stat, .metric, .kpi, .st, .row, .halo { transition: none; }
+  }
+  @media (max-width: 680px) {
+    .hero, .split, .vgrid, .work, .floe-grid, .line-row, .halo-grid, .foot { grid-template-columns: 1fr; }
+    .kpis, .stats, .strip { grid-template-columns: repeat(2, 1fr); }
+    .rail { flex-direction: row; }
+    .vgrid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <article class="board aurum" id="aurum">
+    <header class="top">
+      <div class="brand"><span class="mark">澄</span><span class="name">澄金 Aurum</span><span class="code mono">BE-01</span></div>
+      <div class="seg" id="aurumNav">
+        <button class="on" type="button">概览</button>
+        <button type="button">市场</button>
+        <button type="button">持仓</button>
+        <button type="button">报告</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="who"><span class="dot"></span>值班席<span class="avatar"></span></div>
+    </header>
+    <div class="hero">
+      <div>
+        <div class="kicker">总运营权益 · 人民币</div>
+        <div class="figure"><strong class="mono" id="aum">18,420.50</strong><span class="delta up mono" id="aumDelta">+0.62%</span></div>
+        <div class="actions">
+          <button class="act primary" type="button">调仓</button>
+          <button class="act" type="button">对冲</button>
+          <button class="act" type="button">兑换</button>
+          <button class="act" type="button">划转</button>
+          <button class="act" type="button">更多</button>
+        </div>
+      </div>
+      <svg class="torus" viewBox="0 0 220 110" aria-hidden="true">
+        <defs>
+          <linearGradient id="tg" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#064e3b"/>
+            <stop offset="0.45" stop-color="#34d399"/>
+            <stop offset="0.72" stop-color="#ecfdf5"/>
+            <stop offset="1" stop-color="#34d399" stop-opacity="0.15"/>
+          </linearGradient>
+          <filter id="tgGlow" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur stdDeviation="2.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#tgGlow)">
+          <ellipse cx="112" cy="62" rx="80" ry="26" fill="none" stroke="#022c22" stroke-width="16"/>
+          <ellipse cx="112" cy="62" rx="80" ry="26" fill="none" stroke="url(#tg)" stroke-width="9"/>
+          <ellipse cx="128" cy="52" rx="58" ry="18" fill="none" stroke="#6ee7b7" stroke-width="6" opacity="0.8"/>
+          <ellipse cx="142" cy="44" rx="32" ry="10" fill="none" stroke="#f0fdf4" stroke-width="3.5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <div class="panel-h">
+          <span>组合曲线</span>
+          <div class="seg" id="range">
+            <button type="button" data-k="w">1周</button>
+            <button type="button" data-k="m" class="on">1月</button>
+            <button type="button" data-k="q">3月</button>
+            <button type="button" data-k="y">1年</button>
+          </div>
+        </div>
+        <div class="legend"><span><i style="background:#60a5fa"></i>权益</span><span><i style="background:#34d399"></i>对冲</span><span><i style="background:#c4b5fd"></i>现金</span></div>
+        <svg class="chart" id="aumChart" viewBox="0 0 360 148"></svg>
+      </div>
+      <div class="depts">
+        <div class="dept"><div class="dept-top"><span class="ico o">研</span>研究席 · 万</div><b class="mono">86,420</b><em class="up">+3.1%</em></div>
+        <div class="dept"><div class="dept-top"><span class="ico p">工</span>工程席 · 万</div><b class="mono">12,908</b><em class="down">-1.4%</em></div>
+        <div class="dept"><div class="dept-top"><span class="ico g">市</span>市场席 · 万</div><b class="mono">6,240</b><em class="up">+0.6%</em></div>
+        <div class="dept"><div class="dept-top"><span class="ico b">风</span>风控席 · 万</div><b class="mono">3,312</b><em class="up">+2.2%</em></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="board vectra" id="vectra">
+    <header class="top">
+      <div class="brand"><span class="mark v">矢</span><span class="name">矢量 Vectra</span><span class="code mono">BE-02</span></div>
+      <div class="spacer"></div>
+      <span class="clock mono" id="vclock">14:26:08</span>
+    </header>
+    <div class="vgrid">
+      <nav class="rail" id="rail">
+        <button type="button" aria-label="总览"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button>
+        <button class="on" type="button" aria-label="工单"><svg viewBox="0 0 16 16"><path d="M3 3.5h10M3 8h10M3 12.5h6"/></svg></button>
+        <button type="button" aria-label="项目"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v6L8 14.5l-5.5-3z"/></svg></button>
+        <button type="button" aria-label="日历"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2.5v2M10.5 2.5v2"/></svg></button>
+        <button type="button" aria-label="档案"><svg viewBox="0 0 16 16"><path d="M3 4.5h4l1.2 1.5H13V13H3z"/></svg></button>
+      </nav>
+      <div>
+        <div class="stats">
+          <div class="stat"><small>推进中</small><b class="mono">14</b></div>
+          <div class="stat"><small>待复核</small><b class="mono">9</b></div>
+          <div class="stat"><small>已闭合</small><b class="mono">61</b></div>
+          <div class="stat"><small>阻塞</small><b class="mono down">2</b></div>
+        </div>
+        <div class="work">
+          <div class="rows" id="tasks"></div>
+          <div class="fan-wrap">
+            <div class="fan-cap">本班批次 · 悬停展开</div>
+            <div class="fan" id="fan"></div>
+          </div>
+        </div>
+        <div class="timebar">
+          <div class="scale mono"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>22:00</span></div>
+          <div class="track"><div class="fill" id="shiftFill"></div><div class="playhead" id="playhead"></div></div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="board floe" id="floe">
+    <div class="floe-top">
+      <div>
+        <div class="sub">FLOE-01 · 净水工段 <span class="code mono">BE-03</span></div>
+        <h2>气浮机详情</h2>
+      </div>
+      <div class="clock mono">溶气回路稳定 · 09:57</div>
+    </div>
+    <div class="floe-grid">
+      <svg class="machine" viewBox="0 0 520 210" id="machine" aria-label="气浮机侧视">
+        <defs>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22d3ee" stop-opacity="0.55"/>
+            <stop offset="1" stop-color="#082f49"/>
+          </linearGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#334155"/>
+            <stop offset="1" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect x="16" y="178" width="488" height="10" rx="3" fill="#1e293b"/>
+        <path d="M24 178 V150 H70" fill="none" stroke="#475569" stroke-width="3"/>
+        <circle cx="40" cy="164" r="10" fill="#0f172a" stroke="#38bdf8"/>
+        <path d="M40 164 l6 0 M40 158 v12" stroke="#7dd3fc" stroke-width="1.2"/>
+        <text x="40" y="196" text-anchor="middle" fill="#64748b" font-size="9">提升泵</text>
+        <rect x="78" y="46" width="64" height="124" rx="18" fill="url(#steel)" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="86" cy="70" r="1.6" fill="#7dd3fc"/><circle cx="134" cy="70" r="1.6" fill="#7dd3fc"/>
+        <circle cx="86" cy="150" r="1.6" fill="#7dd3fc"/><circle cx="134" cy="150" r="1.6" fill="#7dd3fc"/>
+        <ellipse cx="110" cy="46" rx="32" ry="11" fill="#155e75" stroke="#67e8f9"/>
+        <rect x="96" y="28" width="28" height="16" rx="3" fill="#0e7490"/>
+        <text x="110" y="112" text-anchor="middle" fill="#e0f2fe" font-size="11">溶气罐</text>
+        <text x="110" y="126" text-anchor="middle" fill="#7dd3fc" font-size="9">4.80 bar</text>
+        <path d="M142 88 H168" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+        <rect x="168" y="64" width="236" height="114" rx="12" fill="#0b1220" stroke="#334155"/>
+        <path d="M176 64 V48 H300" fill="none" stroke="#64748b" stroke-width="2"/>
+        <rect x="176" y="104" width="220" height="66" rx="7" fill="url(#water)"/>
+        <path d="M176 104 H396" stroke="#a5f3fc" stroke-width="1.2" opacity="0.85"/>
+        <ellipse cx="250" cy="128" rx="46" ry="6" fill="#67e8f9" opacity="0.18"/>
+        <ellipse cx="330" cy="146" rx="28" ry="4" fill="#e0f2fe" opacity="0.12"/>
+        <g fill="#e0f2fe">
+          <circle class="bubble" cx="198" cy="156" r="2.4"/>
+          <circle class="bubble" cx="220" cy="162" r="1.7" style="animation-delay:.3s"/>
+          <circle class="bubble" cx="246" cy="152" r="2.6" style="animation-delay:.7s"/>
+          <circle class="bubble" cx="272" cy="164" r="1.5" style="animation-delay:1.1s"/>
+          <circle class="bubble" cx="300" cy="150" r="2.2" style="animation-delay:.2s"/>
+          <circle class="bubble" cx="326" cy="160" r="1.8" style="animation-delay:1.4s"/>
+          <circle class="bubble" cx="352" cy="154" r="2.5" style="animation-delay:.5s"/>
+          <circle class="bubble" cx="374" cy="162" r="1.6" style="animation-delay:1.8s"/>
+        </g>
+        <g class="skim">
+          <rect x="210" y="70" width="108" height="7" rx="2" fill="#cbd5e1"/>
+          <rect x="308" y="70" width="8" height="28" rx="2" fill="#94a3b8"/>
+        </g>
+        <text x="286" y="96" text-anchor="middle" fill="#f1f5f9" font-size="12">气浮槽</text>
+        <rect x="414" y="88" width="82" height="82" rx="10" fill="#1c1008" stroke="#f97316" stroke-width="1.4"/>
+        <rect x="426" y="128" width="58" height="28" rx="4" fill="#7c2d12"/>
+        <text x="455" y="118" text-anchor="middle" fill="#fdba74" font-size="11">排渣斗</text>
+        <text x="455" y="148" text-anchor="middle" fill="#fed7aa" font-size="9">刮渣中</text>
+      </svg>
+      <div>
+        <div class="metrics" id="metrics"></div>
+        <div class="bars" id="hbars"></div>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="line-row">
+      <div>
+        <div class="stations" id="stations"></div>
+        <div class="station-note mono" id="stationNote">释放 · 开度 64% · 气水比正常</div>
+      </div>
+      <div class="dials" id="dials"></div>
+    </div>
+  </article>
+
+  <article class="board halo" id="halo" data-mood="teal">
+    <header class="top">
+      <div class="brand"><span class="mark h">晕</span><span class="name">光晕 Halo</span><span class="code mono">BE-04</span></div>
+      <div class="spacer"></div>
+      <div class="mood" id="mood">
+        <button type="button" class="on" data-mood="teal">青辉</button>
+        <button type="button" data-mood="ember">赤青</button>
+      </div>
+    </header>
+    <div class="kpis" id="kpis"></div>
+    <div class="halo-grid">
+      <div class="panel">
+        <div class="panel-h"><span>负荷构成</span><b class="mono" id="mix" style="font-size:12px">22%</b></div>
+        <svg class="mini" id="mixChart" viewBox="0 0 160 78"></svg>
+      </div>
+      <div class="panel" style="padding-bottom:4px">
+        <div class="panel-h"><span id="ridgeTitle">全日出力山脊</span><b class="mono" id="ridgeNow">11.1</b></div>
+        <svg class="mountain" id="ridge" viewBox="0 0 460 168"></svg>
+      </div>
+      <div class="side-stack">
+        <div class="panel">
+          <div class="panel-h"><span>链路占用</span><b class="mono" id="linkVal">90%</b></div>
+          <div class="meter"><span id="linkBar"></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-h"><span>节点 42</span></div>
+          <div class="nodes" id="nodes"></div>
+        </div>
+        <svg class="mini" id="sideBars" viewBox="0 0 160 52"></svg>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="spark-card"><span>进水波动</span><svg class="spark" id="sp1" viewBox="0 0 220 42"></svg></div>
+      <div class="spark-card"><span>溶气压力</span><svg class="spark" id="sp2" viewBox="0 0 180 42"></svg></div>
+      <div class="spark-card"><span>告警密度</span><svg class="spark" id="sp3" viewBox="0 0 220 42"></svg></div>
+    </div>
+  </article>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  function pathOf(values, w, h, pad) {
+    const min = Math.min.apply(null, values);
+    const max = Math.max.apply(null, values);
+    const span = max - min || 1;
+    return values.map((v, i) => {
+      const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+      const y = pad + (1 - (v - min) / span) * (h - pad * 2);
+      return (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+  }
+  function areaOf(values, w, h, pad) {
+    const line = pathOf(values, w, h, pad);
+    const x0 = pad.toFixed(1);
+    const x1 = (w - pad).toFixed(1);
+    return line + " L" + x1 + "," + (h - pad) + " L" + x0 + "," + (h - pad) + " Z";
+  }
+
+  const ranges = {
+    w: { a: [42, 46, 44, 50, 55, 61, 70], b: [30, 32, 31, 36, 38, 41, 44], c: [18, 20, 19, 22, 21, 24, 26], delta: "+0.41%", up: true, aum: "18,102.18" },
+    m: { a: [36, 40, 38, 48, 52, 49, 60, 66, 63, 74, 78, 84, 90], b: [24, 28, 30, 29, 34, 36, 40, 39, 44, 46, 45, 50, 52], c: [16, 18, 17, 20, 22, 21, 24, 26, 25, 28, 30, 29, 33], delta: "+0.62%", up: true, aum: "18,420.50" },
+    q: { a: [28, 34, 40, 36, 48, 58, 54, 66, 72, 68, 80], b: [22, 24, 26, 30, 28, 34, 38, 36, 42, 40, 46], c: [12, 14, 16, 15, 18, 20, 19, 22, 24, 23, 27], delta: "-0.18%", up: false, aum: "17,966.04" },
+    y: { a: [20, 26, 24, 32, 40, 48, 44, 58, 70, 66, 82, 96], b: [18, 20, 22, 24, 28, 30, 34, 36, 40, 42, 46, 50], c: [10, 12, 11, 14, 16, 18, 17, 20, 22, 24, 26, 30], delta: "+4.80%", up: true, aum: "19,084.22" }
+  };
+
+  const axis = {
+    w: ["一", "二", "三", "四", "五", "六", "日"],
+    m: ["03", "10", "17", "24", "30"],
+    q: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月"],
+    y: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+  };
+  function pts(values, w, h, pad, lo, hi) {
+    const span = hi - lo || 1;
+    return values.map((v, i) => [
+      pad.l + (i / (values.length - 1)) * (w - pad.l - pad.r),
+      pad.t + (1 - (v - lo) / span) * (h - pad.t - pad.b)
+    ]);
+  }
+  function lineD(points) {
+    return points.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+  }
+  function clonePack(key) {
+    const src = ranges[key];
+    return { a: src.a.slice(), b: src.b.slice(), c: src.c.slice() };
+  }
+  let aumKey = "m";
+  let stream = clonePack("m");
+  let equity = 18420.5;
+  function money(n) {
+    return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function drawAum(key) {
+    if (key) {
+      aumKey = key;
+      stream = clonePack(key);
+      equity = parseFloat(ranges[key].aum.replace(/,/g, ""));
+      $("aum").textContent = ranges[key].aum;
+      const delta = $("aumDelta");
+      delta.textContent = ranges[key].delta;
+      delta.className = "delta mono " + (ranges[key].up ? "up" : "down");
+    }
+    const pack = stream;
+    const svg = $("aumChart");
+    const w = 360, h = 148;
+    const pad = { l: 28, r: 10, t: 8, b: 18 };
+    const all = pack.a.concat(pack.b, pack.c);
+    const rawLo = Math.min.apply(null, all);
+    const rawHi = Math.max.apply(null, all);
+    const cushion = (rawHi - rawLo) * 0.12 || 4;
+    const lo = rawLo - cushion;
+    const hi = rawHi + cushion;
+    const colors = ["#60a5fa", "#34d399", "#c4b5fd"];
+    const names = ["a", "b", "c"];
+    let grid = "";
+    [0, 0.5, 1].forEach((g) => {
+      const y = pad.t + (1 - g) * (h - pad.t - pad.b);
+      const label = Math.round(lo + (hi - lo) * g);
+      grid += '<line x1="' + pad.l + '" y1="' + y.toFixed(1) + '" x2="' + (w - pad.r) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.07)"/>';
+      grid += '<text x="2" y="' + (y + 3).toFixed(1) + '" fill="#7f90a6" font-size="9">' + label + '</text>';
+    });
+    const labels = axis[aumKey];
+    const step = Math.max(1, Math.ceil((labels.length - 1) / 4));
+    labels.forEach((lab, i) => {
+      if (i % step !== 0 && i !== labels.length - 1) return;
+      const x = pad.l + (i / (labels.length - 1)) * (w - pad.l - pad.r);
+      grid += '<text x="' + x.toFixed(1) + '" y="' + (h - 4) + '" text-anchor="middle" fill="#7f90a6" font-size="9">' + lab + '</text>';
+    });
+    const drawn = names.map((name, idx) => {
+      const points = pts(pack[name], w, h, pad, lo, hi);
+      const d = lineD(points);
+      const end = points[points.length - 1];
+      const area = idx === 0
+        ? '<path d="' + d + " L" + end[0].toFixed(1) + "," + (h - pad.b) + " L" + points[0][0].toFixed(1) + "," + (h - pad.b) + ' Z" fill="' + colors[0] + '" opacity="0.14"/>'
+        : "";
+      return area + '<path d="' + d + '" fill="none" stroke="' + colors[idx] + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<circle cx="' + end[0].toFixed(1) + '" cy="' + end[1].toFixed(1) + '" r="2.6" fill="' + colors[idx] + '"/>';
+    }).join("");
+    svg.innerHTML = grid + drawn;
+  }
+  $("range").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    $("range").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+    drawAum(btn.dataset.k);
+  });
+  $("aurumNav").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    $("aurumNav").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+  });
+  drawAum("m");
+
+  const tasks = [
+    ["北区溶气泵联锁复核", "机械 · 剩余 40 分钟", 72, "进行", "ok"],
+    ["夜班刮渣周期改写", "工艺 · 待值班长", 46, "复核", ""],
+    ["PAC 投加曲线回放", "化验 · 已取样", 88, "收尾", "ok"],
+    ["出水浊度越限复盘", "质量 · 超内控", 18, "阻塞", "bad"]
+  ];
+  const taskBox = $("tasks");
+  taskBox.innerHTML = tasks.map((t, i) =>
+    '<button class="row' + (i === 0 ? " on" : "") + '" type="button"><span class="t">' + t[0] + '</span><span class="tag ' + t[4] + '">' + t[3] + '</span><span class="m">' + t[1] + '</span><span class="m mono">' + t[2] + '%</span><span class="bar"><span style="width:' + t[2] + '%"></span></span></button>'
+  ).join("");
+  taskBox.addEventListener("click", (e) => {
+    const row = e.target.closest(".row");
+    if (!row) return;
+    taskBox.querySelectorAll(".row").forEach((r) => r.classList.toggle("on", r === row));
+  });
+  const plates = ["批次 A7", "巡检", "药剂", "排泥", "化验", "交接"];
+  $("fan").innerHTML = plates.map((name, i) => '<div class="plate" style="--i:' + i + '">' + name + '</div>').join("");
+  $("rail").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    $("rail").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+  });
+  function tickClock() {
+    const n = new Date();
+    const p = (v) => String(v).padStart(2, "0");
+    $("vclock").textContent = p(n.getHours()) + ":" + p(n.getMinutes()) + ":" + p(n.getSeconds());
+    const mins = n.getHours() * 60 + n.getMinutes();
+    const start = 8 * 60, end = 22 * 60;
+    let ratio = (mins - start) / (end - start);
+    if (ratio < 0 || ratio > 1) ratio = ((n.getSeconds() + n.getMilliseconds() / 1000) % 20) / 20;
+    const left = 8 + ratio * 84;
+    $("playhead").style.left = left + "%";
+    $("shiftFill").style.width = Math.max(6, left - 8) + "%";
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  const metrics = [
+    ["进水", "1,286", "m³/d"],
+    ["溶气", "4.80", "bar"],
+    ["回流", "18", "%"],
+    ["浊度", "2.4", "NTU"],
+    ["刮渣", "36", "次/h"],
+    ["药剂", "1.15", "L/h"]
+  ];
+  $("metrics").innerHTML = metrics.map((m) =>
+    '<div class="metric"><small>' + m[0] + '</small><b class="mono">' + m[1] + '</b><span>' + m[2] + '</span></div>'
+  ).join("");
+  const hbars = [["气含率", 72, "72"], ["捕集", 64, "64"], ["回流", 48, "48"], ["药耗", 33, "33"]];
+  $("hbars").innerHTML = hbars.map((h) =>
+    '<div class="hb"><span>' + h[0] + '</span><i><span style="width:' + h[1] + '%"></span></i><span class="mono">' + h[2] + '</span></div>'
+  ).join("");
+  const strip = [["液位", "78%"], ["水温", "26.4°"], ["电流", "41.2A"], ["pH", "7.60"]];
+  $("strip").innerHTML = strip.map((s) => '<div><small>' + s[0] + '</small><b class="mono">' + s[1] + '</b></div>').join("");
+  const stations = [
+    ["提升", false, "提升 · 电流 41.2A · 无过载"],
+    ["溶气", false, "溶气 · 4.80 bar · 保压正常"],
+    ["释放", true, "释放 · 开度 64% · 气水比正常"],
+    ["刮渣", false, "刮渣 · 36 次/时 · 周期未改"],
+    ["排泥", false, "排泥 · 18% · 斗内未满"]
+  ];
+  $("stations").innerHTML = stations.map((s, i) =>
+    '<button class="st' + (s[1] ? " warn" : "") + (i === 2 ? " on" : "") + '" type="button" data-note="' + s[2] + '"><i></i>' + s[0] + '</button>'
+  ).join("");
+  $("stations").addEventListener("click", (e) => {
+    const btn = e.target.closest(".st");
+    if (!btn) return;
+    $("stations").querySelectorAll(".st").forEach((b) => b.classList.toggle("on", b === btn));
+    $("stationNote").textContent = btn.dataset.note;
+  });
+  function dial(svgLabel, value, color) {
+    const r = 22, c = 2 * Math.PI * r, pct = Math.max(0, Math.min(100, value)) / 100;
+    return '<div class="dial"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4.5"/><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="35" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">' + value + '</text></svg><small>' + svgLabel + '</small></div>';
+  }
+  $("dials").innerHTML = dial("负荷", 64, "#38bdf8") + dial("气含", 22, "#34d399") + dial("排泥", 18, "#f97316") + dial("回收", 91, "#a3e635");
+
+  const moods = {
+    teal: { a: "#2ee6c7", b: "#67e8f9", c: "#34d399", title: "全日出力山脊", now: "11.1", link: "90%", ridge: [18, 22, 20, 28, 36, 48, 44, 62, 80, 74, 90, 86, 70, 58, 66, 78, 84, 60, 42, 36] },
+    ember: { a: "#ff5a3c", b: "#2ee6c7", c: "#fb7185", title: "赤青光谱", now: "418", link: "64%", ridge: [30, 48, 70, 86, 74, 60, 42, 36, 40, 55, 72, 88, 76, 64, 50, 58, 70, 62, 48, 40] }
+  };
+  function bars(svgId, values, color) {
+    const svg = $(svgId);
+    const w = 160, h = svgId === "sideBars" ? 52 : 78;
+    const bw = w / values.length;
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    const max = Math.max.apply(null, values);
+    const base = '<line x1="0" y1="' + (h - 1) + '" x2="' + w + '" y2="' + (h - 1) + '" stroke="rgba(255,255,255,0.1)"/>';
+    svg.innerHTML = base + values.map((v, i) => {
+      const bh = (v / max) * (h - 10);
+      return '<rect x="' + (i * bw + 2) + '" y="' + (h - 1 - bh) + '" width="' + (bw - 4) + '" height="' + bh + '" rx="2" fill="' + color + '" opacity="' + (0.4 + (i / values.length) * 0.6) + '"/>';
+    }).join("");
+  }
+  function spark(id, values, color) {
+    const w = id === "sp2" ? 180 : 220, h = 42;
+    const svg = $(id);
+    svg.innerHTML = '<path d="' + areaOf(values, w, h, 4) + '" fill="' + color + '" opacity="0.18"/><path d="' + pathOf(values, w, h, 4) + '" fill="none" stroke="' + color + '" stroke-width="1.6"/>';
+  }
+  function drawHalo(mood) {
+    const m = moods[mood];
+    $("halo").dataset.mood = mood;
+    $("ridgeTitle").textContent = m.title;
+    $("ridgeNow").textContent = m.now;
+    $("linkVal").textContent = m.link;
+    const ridge = $("ridge");
+    const ridgeLine = pathOf(m.ridge, 460, 168, 8);
+    let ridgeGrid = "";
+    [42, 84, 126].forEach((y) => {
+      ridgeGrid += '<line x1="8" y1="' + y + '" x2="452" y2="' + y + '" stroke="rgba(255,255,255,0.06)"/>';
+    });
+    ridge.innerHTML =
+      '<defs><linearGradient id="ridgeFill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + m.a + '"/><stop offset="1" stop-color="' + m.b + '"/></linearGradient>' +
+      '<filter id="ridgeGlow"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+      ridgeGrid +
+      '<path d="' + areaOf(m.ridge, 460, 168, 8) + '" fill="url(#ridgeFill)" opacity="0.22"/>' +
+      '<path d="' + ridgeLine + '" fill="none" stroke="url(#ridgeFill)" stroke-width="2.4" filter="url(#ridgeGlow)"/>' +
+      m.ridge.map((v, i) => {
+        const min = Math.min.apply(null, m.ridge), max = Math.max.apply(null, m.ridge);
+        const x = 8 + (i / (m.ridge.length - 1)) * 444;
+        const y = 8 + (1 - (v - min) / (max - min || 1)) * 152;
+        return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="1.6" fill="' + m.b + '"/>';
+      }).join("");
+    bars("mixChart", mixBars, m.a);
+    bars("sideBars", sideBars, m.c);
+    spark("sp1", sparks.sp1, m.a);
+    spark("sp2", sparks.sp2, m.b);
+    spark("sp3", sparks.sp3, m.c);
+    $("mood").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.mood === mood));
+  }
+  const mixBars = [8, 14, 11, 18, 16, 22, 19, 24];
+  const sideBars = [6, 10, 8, 14, 9, 12, 7];
+  const sparks = {
+    sp1: [4, 6, 5, 8, 7, 9, 12, 10, 14, 13, 16],
+    sp2: [10, 9, 11, 8, 12, 14, 13, 15, 12, 16],
+    sp3: [2, 3, 6, 5, 8, 7, 11, 9, 8, 12, 10, 13]
+  };
+  let haloMood = "teal";
+  const kpi = [["出力", "220", "+2.4", "up"], ["通量", "186", "+0.8", "up"], ["温差", "24.6", "-1.1", "down"], ["环压", "418", "+6", "up"], ["达成", "90%", "+3", "up"], ["告警", "3", "+1", "down"]];
+  $("kpis").innerHTML = kpi.map((k) =>
+    '<div class="kpi"><small>' + k[0] + '</small><b class="mono">' + k[1] + '</b><em class="' + k[3] + '">' + k[2] + '</em></div>'
+  ).join("");
+  const spots = [[16, 18], [36, 32], [58, 14], [84, 28], [108, 16], [132, 34], [70, 42], [148, 22]];
+  const links = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [1, 6], [3, 6], [4, 7], [5, 7]];
+  $("nodes").innerHTML = '<svg viewBox="0 0 164 52" width="100%" height="52">' +
+    links.map((pair) => '<line x1="' + spots[pair[0]][0] + '" y1="' + spots[pair[0]][1] + '" x2="' + spots[pair[1]][0] + '" y2="' + spots[pair[1]][1] + '" stroke="rgba(46,230,199,0.35)" stroke-width="1"/>').join("") +
+    spots.map((p) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="#2ee6c7"/>').join("") +
+    "</svg>";
+  $("mood").addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    haloMood = btn.dataset.mood;
+    drawHalo(haloMood);
+  });
+  drawHalo("teal");
+
+  function walk(arr, vol, lo, hi) {
+    const last = arr[arr.length - 1];
+    let next = last + (Math.random() - 0.5) * vol;
+    if (next < lo) next = lo + Math.random() * vol;
+    if (next > hi) next = hi - Math.random() * vol;
+    arr.push(next);
+    arr.shift();
+  }
+  const taskPct = [72, 46, 88, 18];
+  const deptNow = [86420, 12908, 6240, 3312];
+  const flow = { inn: 1286, air: 4.8, back: 18, ntu: 2.4, skim: 36, chem: 1.15, level: 78, temp: 26.4, amp: 41.2, ph: 7.6 };
+  const dialV = [64, 22, 18, 91];
+  const hbV = [72, 64, 48, 33];
+  function paintFlow() {
+    const vals = [
+      [flow.inn.toFixed(0), "m³/d"],
+      [flow.air.toFixed(2), "bar"],
+      [flow.back.toFixed(0), "%"],
+      [flow.ntu.toFixed(1), "NTU"],
+      [flow.skim.toFixed(0), "次/h"],
+      [flow.chem.toFixed(2), "L/h"]
+    ];
+    $("metrics").querySelectorAll(".metric").forEach((node, i) => {
+      node.querySelector("b").textContent = Number(vals[i][0]).toLocaleString("en-US");
+    });
+    $("hbars").querySelectorAll(".hb").forEach((node, i) => {
+      node.querySelector("i span").style.width = hbV[i] + "%";
+      node.querySelector(".mono").textContent = Math.round(hbV[i]);
+    });
+    const stripVals = [flow.level.toFixed(0) + "%", flow.temp.toFixed(1) + "°", flow.amp.toFixed(1) + "A", flow.ph.toFixed(2)];
+    $("strip").querySelectorAll("b").forEach((node, i) => { node.textContent = stripVals[i]; });
+    const colors = ["#38bdf8", "#34d399", "#f97316", "#a3e635"];
+    const names = ["负荷", "气含", "排泥", "回收"];
+    $("dials").innerHTML = dialV.map((v, i) => dial(names[i], Math.round(v), colors[i])).join("");
+  }
+  function live() {
+    tickClock();
+    walk(stream.a, 5, 18, 108);
+    walk(stream.b, 3, 10, 70);
+    walk(stream.c, 2, 8, 46);
+    equity += (Math.random() - 0.48) * 22;
+    $("aum").textContent = money(equity);
+    const change = ((equity - 18420.5) / 18420.5) * 100;
+    const delta = $("aumDelta");
+    delta.textContent = (change >= 0 ? "+" : "") + change.toFixed(2) + "%";
+    delta.className = "delta mono " + (change >= 0 ? "up" : "down");
+    drawAum();
+    document.querySelectorAll(".depts b").forEach((node, i) => {
+      deptNow[i] += (Math.random() - 0.5) * (i === 0 ? 80 : 24);
+      node.textContent = Math.round(deptNow[i]).toLocaleString("en-US");
+    });
+    taskPct[0] = (taskPct[0] + 2.4) % 100;
+    taskPct[1] = (taskPct[1] + 1.1) % 100;
+    taskPct[2] = taskPct[2] >= 100 ? 62 : taskPct[2] + 1.6;
+    taskPct[3] = Math.max(8, Math.min(40, taskPct[3] + (Math.random() - 0.5) * 4));
+    taskBox.querySelectorAll(".row").forEach((row, i) => {
+      row.querySelector(".m.mono").textContent = Math.round(taskPct[i]) + "%";
+      row.querySelector(".bar span").style.width = taskPct[i] + "%";
+    });
+    flow.inn = Math.max(1100, Math.min(1460, flow.inn + (Math.random() - 0.5) * 18));
+    flow.air = Math.max(4.2, Math.min(5.4, flow.air + (Math.random() - 0.5) * 0.06));
+    flow.ntu = Math.max(1.2, Math.min(4.8, flow.ntu + (Math.random() - 0.5) * 0.15));
+    flow.level = Math.max(62, Math.min(92, flow.level + (Math.random() - 0.5) * 1.4));
+    flow.temp = Math.max(24, Math.min(29, flow.temp + (Math.random() - 0.5) * 0.12));
+    flow.amp = Math.max(36, Math.min(48, flow.amp + (Math.random() - 0.5) * 0.4));
+    hbV.forEach((v, i) => { hbV[i] = Math.max(12, Math.min(96, v + (Math.random() - 0.5) * 6)); });
+    dialV.forEach((v, i) => { dialV[i] = Math.max(8, Math.min(98, v + (Math.random() - 0.5) * 4)); });
+    paintFlow();
+    const ridge = moods[haloMood].ridge;
+    walk(ridge, 8, 14, 96);
+    moods[haloMood].now = ridge[ridge.length - 1].toFixed(1);
+    walk(sparks.sp1, 2.2, 2, 18);
+    walk(sparks.sp2, 1.8, 6, 18);
+    walk(sparks.sp3, 2, 1, 16);
+    walk(mixBars, 3, 4, 28);
+    walk(sideBars, 2, 3, 16);
+    const link = Math.max(48, Math.min(96, parseInt(moods[haloMood].link, 10) + (Math.random() - 0.5) * 4));
+    moods[haloMood].link = Math.round(link) + "%";
+    $("kpis").querySelectorAll("b").forEach((node, i) => {
+      const base = [220, 186, 24.6, 418, 90, 3][i];
+      const n = base + Math.sin(Date.now() / 700 + i) * (i === 5 ? 0 : base * 0.03);
+      node.textContent = i === 2 ? n.toFixed(1) : i === 4 ? Math.round(n) + "%" : Math.round(n).toLocaleString("en-US");
+    });
+    drawHalo(haloMood);
+    document.querySelector(".meter span").style.width = moods[haloMood].link;
+  }
+  setInterval(live, 680);
+})();
+</script>
+</body>
+</html>
