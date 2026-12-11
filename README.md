@@ -2,9 +2,11 @@
 
 SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
 
-游戏内插件是 **MotionLabSL v1.3.1**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+游戏内插件是 **MotionLabSL v1.4.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
 [游戏内 HUD 交互预览](b-end/sl-hud-preview.html) · [对比演示视频](b-end/sl-hud-preview.mp4) · [下载插件 DLL](scpsl-motion-plugin/release/MotionLabSL.dll)
+
+[道具 HUD 交互预览](b-end/sl-item-hud.html) · [道具动效演示](b-end/sl-item-hud.mp4)
 
 总览页（浏览器打开即可切换四套系列）：[`ui-showcase-hub.html`](ui-showcase-hub.html)
 
@@ -63,6 +65,8 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 | `EN-D` | 宽银幕极简大字 Widescreen Minimal | 全阵营电影风 |
 
 ## TACTICAL · 日常 HUD
+
+使用道具时自动显示反馈，覆盖换弹、医疗包、止痛药、肾上腺素、SCP 糖果和异常道具，以及投掷、手电、无线电、抛硬币和检视门禁卡。输入 `.motion item reload`、`.motion item medkit` 或 `.motion item cancel` 可以预览完成及中断效果。
 
 | 编号 | 名称 | 进服测试 |
 | --- | --- | --- |

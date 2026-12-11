@@ -39,6 +39,9 @@ namespace MotionLabSL
 
         [Description("使用各角色的专属入场样式，需要开启 EnableRoleReveal")]
         public bool EnableFactionEntrances { get; set; } = true;
+
+        [Description("使用道具、换弹和操作手持设备时显示 HUD")]
+        public bool EnableItemActionHud { get; set; } = true;
     }
 
     public enum MotionQuality

@@ -42,6 +42,7 @@ namespace MotionLabSL.Core
         internal DashboardHud Dashboard { get; } = new();
         internal ChaosEntryHud ChaosEntry { get; } = new();
         internal FactionEntryHud FactionEntry { get; } = new();
+        internal ItemActionHud ItemActions { get; } = new();
 
         private int _frameIndex;
         private bool _refreshFrame;
@@ -70,6 +71,7 @@ namespace MotionLabSL.Core
             if (config.EnableTacticalVitals) _gameplayWidgets.Add(Vitals);
             _gameplayWidgets.Add(ToastDeck);
             _gameplayWidgets.Add(Progress);
+            _gameplayWidgets.Add(ItemActions);
 
             // 4 个独立剧场槽位：顶部状态条 / 左上遥测 / 右上遥测（避开中右 LeakEvent）/ 底部宽银幕字幕
             _samsaraWidgets.Add(new SamsaraSlotWidget(Samsara, "samsara_top", 52f, 14.8f, "center", c => c.TopText, drivesTick: true));
@@ -122,6 +124,7 @@ namespace MotionLabSL.Core
                 Dashboard.Stop();
                 ChaosEntry.Stop();
                 FactionEntry.Stop();
+                ItemActions.Reset();
                 ClearDisplay();
             }
         }
@@ -192,7 +195,7 @@ namespace MotionLabSL.Core
                     widget.Tick(stepDt, _frameIndex);
                 }
 
-                if (!render)
+                if (!render && widget != ItemActions)
                     continue;
 
                 string content = widget.Render();

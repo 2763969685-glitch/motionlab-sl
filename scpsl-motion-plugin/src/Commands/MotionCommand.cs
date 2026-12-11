@@ -17,7 +17,7 @@ namespace MotionLabSL.Commands
     {
         public string Command => "motion";
         public string[] Aliases => new[] { "ml", "hud" };
-        public string Description => "切换 MotionLabSL 动效档位或预览 HUD（.motion full|minimal|off|test|samsara|board|chaos|entry）";
+        public string Description => "切换 MotionLabSL 动效档位或预览 HUD（.motion full|minimal|off|test|samsara|board|chaos|entry|item）";
 
         public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
         {
@@ -35,7 +35,7 @@ namespace MotionLabSL.Commands
 
             if (arguments.Count == 0)
             {
-                response = $"当前动效档位：{MotionLabApi.GetPlayerQuality(player)} | 后端：{MotionLabApi.ActiveBackendName}\n用法：.motion full | minimal | off | test [...] | samsara [...] | board [...] | chaos [...] | entry [...]";
+                response = $"当前动效档位：{MotionLabApi.GetPlayerQuality(player)} | 后端：{MotionLabApi.ActiveBackendName}\n用法：.motion full | minimal | off | test [...] | samsara [...] | board [...] | chaos [...] | entry [...] | item [...]";
                 return true;
             }
 
@@ -72,10 +72,62 @@ namespace MotionLabSL.Commands
                 case "entry":
                     return RunOverlay(player, sub, arguments, out response);
 
+                case "item":
+                    return RunItemDemo(player, arguments, out response);
+
                 default:
                     response = "未知参数。输入 .motion 查看用法。";
                     return false;
             }
+        }
+
+        private static bool RunItemDemo(Player player, ArraySegment<string> arguments, out string response)
+        {
+            var host = MotionLabPlugin.Instance?.EnsureHost(player);
+            if (host is null || host.Quality == MotionQuality.Off)
+            {
+                response = "HUD 尚未就绪或个人动效已关闭。";
+                return false;
+            }
+
+            string option = arguments.Count > 1 ? arguments.At(1).ToLowerInvariant() : "reload";
+            if (option == "stop")
+            {
+                host.ItemActions.Reset();
+                response = "已关闭道具 HUD。";
+                return true;
+            }
+
+            if (host.Samsara.IsActive)
+            {
+                response = "轮回剧场正在播放，结束后可预览道具 HUD。";
+                return false;
+            }
+
+            ItemHudKind? kind = option switch
+            {
+                "reload" => ItemHudKind.Reload,
+                "medkit" or "cancel" => ItemHudKind.Medkit,
+                "pills" => ItemHudKind.Painkillers,
+                "adrenaline" => ItemHudKind.Adrenaline,
+                "candy" => ItemHudKind.Candy,
+                "scp" => ItemHudKind.Anomaly,
+                "throw" => ItemHudKind.Projectile,
+                "light" => ItemHudKind.Flashlight,
+                "radio" => ItemHudKind.Radio,
+                "coin" => ItemHudKind.Coin,
+                "card" => ItemHudKind.Keycard,
+                _ => null
+            };
+            if (!kind.HasValue || arguments.Count > 2)
+            {
+                response = "用法：.motion item [reload|medkit|pills|adrenaline|candy|scp|throw|light|radio|coin|card|cancel|stop]";
+                return false;
+            }
+
+            host.ItemActions.Demo(kind.Value, option == "cancel");
+            response = "道具 HUD 演示已开始。关闭控制台查看。";
+            return true;
         }
 
         private static bool RunOverlay(Player player, string command, ArraySegment<string> arguments, out string response)

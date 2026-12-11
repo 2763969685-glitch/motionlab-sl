@@ -27,7 +27,7 @@
    - 或仅 7777 端口生效：`%AppData%\SCP Secret Laboratory\LabAPI\plugins\7777\MotionLabSL.dll`
 2. 重启服务端，看到如下日志即加载成功：
    ```text
-   [MotionLabSL] v1.3.1 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
+   [MotionLabSL] v1.4.0 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
    ```
 3. 进服按 `~` 控制台测试所有动效：
    - `.motion test island` / `nuke` / `079` / `ok` / `deny` / `role` / `dmg` / `toast` / `prog`
@@ -55,6 +55,19 @@
 科学家、D 级、设施警卫、九尾狐、SCP 实体与 SCP-079 切换角色时自动播放约六秒。可用 `.motion entry scientist|classd|guard|ntf|scp|079` 单独预览，`.motion entry stop` 结束播放。九尾狐会显示实际兵种，异常解封会显示实际 SCP 编号。
 
 将 `enable_faction_entrances` 设为 `false` 可切回原有角色简报。自动角色简报仍由 `enable_role_reveal` 控制。
+
+## 道具操作反馈
+
+| 效果 | 游戏内演示 |
+| --- | --- |
+| 弹仓扫描和实装弹数反馈 | `.motion item reload` |
+| 医疗包分段加号或打断 | `.motion item medkit` / `.motion item cancel` |
+| 止痛药脉冲、肾上腺素双轨 | `.motion item pills` / `.motion item adrenaline` |
+| 糖果与异常道具 | `.motion item candy` / `.motion item scp` |
+| 投出、抛硬币、检视门禁卡 | `.motion item throw` / `.motion item coin` / `.motion item card` |
+| 手电和无线电状态 | `.motion item light` / `.motion item radio` |
+
+`.motion item stop` 关闭当前提示。将 `enable_item_action_hud` 设为 `false` 可关闭自动显示，演示命令仍可使用。入场及面板期间仍可收到道具提示，轮回剧场期间由剧场占用 HUD。
 
 ---
 
