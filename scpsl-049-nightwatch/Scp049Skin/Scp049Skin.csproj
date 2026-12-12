@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Scp049Skin</AssemblyName>
+    <Version>1.12.1</Version>
+    <Deterministic>true</Deterministic>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <Target Name="CheckServerAssemblies" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ScpslManaged)/LabApi.dll')" Text="Set ScpslManaged to the dedicated server's SCPSL_Data/Managed directory." />
+  </Target>
+  <ItemGroup>
+    <Compile Remove="Preview/**/*.cs" />
+    <Reference Include="LabApi;Assembly-CSharp;Assembly-CSharp-firstpass;Mirror;CommandSystem.Core;Pooling;UnityEngine.CoreModule;UnityEngine.PhysicsModule;NorthwoodLib;netstandard">
+      <HintPath>$(ScpslManaged)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

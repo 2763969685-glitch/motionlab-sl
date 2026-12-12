@@ -2,7 +2,9 @@
 
 SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
 
-游戏内插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+
+[**SCP-049 夜巡医师 v1.12.1**](scpsl-049-nightwatch/) · [窄肩风衣与动态披风预览](scpsl-049-nightwatch/refs/skin-fit-v121.png) · [下载独立外观插件](scpsl-049-nightwatch/release/Scp049Skin.dll)
 
 [SCP 能力与异常道具预览](b-end/sl-scp-hud.html) · [48 秒演示视频](b-end/sl-scp-hud.mp4)
 
