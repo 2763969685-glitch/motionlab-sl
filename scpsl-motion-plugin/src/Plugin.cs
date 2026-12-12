@@ -30,7 +30,7 @@ namespace MotionLabSL
         public override string Name => "MotionLabSL";
         public override string Description => "LabAPI 物理微动效 HUD 引擎与公共插件接口（支持 HSM 自动对接与原生降级）。";
         public override string Author => "MotionLabSL";
-        public override Version Version => new(1, 4, 0);
+        public override Version Version => new(1, 4, 1);
         public override Version RequiredApiVersion => LabApiProperties.CurrentVersion;
 
         public string ActiveBackendName => _hintBackend.BackendName;
@@ -57,7 +57,7 @@ namespace MotionLabSL
                 _itemActionEvents = new ItemActionEvents(player =>
                 {
                     var host = GetHost(player);
-                    return host is not null && host.Quality != MotionQuality.Off ? host.ItemActions : null;
+                    return host is not null && host.Quality != MotionQuality.Off ? host : null;
                 });
                 _itemActionEvents.Enable();
             }
@@ -342,7 +342,7 @@ namespace MotionLabSL
 
             host.ChaosEntry.Stop();
             host.FactionEntry.Stop();
-            host.ItemActions.Reset();
+            host.ResetItemHud();
             host.RoleReveal.Stop();
             host.Vitals.SetVisible(isAliveRole);
             if (isAliveRole)
@@ -376,7 +376,7 @@ namespace MotionLabSL
             victimHost?.Vitals.SetVisible(false);
             victimHost?.ChaosEntry.Stop();
             victimHost?.FactionEntry.Stop();
-            victimHost?.ItemActions.Reset();
+            victimHost?.ResetItemHud();
 
             if (ev.Attacker is not null && ev.Attacker != ev.Player)
             {
@@ -417,7 +417,7 @@ namespace MotionLabSL
                 host.Vitals.SetVisible(false);
                 host.ChaosEntry.Stop();
                 host.FactionEntry.Stop();
-                host.ItemActions.Reset();
+                host.ResetItemHud();
                 host.Dashboard.Stop();
             }
         }

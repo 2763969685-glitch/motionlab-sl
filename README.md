@@ -2,7 +2,7 @@
 
 SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
 
-游戏内插件是 **MotionLabSL v1.4.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+游戏内插件是 **MotionLabSL v1.4.1**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
 [游戏内 HUD 交互预览](b-end/sl-hud-preview.html) · [对比演示视频](b-end/sl-hud-preview.mp4) · [下载插件 DLL](scpsl-motion-plugin/release/MotionLabSL.dll)
 

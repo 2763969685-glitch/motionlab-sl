@@ -8,6 +8,9 @@ namespace MotionLabSL.Modules
 
     internal sealed class ItemActionHud : IMotionWidget
     {
+        private const float StartGrace = 0.5f;
+        private const float EndGrace = 0.22f;
+        private const float ResultDuration = 1.55f;
         private ItemHudKind _kind;
         private FirearmItem? _firearm;
         private UsableItem? _usable;
@@ -17,17 +20,29 @@ namespace MotionLabSL.Modules
         private string _label = string.Empty;
         private string _result = string.Empty;
         private int _ammoBefore;
+        private int _ammoLatest;
+        private float _stoppedFor;
         private bool _observed;
         private bool _demo;
+        private bool _demoCancel;
         private bool _cancelled;
 
-        public string SlotId => "motion_item_action";
+        private readonly bool _noticeLane;
+
+        public ItemActionHud(string slotId, bool noticeLane = false)
+        {
+            SlotId = slotId;
+            _noticeLane = noticeLane;
+        }
+
+        public string SlotId { get; }
+        public bool ReducedMotion { get; set; }
         public float YCoordinate => _kind switch
         {
             ItemHudKind.Flashlight or ItemHudKind.Radio => 868f,
             ItemHudKind.Keycard => 912f,
             ItemHudKind.Projectile or ItemHudKind.Coin => 675f,
-            _ => 571f
+            _ => _noticeLane ? 675f : 571f
         };
         public float BaseVOffsetEm => 16.7f - YCoordinate / 30f;
         public string Alignment => _kind switch
@@ -36,6 +51,7 @@ namespace MotionLabSL.Modules
             _ => "center"
         };
         public bool IsAnimating { get; private set; }
+        public bool IsTrackingLiveAction => _firearm != null || _usable != null;
 
         public static ItemHudKind Classify(ItemType type) => type switch
         {
@@ -71,7 +87,7 @@ namespace MotionLabSL.Modules
 
             Begin(ItemHudKind.Reload, 8f);
             _firearm = firearm;
-            _ammoBefore = Ammo(firearm);
+            _ammoBefore = _ammoLatest = Ammo(firearm);
         }
 
         public void StartUsing(UsableItem item)
@@ -109,23 +125,26 @@ namespace MotionLabSL.Modules
             if (_usable?.Serial == previous.Serial)
                 Finish("已中断", cancelled: true);
             else if (_firearm?.Serial == previous.Serial)
-                FinishReload(_firearm);
+                FinishReload(_firearm.IsDestroyed ? _ammoLatest : Ammo(_firearm));
         }
 
         public void Notify(ItemHudKind kind, string result, string? label = null)
         {
-            if (_firearm != null || _usable != null)
-                return;
-
             Begin(kind, 0f, label);
             Finish(result);
         }
 
-        public void Demo(ItemHudKind kind, bool cancel)
+        public static bool IsNotice(ItemHudKind kind) => kind is ItemHudKind.Projectile or ItemHudKind.Flashlight or
+            ItemHudKind.Radio or ItemHudKind.Coin or ItemHudKind.Keycard;
+
+        public bool Demo(ItemHudKind kind, bool cancel)
         {
+            if (IsTrackingLiveAction)
+                return false;
+
             Begin(kind, 2.4f, kind == ItemHudKind.Anomaly ? "SCP-500" : null);
             _demo = true;
-            if (kind is ItemHudKind.Projectile or ItemHudKind.Flashlight or ItemHudKind.Radio or ItemHudKind.Coin or ItemHudKind.Keycard)
+            if (IsNotice(kind))
             {
                 Finish(kind switch
                 {
@@ -135,9 +154,10 @@ namespace MotionLabSL.Modules
                     ItemHudKind.Coin => "正面",
                     _ => "卡片已查验"
                 });
-                return;
+                return true;
             }
-            _cancelled = cancel;
+            _demoCancel = cancel;
+            return true;
         }
 
         public void Reset()
@@ -154,8 +174,9 @@ namespace MotionLabSL.Modules
             _label = label ?? DefaultLabel(kind);
             _duration = duration;
             _elapsed = 0f;
+            _stoppedFor = 0f;
             _terminal = -1f;
-            _observed = _demo = _cancelled = false;
+            _observed = _demo = _demoCancel = _cancelled = false;
             IsAnimating = true;
         }
 
@@ -174,45 +195,71 @@ namespace MotionLabSL.Modules
             if (_terminal >= 0f)
             {
                 _terminal += dt;
-                if (_terminal >= 1.35f)
+                if (_terminal >= ResultDuration)
                     Reset();
                 return;
             }
 
-            if (_demo && _elapsed >= (_cancelled ? _duration * 0.5f : _duration))
+            if (_demo && _elapsed >= (_demoCancel ? _duration * 0.5f : _duration))
             {
-                Finish(_cancelled ? "已中断" : _kind == ItemHudKind.Reload ? "30 / 30" : "使用完成", _cancelled);
+                string result = _kind switch
+                {
+                    ItemHudKind.Reload => "已装填 +18  /  当前 30",
+                    ItemHudKind.Medkit => "治疗完成",
+                    _ => "使用完成"
+                };
+                Finish(_demoCancel ? "已中断" : result, _demoCancel);
                 return;
             }
 
             if (_firearm is FirearmItem firearm)
             {
-                if (firearm.IsReloading)
-                    _observed = true;
-                else if (_observed || Ammo(firearm) > _ammoBefore)
-                    FinishReload(firearm);
-                else if (_elapsed >= 0.5f)
-                    Reset();
-
-                if (_elapsed >= _duration && _firearm != null)
-                    FinishReload(firearm);
+                if (!firearm.IsDestroyed)
+                    _ammoLatest = Ammo(firearm);
+                ObserveReload(!firearm.IsDestroyed && firearm.IsReloading, dt);
             }
             else if (_usable is UsableItem item)
             {
-                if (item.IsUsing)
-                    _observed = true;
-                else if (!_observed && _elapsed >= 0.5f)
-                    Reset();
-                else if (_elapsed > _duration + 0.65f)
-                    Reset();
+                ObserveUse(!item.IsDestroyed && item.IsUsing, dt);
             }
+        }
+
+        private void ObserveReload(bool reloading, float dt)
+        {
+            if (UpdateObservedState(reloading, dt))
+                FinishReload(_ammoLatest);
+            else if (!_observed && _elapsed >= StartGrace)
+                FinishReload(_ammoLatest);
+            else if (_elapsed >= _duration)
+                Reset();
+        }
+
+        private void ObserveUse(bool usingItem, float dt)
+        {
+            if (UpdateObservedState(usingItem, dt))
+                Finish("已中断", cancelled: true);
+            else if ((!_observed && _elapsed >= StartGrace) || _elapsed >= _duration + 2f)
+                Reset();
+        }
+
+        private bool UpdateObservedState(bool inProgress, float dt)
+        {
+            if (inProgress)
+            {
+                _observed = true;
+                _stoppedFor = 0f;
+            }
+            else if (_observed)
+            {
+                _stoppedFor += dt;
+            }
+            return _stoppedFor >= EndGrace;
         }
 
         private static int Ammo(FirearmItem firearm) => firearm.StoredAmmo + firearm.ChamberedAmmo;
 
-        private void FinishReload(FirearmItem firearm)
+        private void FinishReload(int now)
         {
-            int now = Ammo(firearm);
             if (now > _ammoBefore)
                 Finish($"已装填 +{now - _ammoBefore}  /  当前 {now}");
             else if (_observed)
@@ -226,15 +273,17 @@ namespace MotionLabSL.Modules
             if (!IsAnimating || (_terminal < 0f && !_demo && !_observed))
                 return string.Empty;
 
-            float alpha = _terminal < 0f ? 1f : Easing.SmoothStep((1.35f - _terminal) / 0.4f);
+            float alpha = _terminal < 0f ? 1f : Easing.SmoothStep((ResultDuration - _terminal) / 0.38f);
             float p = Math.Min(0.99f, Easing.Clamp01(_elapsed / Math.Max(0.1f, _duration)));
             string color = _cancelled ? "#FFB086" : Accent(_kind);
-            string visual = _terminal >= 0f ? TerminalVisual(_kind, _cancelled) : ActiveVisual(_kind, p, _elapsed);
-            string status = _terminal >= 0f ? _result : _kind == ItemHudKind.Reload ? "装填中" : $"{(int)(p * 100f)}%";
+            string visual = _terminal >= 0f ? TerminalVisual(_kind, _cancelled, ReducedMotion ? 1f : _terminal) :
+                ActiveVisual(_kind, p, ReducedMotion ? 0f : _elapsed);
+            string status = _terminal >= 0f ? _result : _kind == ItemHudKind.Reload ? "装填中" : $"使用中  {(int)(p * 100f),2}%";
             string separator = _kind is ItemHudKind.Radio or ItemHudKind.Flashlight ? "  /  " : "    ";
             string label = _demo ? "[预览] " + _label : _label;
-            return "<size=21>" + TmpMotionBuilder.Colored(visual + separator + label, color, alpha) +
-                TmpMotionBuilder.Colored(separator + status, "#EFF4FC", alpha) + "</size>";
+            return "<size=22>" + TmpMotionBuilder.Colored("<mspace=0.61em>" + visual + "</mspace>", color, alpha) +
+                TmpMotionBuilder.Colored(separator + label, "#EFF4FC", alpha) +
+                TmpMotionBuilder.Colored(separator + status, color, alpha) + "</size>";
         }
 
         private static string ActiveVisual(ItemHudKind kind, float progress, float elapsed)
@@ -245,20 +294,23 @@ namespace MotionLabSL.Modules
                 ItemHudKind.Reload => "[" + new string('-', phase % 6) + "#" + new string('-', 5 - phase % 6) + "]",
                 ItemHudKind.Medkit => (progress >= 0.33f ? "[+]" : "[ ]") + (progress >= 0.66f ? "[+]" : "[ ]") + "[ ]",
                 ItemHudKind.Painkillers => (phase % 3) switch { 0 => "._.", 1 => "_/^", _ => "/^_" },
-                ItemHudKind.Adrenaline => new string('=', 1 + (int)(progress * 5)) + ">> <<" + new string('=', 1 + (int)(progress * 5)),
-                ItemHudKind.Candy => progress < 0.5f ? "(*) . ." : ". (*) .",
-                ItemHudKind.Anomaly => "[" + new string('|', 1 + (int)(progress * 6f)) + "]",
+                ItemHudKind.Adrenaline => Rails(1 + (int)(progress * 5)),
+                ItemHudKind.Candy => progress < 0.33f ? "(*) .  ." : progress < 0.67f ? " . (*) ." : " .  .(*)",
+                ItemHudKind.Anomaly => "[" + new string('|', 1 + (int)(progress * 6f)) + new string('.', 6 - (int)(progress * 6f)) + "]",
                 _ => "..."
             };
         }
 
-        private static string TerminalVisual(ItemHudKind kind, bool cancelled) => cancelled ? "[X]" : kind switch
+        private static string Rails(int ticks) => new string('.', 5 - ticks) + new string('=', ticks) + "||" +
+            new string('=', ticks) + new string('.', 5 - ticks);
+
+        private static string TerminalVisual(ItemHudKind kind, bool cancelled, float age) => cancelled ? "[X]" : kind switch
         {
             ItemHudKind.Medkit => "[+][+][+]",
-            ItemHudKind.Projectile => ". . >",
-            ItemHudKind.Flashlight => "[=>>]",
-            ItemHudKind.Radio => ")))",
-            ItemHudKind.Coin => "(*)",
+            ItemHudKind.Projectile => age < 0.18f ? "> . ." : age < 0.32f ? ". > ." : ". . >",
+            ItemHudKind.Flashlight => age < 0.18f ? "[ > ]" : "[=>>]",
+            ItemHudKind.Radio => age < 0.15f ? ")  " : age < 0.3f ? ")) " : ")))",
+            ItemHudKind.Coin => age < 0.13f ? "(|)" : "(*)",
             ItemHudKind.Keycard => "[ID]",
             ItemHudKind.Anomaly => "[|||]",
             _ => "[OK]"

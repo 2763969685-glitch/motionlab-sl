@@ -93,7 +93,7 @@ namespace MotionLabSL.Commands
             string option = arguments.Count > 1 ? arguments.At(1).ToLowerInvariant() : "reload";
             if (option == "stop")
             {
-                host.ItemActions.Reset();
+                host.ResetItemHud();
                 response = "已关闭道具 HUD。";
                 return true;
             }
@@ -125,7 +125,12 @@ namespace MotionLabSL.Commands
                 return false;
             }
 
-            host.ItemActions.Demo(kind.Value, option == "cancel");
+            var hud = ItemActionHud.IsNotice(kind.Value) ? host.ItemNotices : host.ItemActions;
+            if (!hud.Demo(kind.Value, option == "cancel"))
+            {
+                response = "当前道具正在使用，结束后可以播放演示。";
+                return false;
+            }
             response = "道具 HUD 演示已开始。关闭控制台查看。";
             return true;
         }

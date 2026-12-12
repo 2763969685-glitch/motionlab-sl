@@ -27,7 +27,7 @@
    - 或仅 7777 端口生效：`%AppData%\SCP Secret Laboratory\LabAPI\plugins\7777\MotionLabSL.dll`
 2. 重启服务端，看到如下日志即加载成功：
    ```text
-   [MotionLabSL] v1.4.0 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
+   [MotionLabSL] v1.4.1 已启用（渲染后端：HintServiceMeow，上限 12 Hz）。
    ```
 3. 进服按 `~` 控制台测试所有动效：
    - `.motion test island` / `nuke` / `079` / `ok` / `deny` / `role` / `dmg` / `toast` / `prog`
@@ -68,6 +68,8 @@
 | 手电和无线电状态 | `.motion item light` / `.motion item radio` |
 
 `.motion item stop` 关闭当前提示。将 `enable_item_action_hud` 设为 `false` 可关闭自动显示，演示命令仍可使用。入场及面板期间仍可收到道具提示，轮回剧场期间由剧场占用 HUD。
+
+换弹、打药的读条与设备通知可以同时显示。精简档位保留读数、完成和中断状态，并减少扫描、脉冲和即时提示的跳动。
 
 ---
 

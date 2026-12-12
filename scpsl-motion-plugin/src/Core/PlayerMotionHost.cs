@@ -42,7 +42,8 @@ namespace MotionLabSL.Core
         internal DashboardHud Dashboard { get; } = new();
         internal ChaosEntryHud ChaosEntry { get; } = new();
         internal FactionEntryHud FactionEntry { get; } = new();
-        internal ItemActionHud ItemActions { get; } = new();
+        internal ItemActionHud ItemActions { get; } = new("motion_item_action");
+        internal ItemActionHud ItemNotices { get; } = new("motion_item_notice", noticeLane: true);
 
         private int _frameIndex;
         private bool _refreshFrame;
@@ -56,6 +57,7 @@ namespace MotionLabSL.Core
             _backend = backend;
             _needsKeepAlive = backend.BackendName == "NativeLabApi";
             Quality = config.DefaultQuality;
+            ItemActions.ReducedMotion = ItemNotices.ReducedMotion = Quality == MotionQuality.Minimal;
 
             Island = new DynamicIslandModule();
             KeycardScan = new KeycardScanModule();
@@ -72,6 +74,7 @@ namespace MotionLabSL.Core
             _gameplayWidgets.Add(ToastDeck);
             _gameplayWidgets.Add(Progress);
             _gameplayWidgets.Add(ItemActions);
+            _gameplayWidgets.Add(ItemNotices);
 
             // 4 个独立剧场槽位：顶部状态条 / 左上遥测 / 右上遥测（避开中右 LeakEvent）/ 底部宽银幕字幕
             _samsaraWidgets.Add(new SamsaraSlotWidget(Samsara, "samsara_top", 52f, 14.8f, "center", c => c.TopText, drivesTick: true));
@@ -117,6 +120,7 @@ namespace MotionLabSL.Core
         public void SetQuality(MotionQuality quality)
         {
             Quality = quality;
+            ItemActions.ReducedMotion = ItemNotices.ReducedMotion = quality == MotionQuality.Minimal;
             _pendingStep = 0f;
             _refreshFrame = true;
             if (quality == MotionQuality.Off)
@@ -124,9 +128,15 @@ namespace MotionLabSL.Core
                 Dashboard.Stop();
                 ChaosEntry.Stop();
                 FactionEntry.Stop();
-                ItemActions.Reset();
+                ResetItemHud();
                 ClearDisplay();
             }
+        }
+
+        internal void ResetItemHud()
+        {
+            ItemActions.Reset();
+            ItemNotices.Reset();
         }
 
         public void ClearDisplay()
@@ -195,7 +205,7 @@ namespace MotionLabSL.Core
                     widget.Tick(stepDt, _frameIndex);
                 }
 
-                if (!render && widget != ItemActions)
+                if (!render && widget != ItemActions && widget != ItemNotices)
                     continue;
 
                 string content = widget.Render();
