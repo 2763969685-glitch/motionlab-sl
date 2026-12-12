@@ -30,7 +30,7 @@ namespace MotionLabSL
         public override string Name => "MotionLabSL";
         public override string Description => "LabAPI 物理微动效 HUD 引擎与公共插件接口（支持 HSM 自动对接与原生降级）。";
         public override string Author => "MotionLabSL";
-        public override Version Version => new(1, 4, 1);
+        public override Version Version => new(1, 5, 0);
         public override Version RequiredApiVersion => LabApiProperties.CurrentVersion;
 
         public string ActiveBackendName => _hintBackend.BackendName;
@@ -41,6 +41,7 @@ namespace MotionLabSL
         private CoroutineHandle _tickCoroutine;
         private float _statusSyncAccum;
         private ItemActionEvents? _itemActionEvents;
+        private ScpAbilityEvents? _scpAbilityEvents;
 
         public override void Enable()
         {
@@ -52,6 +53,12 @@ namespace MotionLabSL
             }
 
             _hintBackend = CreateBestHintBackend();
+            if (Config.EnableScpAbilityHud)
+            {
+                _scpAbilityEvents = new ScpAbilityEvents(GetHost);
+                _scpAbilityEvents.Enable();
+            }
+
             if (Config.EnableItemActionHud)
             {
                 _itemActionEvents = new ItemActionEvents(player =>
@@ -90,6 +97,8 @@ namespace MotionLabSL
 
         public override void Disable()
         {
+            _scpAbilityEvents?.Disable();
+            _scpAbilityEvents = null;
             _itemActionEvents?.Disable();
             _itemActionEvents = null;
             if (_tickCoroutine.IsRunning)
@@ -342,6 +351,7 @@ namespace MotionLabSL
 
             host.ChaosEntry.Stop();
             host.FactionEntry.Stop();
+            host.ScpAbilities.Stop();
             host.ResetItemHud();
             host.RoleReveal.Stop();
             host.Vitals.SetVisible(isAliveRole);
@@ -376,6 +386,7 @@ namespace MotionLabSL
             victimHost?.Vitals.SetVisible(false);
             victimHost?.ChaosEntry.Stop();
             victimHost?.FactionEntry.Stop();
+            victimHost?.ScpAbilities.Stop();
             victimHost?.ResetItemHud();
 
             if (ev.Attacker is not null && ev.Attacker != ev.Player)
@@ -417,6 +428,7 @@ namespace MotionLabSL
                 host.Vitals.SetVisible(false);
                 host.ChaosEntry.Stop();
                 host.FactionEntry.Stop();
+                host.ScpAbilities.Stop();
                 host.ResetItemHud();
                 host.Dashboard.Stop();
             }

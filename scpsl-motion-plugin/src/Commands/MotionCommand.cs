@@ -17,7 +17,7 @@ namespace MotionLabSL.Commands
     {
         public string Command => "motion";
         public string[] Aliases => new[] { "ml", "hud" };
-        public string Description => "切换 MotionLabSL 动效档位或预览 HUD（.motion full|minimal|off|test|samsara|board|chaos|entry|item）";
+        public string Description => "切换 MotionLabSL 动效档位或预览 HUD（.motion full|minimal|off|test|samsara|board|chaos|entry|item|scp）";
 
         public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
         {
@@ -35,7 +35,7 @@ namespace MotionLabSL.Commands
 
             if (arguments.Count == 0)
             {
-                response = $"当前动效档位：{MotionLabApi.GetPlayerQuality(player)} | 后端：{MotionLabApi.ActiveBackendName}\n用法：.motion full | minimal | off | test [...] | samsara [...] | board [...] | chaos [...] | entry [...] | item [...]";
+                response = $"当前动效档位：{MotionLabApi.GetPlayerQuality(player)} | 后端：{MotionLabApi.ActiveBackendName}\n用法：.motion full | minimal | off | test [...] | samsara [...] | board [...] | chaos [...] | entry [...] | item [...] | scp [...]";
                 return true;
             }
 
@@ -75,10 +75,46 @@ namespace MotionLabSL.Commands
                 case "item":
                     return RunItemDemo(player, arguments, out response);
 
+                case "scp":
+                    return RunScpDemo(player, arguments, out response);
+
                 default:
                     response = "未知参数。输入 .motion 查看用法。";
                     return false;
             }
+        }
+
+        private static bool RunScpDemo(Player player, ArraySegment<string> arguments, out string response)
+        {
+            var host = MotionLabPlugin.Instance?.EnsureHost(player);
+            if (host is null || host.Quality == MotionQuality.Off || host.Samsara.IsActive)
+            {
+                response = "请在个人 HUD 已开启且轮回剧场结束后预览。";
+                return false;
+            }
+
+            const string usage = "用法：.motion scp [all|049|049-2|079|096|106|173|939|3114|stop]";
+            if (arguments.Count > 2)
+            {
+                response = usage;
+                return false;
+            }
+
+            string option = arguments.Count == 1 ? "all" : arguments.At(1).ToLowerInvariant();
+            if (option == "stop")
+            {
+                host.ScpAbilities.Stop();
+                response = "已结束本次 SCP 能力提示。";
+                return true;
+            }
+
+            if (!host.ScpAbilities.Preview(option == "0492" ? "049-2" : option))
+            {
+                response = usage;
+                return false;
+            }
+            response = option == "all" ? "正在轮播八种 SCP 能力提示，输入 .motion scp stop 可结束。" : "正在预览 SCP 能力提示。";
+            return true;
         }
 
         private static bool RunItemDemo(Player player, ArraySegment<string> arguments, out string response)
@@ -104,6 +140,17 @@ namespace MotionLabSL.Commands
                 return false;
             }
 
+            ItemType anomaly = option switch
+            {
+                "500" => ItemType.SCP500,
+                "207" => ItemType.SCP207,
+                "anti207" => ItemType.AntiSCP207,
+                "268" => ItemType.SCP268,
+                "1853" => ItemType.SCP1853,
+                "1344" => ItemType.SCP1344,
+                "1576" => ItemType.SCP1576,
+                _ => ItemType.None
+            };
             ItemHudKind? kind = option switch
             {
                 "reload" => ItemHudKind.Reload,
@@ -117,16 +164,18 @@ namespace MotionLabSL.Commands
                 "radio" => ItemHudKind.Radio,
                 "coin" => ItemHudKind.Coin,
                 "card" => ItemHudKind.Keycard,
+                _ when anomaly != ItemType.None => ItemHudKind.Anomaly,
                 _ => null
             };
             if (!kind.HasValue || arguments.Count > 2)
             {
-                response = "用法：.motion item [reload|medkit|pills|adrenaline|candy|scp|throw|light|radio|coin|card|cancel|stop]";
+                response = "用法：.motion item [reload|medkit|pills|adrenaline|candy|scp|throw|light|radio|coin|card|cancel|stop]\n异常道具：.motion item [500|207|anti207|268|1853|1344|1576]";
                 return false;
             }
 
             var hud = ItemActionHud.IsNotice(kind.Value) ? host.ItemNotices : host.ItemActions;
-            if (!hud.Demo(kind.Value, option == "cancel"))
+            bool started = anomaly == ItemType.None ? hud.Demo(kind.Value, option == "cancel") : hud.DemoAnomaly(anomaly);
+            if (!started)
             {
                 response = "当前道具正在使用，结束后可以播放演示。";
                 return false;

@@ -42,6 +42,7 @@ namespace MotionLabSL.Core
         internal DashboardHud Dashboard { get; } = new();
         internal ChaosEntryHud ChaosEntry { get; } = new();
         internal FactionEntryHud FactionEntry { get; } = new();
+        internal ScpAbilityHud ScpAbilities { get; } = new();
         internal ItemActionHud ItemActions { get; } = new("motion_item_action");
         internal ItemActionHud ItemNotices { get; } = new("motion_item_notice", noticeLane: true);
 
@@ -128,6 +129,7 @@ namespace MotionLabSL.Core
                 Dashboard.Stop();
                 ChaosEntry.Stop();
                 FactionEntry.Stop();
+                ScpAbilities.Stop();
                 ResetItemHud();
                 ClearDisplay();
             }
@@ -171,10 +173,15 @@ namespace MotionLabSL.Core
             if (!Samsara.IsActive && !ChaosEntry.IsActive && !FactionEntry.IsActive && Dashboard.IsActive)
                 Dashboard.AppendFrame(_frameLayers, stepDt);
 
+            if (Samsara.IsActive)
+                ScpAbilities.Stop();
+            else if (ScpAbilities.IsActive)
+                ScpAbilities.AppendFrame(_frameLayers, stepDt, Quality == MotionQuality.Minimal);
+
             // A first frame can be empty while its rows fade in. Keep the selected overlay in control.
             bool isOverlayActive = !Samsara.IsActive && (ChaosEntry.IsActive || FactionEntry.IsActive || Dashboard.IsActive);
             bool widgetsAnimating = TickWidgets(Samsara.IsActive ? _samsaraWidgets : _gameplayWidgets, stepDt, render: !isOverlayActive);
-            bool anyAnimating = isOverlayActive || widgetsAnimating;
+            bool anyAnimating = isOverlayActive || widgetsAnimating || ScpAbilities.IsActive;
 
             float holdSeconds = anyAnimating ? 0.55f : 2.8f;
             bool needKeepAlive = _needsKeepAlive && _frameLayers.Count > 0 && _sinceLastPush >= _lastHoldSeconds * 0.65f;

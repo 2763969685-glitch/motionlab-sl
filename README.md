@@ -2,7 +2,9 @@
 
 SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
 
-游戏内插件是 **MotionLabSL v1.4.1**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+游戏内插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
+
+[SCP 能力与异常道具预览](b-end/sl-scp-hud.html) · [48 秒演示视频](b-end/sl-scp-hud.mp4)
 
 [游戏内 HUD 交互预览](b-end/sl-hud-preview.html) · [对比演示视频](b-end/sl-hud-preview.mp4) · [下载插件 DLL](scpsl-motion-plugin/release/MotionLabSL.dll)
 
@@ -17,11 +19,18 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 | SAMSARA | `SM-01`–`SM-05` | 轮回 49 秒剧场 HUD：神经唤醒、战甲装配、气密自检、轨道投放、大气再入 | [`samsara-master-ui.html`](scpsl-motion-plugin/samsara-master-ui.html) |
 | ENTRANCE | `EN-A`–`EN-D` | 阵营入场：机密档案、战术空降、异常故障、宽银幕极简 | [`entrance-ui-studio.html`](scpsl-motion-plugin/entrance-ui-studio.html) |
 | FACTION HUD | 7 套 | 混沌私频、科学家档案、D 级撤离、设施警卫、九尾狐部署、异常解封、079 终端 | [`sl-hud-preview.html`](b-end/sl-hud-preview.html) |
+| SCP HUD | 8 个角色、7 种道具 | 能力触发、状态变化与异常道具使用反馈 | [`sl-scp-hud.html`](b-end/sl-scp-hud.html) |
 | TACTICAL | `HUD-01`–`HUD-06` | 日常实战：灵动岛、门禁扫描、角色简报、残影血条、堆叠通知、技能读条 | [`hud-simulator.html`](scpsl-motion-plugin/hud-simulator.html) |
 | WEB-MOTION | `WM-01`–`WM-06` | 36 个网页微动效，外加零依赖 `motion-kit` | [`index.html`](index.html) |
 | B-END | `BE-01`–`BE-04` | 深色后台四席：资产、工单、气浮工艺、观测墙 | [`b-end/studio.html`](b-end/studio.html) |
 
 战甲时间轴对齐预览：[`armor-rig-hud-preview.html`](scpsl-motion-plugin/armor-rig-hud-preview.html)
+
+## SCP 能力与异常道具
+
+打开游戏控制台输入 `.motion scp` 可轮播 8 个角色的能力提示。单项预览可用 `.motion scp 096` 或 `.motion item 268`。预览只对本人显示。完整命令和事件列表见 [安装指南](scpsl-motion-plugin/BUILD_AND_INSTALL.md#scp-能力与异常道具)。
+
+下载 [单文件预览页](b-end/sl-scp-hud.html) 后用浏览器打开，可以切换完整和精简档、逐帧拖动、放大 HUD 和复制命令。页面使用插件输出帧与原创模拟场景。
 
 ## SAMSARA · 轮回剧场
 

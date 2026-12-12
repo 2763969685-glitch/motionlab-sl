@@ -42,6 +42,9 @@ namespace MotionLabSL
 
         [Description("使用道具、换弹和操作手持设备时显示 HUD")]
         public bool EnableItemActionHud { get; set; } = true;
+
+        [Description("在 SCP 玩家使用能力或切换状态时显示个人反馈")]
+        public bool EnableScpAbilityHud { get; set; } = true;
     }
 
     public enum MotionQuality

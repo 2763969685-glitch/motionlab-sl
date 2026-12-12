@@ -12,6 +12,7 @@ namespace MotionLabSL.Modules
         private const float EndGrace = 0.22f;
         private const float ResultDuration = 1.55f;
         private ItemHudKind _kind;
+        private AnomalyItemStyle? _anomaly;
         private FirearmItem? _firearm;
         private UsableItem? _usable;
         private float _elapsed;
@@ -59,9 +60,8 @@ namespace MotionLabSL.Modules
             ItemType.Painkillers => ItemHudKind.Painkillers,
             ItemType.Adrenaline => ItemHudKind.Adrenaline,
             ItemType.SCP330 => ItemHudKind.Candy,
-            ItemType.SCP500 or ItemType.SCP207 or ItemType.AntiSCP207 or ItemType.SCP268 or ItemType.SCP1853 or
-                ItemType.SCP1344 or ItemType.SCP1576 or ItemType.SCP1509 => ItemHudKind.Anomaly,
-            _ => ItemHudKind.Generic
+            ItemType.SCP1509 => ItemHudKind.Anomaly,
+            _ => AnomalyItemStyle.For(type) != null ? ItemHudKind.Anomaly : ItemHudKind.Generic
         };
 
         private static string DefaultLabel(ItemHudKind kind) => kind switch
@@ -96,7 +96,7 @@ namespace MotionLabSL.Modules
                 return;
 
             float duration = item.UseDuration;
-            Begin(Classify(item.Type), duration > 0f && !float.IsInfinity(duration) ? duration : 1f, ItemLabel(item.Type));
+            BeginUse(item.Type, duration > 0f && !float.IsInfinity(duration) ? duration : 1f);
             _usable = item;
         }
 
@@ -106,7 +106,7 @@ namespace MotionLabSL.Modules
                 return;
 
             if (_usable?.Serial != item.Serial)
-                Begin(Classify(item.Type), 0f, ItemLabel(item.Type));
+                BeginUse(item.Type, 0f);
 
             Finish(item.Type == ItemType.Medkit ? "治疗完成" : "使用完成");
         }
@@ -142,7 +142,10 @@ namespace MotionLabSL.Modules
             if (IsTrackingLiveAction)
                 return false;
 
-            Begin(kind, 2.4f, kind == ItemHudKind.Anomaly ? "SCP-500" : null);
+            if (kind == ItemHudKind.Anomaly)
+                BeginUse(ItemType.SCP500, 2.4f);
+            else
+                Begin(kind, 2.4f);
             _demo = true;
             if (IsNotice(kind))
             {
@@ -160,9 +163,27 @@ namespace MotionLabSL.Modules
             return true;
         }
 
+        internal bool DemoAnomaly(ItemType type)
+        {
+            if (IsTrackingLiveAction || AnomalyItemStyle.For(type) is null)
+                return false;
+
+            BeginUse(type, 2.4f);
+            _demo = true;
+            return true;
+        }
+
+        private void BeginUse(ItemType type, float duration)
+        {
+            var style = AnomalyItemStyle.For(type);
+            Begin(Classify(type), duration, style?.Label ?? (type == ItemType.SCP1509 ? "SCP-1509" : null));
+            _anomaly = style;
+        }
+
         public void Reset()
         {
             IsAnimating = false;
+            _anomaly = null;
             _firearm = null;
             _usable = null;
         }
@@ -275,15 +296,26 @@ namespace MotionLabSL.Modules
 
             float alpha = _terminal < 0f ? 1f : Easing.SmoothStep((ResultDuration - _terminal) / 0.38f);
             float p = Math.Min(0.99f, Easing.Clamp01(_elapsed / Math.Max(0.1f, _duration)));
-            string color = _cancelled ? "#FFB086" : Accent(_kind);
-            string visual = _terminal >= 0f ? TerminalVisual(_kind, _cancelled, ReducedMotion ? 1f : _terminal) :
-                ActiveVisual(_kind, p, ReducedMotion ? 0f : _elapsed);
-            string status = _terminal >= 0f ? _result : _kind == ItemHudKind.Reload ? "装填中" : $"使用中  {(int)(p * 100f),2}%";
+            string color = _cancelled ? "#FFB086" : _anomaly?.Color ?? Accent(_kind);
+            string visual = CurrentVisual(p);
+            string action = _anomaly?.Action ?? "使用中";
+            string status = _terminal >= 0f ? _result : _kind == ItemHudKind.Reload ? "装填中" : $"{action}  {(int)(p * 100f),2}%";
             string separator = _kind is ItemHudKind.Radio or ItemHudKind.Flashlight ? "  /  " : "    ";
             string label = _demo ? "[预览] " + _label : _label;
             return "<size=22>" + TmpMotionBuilder.Colored("<mspace=0.61em>" + visual + "</mspace>", color, alpha) +
                 TmpMotionBuilder.Colored(separator + label, "#EFF4FC", alpha) +
                 TmpMotionBuilder.Colored(separator + status, color, alpha) + "</size>";
+        }
+
+        private string CurrentVisual(float progress)
+        {
+            if (_cancelled)
+                return "[X]";
+            if (_anomaly != null)
+                return _anomaly.Visual(progress, _terminal >= 0f, ReducedMotion);
+            if (_terminal >= 0f)
+                return TerminalVisual(_kind, ReducedMotion ? 1f : _terminal);
+            return ActiveVisual(_kind, progress, ReducedMotion ? 0f : _elapsed);
         }
 
         private static string ActiveVisual(ItemHudKind kind, float progress, float elapsed)
@@ -304,7 +336,7 @@ namespace MotionLabSL.Modules
         private static string Rails(int ticks) => new string('.', 5 - ticks) + new string('=', ticks) + "||" +
             new string('=', ticks) + new string('.', 5 - ticks);
 
-        private static string TerminalVisual(ItemHudKind kind, bool cancelled, float age) => cancelled ? "[X]" : kind switch
+        private static string TerminalVisual(ItemHudKind kind, float age) => kind switch
         {
             ItemHudKind.Medkit => "[+][+][+]",
             ItemHudKind.Projectile => age < 0.18f ? "> . ." : age < 0.32f ? ". > ." : ". . >",
@@ -327,14 +359,6 @@ namespace MotionLabSL.Modules
             ItemHudKind.Projectile => "#FFAD89",
             ItemHudKind.Flashlight or ItemHudKind.Keycard => "#D9E2EC",
             _ => "#8AD5DF"
-        };
-
-        private static string? ItemLabel(ItemType type) => type switch
-        {
-            ItemType.SCP500 or ItemType.SCP207 or ItemType.SCP268 or ItemType.SCP1853 or
-                ItemType.SCP1344 or ItemType.SCP1576 or ItemType.SCP1509 => type.ToString().Insert(3, "-"),
-            ItemType.AntiSCP207 => "反向 SCP-207",
-            _ => null
         };
     }
 }
