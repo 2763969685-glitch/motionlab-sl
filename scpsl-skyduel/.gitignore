@@ -1,0 +1,6 @@
+**/build/*.exe
+**/build/*.pdb
+**/build/*.log
+**/Local/runs/
+**/Local/server/
+**/Local/active.json

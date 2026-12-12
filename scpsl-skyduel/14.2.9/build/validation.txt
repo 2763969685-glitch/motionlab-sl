@@ -1,0 +1,25 @@
+SkyDuel.dll   SHA256 9F3E077DABEC97493093E946663B936331CBB8FD5D6F315B663AC3FAFA287ADA
+OK: 2528756 assertions, 96 random matches
+Manual pulse test, human slot 0  GOC shield 4 - S9 shield 0  49.92s
+Manual pulse test, human slot 1  GOC shield 0 - S9 shield 4  49.92s
+OK: 33 session assertions with fake game services
+
+[INFO] [SkyDuel] [SkyDuel] Ready | arcade=True | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]
+[INFO] [LabApi] [LOADER] Successfully enabled 'SkyDuel', Version: 2.0.0, Author: 'Freebird / Sigma-9'
+Waiting for players...
+UDP 127.0.0.1:28781  UDP [::1]:28781  offline, no query, SkyDuel arcade=True, Waiting for players
+
+[INFO] [SkyDuel] [SkyDuel] Ready | arcade=True | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]
+Waiting for players...
+[INFO] [DuelSmoke] DUELQA keys=5 waiting round=False ended=False
+[INFO] [DuelSmoke] DUELQA lobby active=True locked=True roles=ClassD/ClassD
+[INFO] [DuelSmoke] DUELQA built=330 cameras=(-205.00, 301.83, 274.00)/(205.00, 301.83, 274.00), status=对局中    护盾  GOC  5  –  5  Σ-9  |  90 s  |  330 objects
+[INFO] [DuelSmoke] DUELQA forward=(0.25, 0.00, 0.97)/(-0.25, 0.00, -0.97) view switch PASS
+[INFO] [DuelSmoke] DUELQA charged=1/1 frame=70
+[INFO] [DuelSmoke] DUELQA shields=5/4 moves=Curve/Burst toys=330
+[INFO] [DuelSmoke] DUELQA two seats PASS
+[INFO] [DuelSmoke] DUELQA solo + role cleanup PASS
+[INFO] [DuelSmoke] DUELQA PASS
+[INFO] [DuelSmoke] DUELQA DONE
+
+Dedicated SL 14.2.9, QA uses two server dummies. No real-client test.
