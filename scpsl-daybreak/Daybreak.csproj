@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>Daybreak</AssemblyName>
+    <Version>1.0.0</Version>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DevKit Condition="'$(DevKit)' == ''">$(MSBuildThisFileDirectory)../SL-LabAPI-14.2.9</DevKit>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">$(DevKit)/refs</ManagedDir>
+    <RestoreSources Condition="Exists('$(DevKit)/offline')">$(DevKit)/offline</RestoreSources>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <EmbeddedResource Include="src/flight.bin" LogicalName="Daybreak.flight" />
+    <EmbeddedResource Include="src/score.pcm" LogicalName="Daybreak.pcm" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(ManagedDir)/LabApi.dll;$(ManagedDir)/Assembly-CSharp.dll;$(ManagedDir)/Assembly-CSharp-firstpass.dll;$(ManagedDir)/CommandSystem.Core.dll;$(ManagedDir)/Mirror.dll;$(ManagedDir)/NorthwoodLib.dll;$(ManagedDir)/Pooling.dll" Private="false" />
+    <Reference Include="$(ManagedDir)/UnityEngine.dll;$(ManagedDir)/UnityEngine.CoreModule.dll;$(ManagedDir)/UnityEngine.PhysicsModule.dll;$(ManagedDir)/UnityEngine.AudioModule.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="Only14" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)/LabApi.dll') Or !Exists('$(ManagedDir)/Assembly-CSharp.dll')" Text="Provide -p:DevKit=... or -p:ManagedDir=... for SCP:SL 14.2.9." />
+    <GetAssemblyIdentity AssemblyFiles="$(ManagedDir)/LabApi.dll">
+      <Output TaskParameter="Assemblies" ItemName="HostApi"/>
+    </GetAssemblyIdentity>
+    <Error Condition="'%(HostApi.Version)' != '1.1.7.0'" Text="Expected LabApi 1.1.7.0. Do not use this project with a different server version." />
+  </Target>
+</Project>

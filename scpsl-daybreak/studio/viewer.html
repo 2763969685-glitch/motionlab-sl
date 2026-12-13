@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>破晓航线 · DAYBREAK 07</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1019;color:#ecf3f7;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif}
+main{max-width:1540px;margin:0 auto;padding:clamp(12px,3.4vw,60px)}
+header,footer,nav,.lower,.buttons{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;margin:0 0 18px;flex-wrap:wrap}
+h1{font-size:clamp(18px,2.15vw,32px);margin:0;font-weight:600;letter-spacing:.13em;display:flex;align-items:center;gap:15px}
+h1 i{display:block;width:24px;height:18px;transform:skew(-23deg);background:repeating-linear-gradient(90deg,#ffae60 0 5px,transparent 5px 9px)}
+small,#clock,.chapter b,.tag{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+small{font-weight:400;font-size:11px;color:#9daeba;letter-spacing:.12em}
+button{border:0;cursor:pointer;background:none;color:inherit;white-space:nowrap;font:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #ffc282;outline-offset:3px}
+#switch{gap:2px;border-radius:8px;padding:4px;background:#1a2533}
+#switch button{color:#9aaab8;padding:8px 16px;font-size:13px;border-radius:5px}
+#switch button[aria-pressed=true]{background:#344559;color:#fff}
+#stage{background:#04070c;position:relative;aspect-ratio:40/17;overflow:hidden;isolation:isolate;border-radius:8px}
+#stage video,canvas{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain}
+canvas{background:#040b15;touch-action:none}
+#stage [hidden],[hidden]{display:none!important}
+#big{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#0a101abf;backdrop-filter:blur(8px);border:1px solid #ffffff80}
+#big svg{width:28px;height:28px;transform:translate(2px,2px)}
+#big:hover{background:#1a334de3}
+#tools{position:absolute;right:12px;top:12px;background:#071320e6;border:1px solid #2b4258;font-size:12px;padding:6px 10px;border-radius:6px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px)}
+#tools button{color:#b6cad9;padding:2px 4px;border-radius:4px}
+#tools button:hover{color:#fff}
+#tools button[aria-pressed=true]{color:#ffc080;background:#ffffff12}
+#hud{position:absolute;left:12px;bottom:12px;background:#071320d9;border:1px solid #24394d;color:#b8d4e6;font-family:Consolas,monospace;font-size:12px;padding:5px 10px;border-radius:6px;pointer-events:none;font-variant-numeric:tabular-nums}
+#speed{font-family:Consolas,monospace;font-size:12px;color:#b8cad8;background:#1a2533;padding:4px 9px;border-radius:5px}
+#speed:hover{color:#fff;background:#26364a}
+#status{font-size:13px;color:#ffbd7f}
+#seek{margin:14px 0 10px;width:100%;accent-color:#ffa95e;cursor:pointer;height:12px}
+.lower{justify-content:space-between}.buttons{gap:16px}.buttons button{padding:4px;display:grid;place-items:center;min-width:30px;min-height:36px}
+svg{width:21px;height:21px;fill:currentColor}
+#clock{font-size:13px;letter-spacing:.015em;color:#c7d2dc}
+#where{font-size:13px;color:#c2d5e2}
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.chapter{border-top:2px solid #2c3d4d;color:#9bafbf;text-align:left;display:flex;align-items:center;gap:12px;padding:13px 0;line-height:1.4;font-size:14px}
+.chapter b{font-size:12px;font-weight:400;color:#8296a9}
+.chapter:hover,.buttons button:hover{color:white}
+.chapter[aria-current=true]{border-color:#ffaf61;color:white}
+.chapter[aria-current=true] b{color:#ffaf61}
+footer{margin-top:22px;font-size:12px;line-height:1.7;color:#8498aa}
+.tag{font-size:11px;color:#9eb2c4;letter-spacing:.14em}
+main:fullscreen{background:#080e14;overflow:auto;max-width:none;padding:18px}
+main:fullscreen #stage{max-height:calc(100vh - 175px);margin:auto}
+main:fullscreen .chapters,main:fullscreen footer{display:none}
+@media(max-width:680px){.chapter{display:block;font-size:12px}.chapter b{display:block;margin-bottom:4px}.chapters{gap:9px;margin-top:14px}small{display:none}#where{display:none}.buttons{gap:7px}#switch button{padding:6px 8px;font-size:12px}header{gap:8px}#big{width:46px;height:46px}.lower{gap:6px}h1{gap:9px}#clock{font-size:11px}.tag{display:none}#tools{top:4px;right:4px;padding:5px}}
+</style></head>
+<body><main id="player">
+<header><h1><i></i>破晓航线 <small>DAYBREAK &nbsp; / &nbsp; 07</small></h1>
+<nav id="switch"><button id="movie" aria-pressed="true">成片</button><button id="model" aria-pressed="false">3D 结构</button></nav></header>
+<section id="stage"><video id="film" playsinline preload="metadata" poster="data:image/jpeg;base64,@@POSTER@@" src="data:video/webm;base64,@@FILM@@"></video>
+<canvas id="view" hidden></canvas>
+<button id="big" aria-label="播放"><svg viewBox="0 0 24 24"><path d="M5 3v18l16-9z"/></svg></button>
+<div id="tools" hidden><button id="cam-cab" aria-pressed="true">座舱</button><button id="cam-top" aria-pressed="false">俯瞰</button><button id="cam-side" aria-pressed="false">侧视</button><span>|</span><button id="lamps" aria-pressed="true">点光</button><button id="lines" aria-pressed="false">线框</button><button id="reset">复位</button></div>
+<div id="hud" hidden>F001 / 540</div></section>
+<input id="seek" type="range" min="0" max="18" step=".001" value="0" aria-label="播放位置">
+<div class="lower"><div class="buttons">
+<button id="play" aria-label="播放或暂停"><svg viewBox="0 0 24 24"><path id="symbol" d="M5 3v18l16-9z"/></svg></button>
+<button id="mute" aria-label="静音或取消静音"><svg viewBox="0 0 24 24"><path d="M2 9v6h5l6 5V4L7 9z"/><path id="waves" stroke="currentColor" stroke-width="1.8" fill="none" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<span id="clock">00:00.0 / 00:18</span></div><span id="where">七号发射舱</span>
+<div class="buttons"><button id="speed" aria-label="切换播放倍速">1.0×</button><span class="tag">30 FPS</span><button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></svg></button></div></div>
+<nav class="chapters" aria-label="镜头定位">
+<button class="chapter" data-time="0.5"><b>00:00</b>舱锁开启</button>
+<button class="chapter" data-time="4.8"><b>00:04</b>轨道日出</button>
+<button class="chapter" data-time="11.7"><b>00:11</b>穿云着陆</button>
+<button class="chapter" data-time="15.8"><b>00:15</b>地表交接</button>
+</nav>
+<div id="status" role="status" hidden></div>
+<footer id="help">空格播放或暂停，左右方向键逐帧。选择「3D 结构」查看与插件共用的几何和动作数据。</footer>
+</main>
+<script>/* @@LICENSE@@ */
+@@ENGINE@@
+</script>
+<script id="binary" type="application/octet-stream">@@BINARY@@</script>
+<script>@@CLIENT@@</script>
+</body></html>

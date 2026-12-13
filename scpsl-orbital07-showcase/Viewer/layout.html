@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ORBITAL-07 · 轮回轨道投放站</title>
+<style>
+:root { --fg:#eef5fb; --quiet:#97aab9; --edge:#253644; --signal:#78ebf8; --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace; --pad:clamp(17px,3.5vw,66px); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; color:var(--fg); background:#060b11; font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+main { display:grid; grid-template-rows:auto minmax(0,1fr) auto; position:fixed; inset:0; isolation:isolate; user-select:none;
+  background:radial-gradient(ellipse 75% 72% at 48% 42%,#172633 0%,#0b151f 51%,#070e16 73%,#050a10 100%); }
+header,footer { padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right)); z-index:1; }
+header,.brand,.tools,.playbar,.views,footer,button,.label { display:flex; align-items:center; }
+header { padding-top:max(env(safe-area-inset-top),clamp(20px,3.7vh,44px)); justify-content:space-between; }
+.brand { gap:14px; }
+.logo { color:var(--signal); width:46px; height:46px; }
+h1 { font-size:clamp(18px,1.46vw,23px); font-family:"Helvetica Neue",Arial,sans-serif; font-weight:620; letter-spacing:.12em; line-height:1; margin:0; }
+.subtitle { font-size:11px; letter-spacing:.24em; margin-top:8px; color:#aec0d0; }
+button,input { font:inherit; color:inherit; outline-offset:4px; outline-color:var(--signal); border:0; padding:0; margin:0; cursor:pointer; touch-action:manipulation; }
+button { background:none; gap:8px; border-radius:6px; min-height:40px; padding:0 12px; color:#a6b8c7; justify-content:center; transition:color .16s,background .16s; font-size:13px; white-space:nowrap; }
+button[disabled],input[disabled] { opacity:.5; cursor:wait; }
+button[aria-pressed=true] { color:var(--signal); }
+button:focus-visible { color:var(--fg); }
+button svg { height:19px; width:19px; stroke:currentColor; fill:none; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.6; }
+.tools { gap:6px; }
+#quality { display:flex; align-items:center; background:#0c1720; border:1px solid #9bbdd528; padding:3px; margin-inline:auto; border-radius:9px; }
+#quality button { font-size:12px; padding:0 15px; min-height:32px; }
+#quality button[aria-pressed=true] { background:#1a3542; color:var(--signal); }
+.tools { min-width:180px; justify-content:flex-end; }
+.subtitle.simple { letter-spacing:.1em; color:#9debf4; }
+.tools button:last-child { margin-right:-10px; }
+.tools button:last-child svg { height:17px; width:17px; }
+.tools i { width:1px; height:14px; background:var(--edge); margin-inline:6px; }
+#stage { min-height:0; position:relative; }
+#view { position:absolute; left:0; display:block; width:100%; height:100%; cursor:grab; touch-action:none; mask-image:linear-gradient(to bottom,transparent 0%,#0002 var(--top-fade),black var(--top-safe),black var(--bottom-safe),#0001 var(--bottom-fade),transparent 100%); }
+#view:active { cursor:grabbing; }
+#status { position:absolute; inset:0; display:grid; pointer-events:none; place-content:center; justify-items:center; gap:14px; color:#b3c9d9; font-size:13px; line-height:1.7; text-align:center; padding:24px; }
+#status::before { content:''; width:24px; height:24px; border-radius:50%; border:1px solid var(--edge); border-top-color:var(--signal); animation:processing .8s infinite linear; }
+#status.error::before { display:none; }
+#status.error { background:#060b11de; }
+[hidden] { display:none !important; }
+@keyframes processing { to { transform:rotate(360deg); } }
+footer { gap:clamp(20px,4.25vw,82px); padding-bottom:max(calc(env(safe-area-inset-bottom) + 8px),clamp(18px,3.5vh,42px)); padding-top:14px; }
+.views { gap:3px; padding:4px; border-radius:10px; border:1px solid #9bbdd528; background:#0d1822ad; }
+.views button { min-height:36px; padding:0 clamp(12px,1.3vw,26px); letter-spacing:.06em; }
+.views [aria-pressed=true] { background:#1a3542; box-shadow:inset 0 0 0 1px #76e7fc26; }
+.playbar { flex:1; gap:18px; }
+#play { flex:none; border-radius:50%; width:42px; min-height:42px; border:1px solid #80eaf965; padding:0; color:var(--signal); background:#6deaf704; }
+#play svg { fill:currentColor; stroke:none; width:18px; }
+#play[data-on=false] .pause,#play[data-on=true] .start { display:none; }
+.progress { flex:auto; min-width:0; position:relative; }
+.label { justify-content:space-between; gap:8px; }
+.label>span { color:#c1d1dc; font-size:12px; white-space:nowrap; letter-spacing:.07em; }
+.label b { font:600 12px var(--mono); color:#e6f5fc; letter-spacing:.09em; padding-right:9px; }
+output { font:12px var(--mono); color:var(--quiet); white-space:nowrap; }
+output strong { font-weight:400; color:var(--signal); }
+#timeline { width:100%; display:block; margin:3px 0 -7px; height:24px; -webkit-appearance:none; appearance:none; background:transparent; touch-action:none; }
+#timeline::-webkit-slider-runnable-track { height:3px; background:linear-gradient(to right,var(--signal) var(--position,0%),#31424f var(--position,0%)); border-radius:3px; }
+#timeline::-moz-range-track { height:3px; background:#31424f; border-radius:3px; }
+#timeline::-moz-range-progress { height:3px; background:var(--signal); }
+#timeline::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:11px; height:11px; border:0; margin-top:-4px; border-radius:50%; background:#a7f3ff; box-shadow:0 0 12px #47d3ee60; }
+#timeline::-moz-range-thumb { width:11px; height:11px; border:0; border-radius:50%; background:#a7f3ff; }
+@media (hover:hover){
+  button:not(:disabled):not([aria-pressed=true]):hover { color:#ecfbff; background:#93d9f00e; }
+  #play:hover { background:#65eaff21; border-color:var(--signal); }
+}
+@media (max-width:800px) {
+  footer { flex-direction:column; align-items:stretch; gap:20px; }
+  .views { align-self:center; }
+  .views button { padding:0 clamp(12px,3.4vw,28px); }
+  .playbar { gap:14px; }
+}
+@media (max-width:700px) {
+  .tools button span,.tools i { display:none; }
+  .tools { gap:0; }
+  .tools { min-width:0; }
+  #quality button { padding:0 10px; }
+}
+@media (max-width:530px) {
+  .brand { gap:9px; }
+  .logo { width:34px; height:34px; }
+  h1 { font-size:16px; }
+  .subtitle { font-size:10px; margin-top:6px; }
+  .tools { gap:0; }
+  .tools button span,.tools i { display:none; }
+  .tools button { padding-inline:10px; }
+  .label b { padding-right:6px; }
+  .views { align-self:stretch; }
+  .views button { flex:1; padding-inline:4px; }
+  #play { width:40px; min-height:40px; }
+}
+@media (max-width:440px) {
+  .logo { display:none; }
+  #quality button { padding:0 7px; font-size:11px; }
+  .tools button { padding-inline:8px; }
+  .brand h1 { font-size:14px; }
+}
+@media (max-width:360px) {
+  .brand h1 { font-size:12px; letter-spacing:.07em; }
+  .subtitle { font-size:9px; letter-spacing:.13em; }
+  #quality button { padding:0 5px; font-size:10px; }
+  .tools button { padding-inline:6px; }
+  :root { --pad:12px; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  header { padding-top:max(6px,env(safe-area-inset-top)); }
+  .logo { width:30px; height:30px; }
+  h1 { font-size:15px; }
+  .subtitle:not(.simple),.tools span,.tools i { display:none; }
+  .subtitle.simple { margin-top:3px; font-size:9px; }
+  footer { flex-direction:row; align-items:center; padding-block:4px max(calc(env(safe-area-inset-bottom) + 2px),10px); gap:18px; }
+  .views { align-self:center; }
+  .views button { padding-inline:8px; font-size:12px; min-height:30px; }
+  .playbar { gap:9px; }
+  #play { width:34px; min-height:34px; }
+  .label>span { font-size:0; }
+}
+@media (max-width:350px) { .label>span { font-size:0; } }
+#selectors,#models { display:flex; align-items:center; }
+#selectors { gap:clamp(16px,2.2vw,38px); }
+#models { gap:4px; }
+#models button { padding:0 11px; }
+#models svg { width:20px; height:20px; }
+#models button[aria-pressed=true] { background:#5fe8fb0a; }
+#models button[aria-pressed=true] svg { filter:drop-shadow(0 0 6px #68e4f555); }
+header { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+.brand { justify-self:start; }
+.tools { justify-self:end; }
+.subtitle { white-space:nowrap; }
+#status.pending { background:radial-gradient(ellipse 26% 33% at 50% 50%,#02090fdd 0%,#02090f88 52%,transparent 100%); }
+@media (max-width:855px) {
+  .tools { min-width:0; gap:0; }
+  .tools button span,.tools i { display:none; }
+  .tools button { padding:0 9px; }
+  #selectors { gap:14px; }
+  #models button { padding:0 7px; gap:6px; }
+  #quality button { padding:0 10px; }
+  .logo { width:35px; height:35px; }
+  .brand { gap:8px; }
+  h1 { font-size:16px; }
+  .subtitle { font-size:10px; letter-spacing:.15em; }
+}
+@media (max-width:690px) {
+  #models svg,.logo { display:none; }
+  h1 { font-size:14px; }
+  .tools button { padding:0 7px; }
+  #models button { font-size:12px; gap:0; }
+  #quality button { padding:0 7px; }
+}
+@media (max-width:570px) and (orientation:portrait) {
+  header { display:flex; flex-wrap:wrap; row-gap:12px; }
+  header.multi #selectors { order:3; width:100%; justify-content:space-between; }
+  header.multi #quality { margin:0; }
+  header.multi .logo { display:block; width:35px; height:35px; }
+  header.multi .brand h1 { font-size:15px; }
+  header.multi .tools button { padding:0 11px; }
+  #models { margin-left:-7px; }
+  #models svg { display:block; width:17px; height:17px; }
+  #models button { gap:5px; }
+  #quality button { padding:0 7px; font-size:11px; }
+}
+@media (max-width:570px) and (orientation:landscape) {
+  #selectors { gap:6px; }
+  #models { gap:0; }
+  #models button { padding:0 5px; font-size:11px; }
+  #quality button { padding:0 5px; font-size:10px; }
+  .tools button { padding:0 5px; }
+  .brand h1 { font-size:12px; letter-spacing:.05em; }
+}
+@media (max-width:360px) {
+  header.multi .tools button { padding:0 8px; }
+  #models svg { display:none; }
+  #quality button { padding:0 5px; font-size:10px; }
+  .subtitle { font-size:9px; letter-spacing:.1em; }
+  .tools button { padding:0 6px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+      <path d="M9 30.5A16.3 16.3 0 0 1 32 9.8M39 17.5A16.3 16.3 0 0 1 16 38.2" stroke-width="2.3"/>
+      <ellipse cx="24" cy="24" rx="24" ry="6.6" transform="rotate(-34 24 24)"/>
+      <path d="M19 24a5 5 0 0 0 10 0 5 5 0 0 0-10 0" fill="currentColor" stroke="none"/>
+      <circle cx="37.3" cy="14.7" r="2.4" fill="currentColor"/>
+    </svg>
+    <div><h1>ORBITAL-07</h1><div class="subtitle">轮回轨道投放站</div></div>
+  </div>
+  <div id="selectors">
+  <div id="models" role="group" aria-label="选择模型" hidden>
+    <button data-model="station" title="ORBITAL-07 · 轨道站 (M)" aria-pressed="true" disabled>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1"/><path d="M1 12h5.5M17.5 12H23M3 7v10M21 7v10M12 6.5V3M12 17.5V21"/></svg>轨道站
+    </button>
+    <button data-model="ferry" title="FERRY-02 · 摆渡号 (M)" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24"><path d="M1.5 13 6 9h6l1.5-3h3L18 9h2v6h-3l-1.5 2h-9ZM21.8 9.5v5M7.5 12H15"/></svg>摆渡号
+    </button>
+  </div>
+  <div id="quality" role="group" aria-label="模型对照" hidden>
+    <button id="fine" title="Blender 高细节模型 (G)" aria-pressed="true" disabled>高模</button>
+    <button id="simple" title="SL 原生部件几何预览 (G)" aria-pressed="false" disabled>SL 简模</button>
+  </div>
+  </div>
+  <div class="tools">
+    <button id="spin" title="自动旋转视角 (R)" aria-label="自动旋转视角" aria-pressed="false" disabled>
+      <svg viewBox="0 0 24 24"><path d="M7 16.2C3.9 15.4 2 14 2 12c0-2.9 4.5-5 10-5s10 2.1 10 5c0 2.6-3.8 4.6-9 5m3-3-3.5 3 3.5 2.7M12 3v6m0 3v1"/></svg><span>转台</span>
+    </button>
+    <button id="reset" title="恢复初始视角与进度 (0)" aria-label="复位" disabled>
+      <svg viewBox="0 0 24 24"><path d="M4.5 6v5h5"/><path d="M4.7 10.8A7.8 7.8 0 1 1 6 16.6"/></svg><span>复位</span>
+    </button>
+    <i aria-hidden="true"></i>
+    <button id="full" title="全屏 (F)" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6m12 6h6v-6"/></svg></button>
+  </div>
+</header>
+<div id="stage">
+  <canvas id="view" role="img" aria-label="三维轨道投放站。拖动旋转，滚轮或双指缩放，右键或双指平移。"></canvas>
+  <div id="status" role="status">正在准备模型</div>
+</div>
+<footer>
+  <nav class="views" aria-label="相机预设">
+    <button data-shot="0" title="全景 (1)" aria-pressed="true" disabled>全景</button>
+    <button data-shot="1" title="机环 (2)" aria-pressed="false" disabled>机环</button>
+    <button data-shot="2" title="跟随 POD-01 (3)" aria-pressed="false" disabled>投放舱</button>
+    <button data-shot="3" title="背面 (4)" aria-pressed="false" disabled>背面</button>
+  </nav>
+  <div class="playbar">
+    <button id="play" data-on="false" title="播放或暂停 (空格)" aria-label="播放" disabled>
+      <svg viewBox="0 0 24 24"><path class="start" d="M6 3.8a.8.8 0 0 1 1.2-.7l13.3 8.2a.8.8 0 0 1 0 1.4L7.2 20.9a.8.8 0 0 1-1.2-.7z"/><path class="pause" d="M5.5 4H10v16H5.5zm8.5 0h4.5v16H14z"/></svg>
+    </button>
+    <div class="progress">
+      <div class="label"><span><b>POD-01</b><span id="action">离轨分离</span></span><output for="timeline"><strong id="current">0.00</strong> / <span id="total">—</span> s</output></div>
+      <input type="range" id="timeline" aria-label="动画时间（秒）" min="0" max="1" step="0.001" value="0" disabled>
+    </div>
+  </div>
+</footer>
+</main>
+<script type="application/json" id="ferry-table">__VIEWER_FERRYSIMPLE__</script>
+<script type="application/octet-stream" id="ferry-data">__VIEWER_FERRY__</script>
+<script type="application/json" id="primitive-table">__VIEWER_SL__</script>
+<script type="application/octet-stream" id="data">__VIEWER_DATA__</script>
+<script>
+__VIEWER_LICENSE__
+__VIEWER_LIBRARY__
+</script>
+<script>
+__VIEWER_CLIENT__
+</script>
+</body>
+</html>

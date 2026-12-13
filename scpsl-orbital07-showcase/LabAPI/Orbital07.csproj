@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <Version>1.1.0</Version>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Plugin.cs;Station.cs;Geometry.cs" />
+    <EmbeddedResource Include="Orbital07.csv" LogicalName="Orbital07.csv" />
+    <EmbeddedResource Include="Ferry02.csv" LogicalName="Ferry02.csv" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Northwood.LabAPI" Version="[2.0.0-beta.1]" PrivateAssets="all" />
+    <Reference Include="CommandSystem.Core" HintPath="$(ManagedDir)/CommandSystem.Core.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="RequireManaged" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)/CommandSystem.Core.dll') Or !Exists('$(ManagedDir)/UnityEngine.CoreModule.dll')"
+           Text="Set -p:ManagedDir to the 15.0 server SCPSL_Data/Managed directory." />
+  </Target>
+</Project>

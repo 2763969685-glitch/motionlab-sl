@@ -1,0 +1,15 @@
+# 破晓航线 1.1.0。仅适用 SCP:SL 14.2.9 / LabAPI 1.1.7。
+# 开启自动播放前，请先关闭其他入场插件的自动触发。
+auto_play: false
+sound_enabled: true
+# 配乐与拟音音量，范围 0.05 至 1.0。
+volume: 0.45
+hints_enabled: true
+# 轻量舞台模式：精简约两成装饰件与雨丝（527 -> 412 件），保留主结构、数字门、轨道站主轮廓与全部灯光。
+lite_mode: false
+# 每秒舞台采样上限 15 至 30。
+scene_fps: 30
+# 每次 Update 装配的网络物件上限 6 至 32。
+build_per_frame: 18
+# 正常结束时每次 Update 分帧销毁的物件上限 8 至 64，减少退场卡顿尖峰。
+teardown_per_frame: 28

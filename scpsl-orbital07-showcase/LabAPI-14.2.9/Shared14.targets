@@ -1,0 +1,20 @@
+<Project>
+  <!-- Resolve version differences at build time. The shared LabAPI 2 files remain untouched. -->
+  <PropertyGroup>
+    <CommonFolder>$(MSBuildThisFileDirectory)../LabAPI</CommonFolder>
+    <Python Condition="'$(Python)' == '' And '$(OS)' == 'Windows_NT'">python</Python>
+    <Python Condition="'$(Python)' == ''">python3</Python>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(CommonFolder)/Geometry.cs" Link="Geometry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Network14.cs" Link="Network14.cs" />
+    <EmbeddedResource Include="$(CommonFolder)/Orbital07.csv" LogicalName="Orbital07.csv" />
+    <EmbeddedResource Include="$(CommonFolder)/Ferry02.csv" LogicalName="Ferry02.csv" />
+  </ItemGroup>
+  <Target Name="PrepareSharedSources" BeforeTargets="CoreCompile">
+    <Exec Command="&quot;$(Python)&quot; &quot;$(MSBuildThisFileDirectory)prepare14.py&quot; &quot;$(IntermediateOutputPath)shared14&quot; $(Checks)" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)shared14/*.cs" />
+    </ItemGroup>
+  </Target>
+</Project>
