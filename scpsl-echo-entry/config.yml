@@ -1,0 +1,12 @@
+# EchoEntry 3.0.0 · SCP: SL 14.2.9 · LabAPI 1.1.7
+# 九尾狐两种增援波次自动进入第一人称舞台
+auto_play: true
+# 正式对局建议保持 false。允许所有人反复预览会影响对局公平
+allow_public_preview: false
+sound_enabled: true
+# 闪切改为暗切时设为 false
+light_pulse: true
+# 15 至 30，每秒场景更新上限
+scene_fps: 24
+# 6 至 32，每次服务器 Update 最多创建的场景物件
+build_per_frame: 18

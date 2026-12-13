@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>迟雨 · RainControl</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sand:#f1cf9c;--text:#e9eef0;--edge:clamp(24px,6vw,124px);font:14px "PingFang SC","Microsoft YaHei",sans-serif;background:#0c1722;color:var(--text)}
+body{margin:0}
+main{position:relative;min-height:max(100svh,560px);overflow:hidden;isolation:isolate}
+canvas,.shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.shade{background:linear-gradient(#040d1766,transparent 19%,transparent 63%,#040c15a6 84%,#030911ea),linear-gradient(90deg,#09121db3,transparent 59%),radial-gradient(ellipse at center,transparent 53%,#07101e60)}
+header,.controls,footer,.audio,.copy,.brand,nav{display:flex;align-items:center}
+header,.controls,footer{justify-content:space-between;gap:16px}
+header,footer,.panel{position:absolute;left:var(--edge);right:var(--edge)}
+header{top:clamp(20px,4vh,56px)}
+.brand{gap:12px;letter-spacing:.21em;font:12px 'SFMono-Regular',Consolas,monospace;letter-spacing:.2em}
+.brand svg{color:var(--sand)}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+button:hover{color:white}
+button:focus-visible{outline:1px solid var(--sand);outline-offset:4px}
+.audio{gap:10px;letter-spacing:.13em;font-size:12px;min-height:42px;color:#d0dce2}
+.wave{display:flex;align-items:center;gap:3px;height:20px}
+.wave i{width:1.5px;height:4px;background:currentColor}
+.wave i:nth-child(2n){height:10px;animation-delay:-.49s!important}
+.wave i:nth-child(3){height:15px;animation-delay:-.22s!important}
+.audio[aria-pressed=true] .wave{color:var(--sand)}
+.audio[aria-pressed=true] .wave i{animation:pulse .75s infinite ease-in-out alternate}
+@keyframes pulse{from{transform:scaleY(.32)}to{transform:scaleY(1.28)}}
+hgroup{position:absolute;top:26%;left:calc(var(--edge) + 2vw);margin:0;text-shadow:0 3px 28px #07131e80}
+h1,p{margin:0}
+h1{font:normal clamp(76px,8.8vw,154px)/1.2 "Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;letter-spacing:.24em;margin-left:-.045em;color:#edf1ec}
+.name{margin:18px 0 0 5px;letter-spacing:.51em;font:11px/1.7 Georgia,serif;letter-spacing:.51em;color:#d6dede}
+.name:before{content:"";display:inline-block;width:32px;height:1px;background:#e8c897;margin:0 16px 4px 0}
+.panel{bottom:clamp(74px,10.2vh,142px)}
+nav{gap:clamp(22px,4vw,70px)}
+nav button{min-height:47px;position:relative;letter-spacing:.22em;color:#aab9c4;transition:color .25s;font-size:15px}
+nav button[aria-pressed=true]{color:var(--sand)}
+nav button:after{content:"";height:2px;position:absolute;bottom:0;left:0;right:.22em;background:var(--sand);transform:scaleX(0);transition:transform .2s}
+nav button[aria-pressed=true]:after{transform:scaleX(1)}
+.copy{min-height:44px;gap:14px;border:1px solid #c4d4e143;padding:0 16px;border-radius:3px;background:#0f1e2955}
+.copy:hover{border-color:#dce7ee8c;background:#0f1e2999}
+code{font:14px/1.5 'SFMono-Regular',Consolas,monospace;letter-spacing:.02em;color:#e4e9ea;user-select:all}
+.copy span{font-size:12px;border-left:1px solid #ebf0f44a;padding-left:14px;color:#c4d0d8}
+footer{padding-top:17px;bottom:clamp(18px,4vh,60px);border-top:1px solid #c7d7e032;color:#95a6b3;font-size:11px;line-height:1.5;letter-spacing:.09em}
+footer small{font:10px Consolas,monospace;letter-spacing:.18em}
+@media(max-width:650px){
+main{min-height:max(100svh,600px)}
+hgroup{left:var(--edge);top:19%}
+h1{font-size:69px}.name{font-size:9px}
+.controls{align-items:stretch;flex-direction:column;gap:12px}
+nav,.copy{justify-content:space-between}
+.panel{bottom:78px}footer{bottom:22px;justify-content:center;padding-top:12px;text-align:center;font-size:10px}footer small{display:none}
+.brand{font-size:10px}header{top:16px}
+.shade{background:linear-gradient(#0715218a,transparent 47%,transparent 62%,#09121cdf 84%,#06101bee),linear-gradient(110deg,#04111c99,transparent 57%)}
+}
+@media(prefers-reduced-motion:reduce){.wave i{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<canvas aria-hidden="true"></canvas><div class="shade"></div>
+<header>
+<div class="brand"><svg width="25" height="26" viewBox="0 0 25 26" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M7 5 2 19M15 1 6 25M21 4l-6 16M24 12l-4 11"/></svg>RAINCONTROL</div>
+<button class="audio" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound">开启雨声</span></button>
+</header>
+<hgroup><h1>迟雨</h1><p class="name" lang="en">LATE RAIN</p></hgroup>
+<div class="panel"><div class="controls">
+<nav aria-label="预览雨量"><button data-id="0" aria-pressed="false">停雨</button><button data-id="1" aria-pressed="false">小雨</button><button data-id="2" aria-pressed="true">中雨</button><button data-id="3" aria-pressed="false">大雨</button></nav>
+<button class="copy"><code>rain medium</code><span aria-live="polite">复制 RA 命令</span></button>
+</div></div>
+<footer><p>氛围预览　·　场景仅供示意，无法控制服务器</p><small>SL 14.2.9　 /　 LABAPI 1.1.7</small></footer>
+<audio loop preload="none" src="./rain.wav"></audio>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), screenCanvas=$('canvas'), ctx=screenCanvas.getContext('2d',{alpha:false});
+const W=1800,H=1000,ground=618,pi=Math.PI,TAU=pi*2;
+function surface(w,h){let el=document.createElement('canvas');el.width=w;el.height=h;return el.getContext('2d')}
+const art=surface(W,H),c=art;
+let seed=14027;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function grad(y,yy,...colors){const g=c.createLinearGradient(0,y,0,yy);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g}
+function line(x,y,x2,y2,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke()}
+function poly(points,col){c.fillStyle=col;c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();c.fill()}
+function glow(x,y,rx,ry,col){c.save();c.translate(x,y);c.scale(rx,ry);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,'#00000000');rect(-1,-1,2,2,g);c.restore()}
+function wire(x,y,u,v,sag,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+u)/2,(y+v)/2+sag,u,v);c.stroke()}
+const table=Float32Array.from({length:65536},()=>rand());
+function noise(x,y){
+ let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
+ let a=(i&255)+(j&255)*256,b=(a+256)&65535;
+ return (table[a]*(1-u)+table[(a+1)&65535]*u)*(1-v)+(table[b]*(1-u)+table[(b+1)&65535]*u)*v
+}
+function cloud(x,y){let v=0,f=.48;for(let i=0;i<6;i++){v+=noise(x,y)*f;f*=.54;x=2.1*x+21;y=2.1*y+13}return v}
+function paint(){
+ rect(0,0,W,H,grad(0,622,'#1c2d42','#485b71','#97b1be','#c6c9bf'));
+ let sky=surface(600,206),img=sky.createImageData(600,206);
+ for(let y=0,k=0;y<206;y++)for(let x=0;x<600;x++,k+=4){
+  let n=cloud(x/108+32,y/27+x*.0015+5);
+  img.data[k]=16;img.data[k+1]=33;img.data[k+2]=51;img.data[k+3]=Math.max(0,n-.19)*(y>155?140:247)
+ }
+ sky.putImageData(img,0,0);c.drawImage(sky.canvas,0,0,W,ground);
+ glow(1100,445,510,280,'#f8dbb333');
+ for(let layer=0;layer<4;layer++){
+  const ink=['#647c89','#4c6576','#344e60','#223949'][layer];
+  for(let x=0;x<W;x+=2){
+   let y=425+59*layer-148*Math.pow(Math.abs((x-920)/960),1.4)+138*(cloud(x/240,layer*4+2)-.5)+18*Math.cos(x/155+layer);
+   rect(x,y,2,ground-y+2,ink);
+   if(layer>0){
+    let h=(4+rand()*24)*(layer*.53),w=h*.17;
+    poly([x-w,y+6,x,y-h,x+w,y+6],ink)
+   }
+  }
+  rect(0,330,W,290,grad(330,624,'#98b6c900','#9fb8c840','#b5ced178'))
+ }
+ // 水库对岸的输电塔与零星灯火
+ function pylon(x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s);
+  const a='#253947bb';for(let side of [-1,1]){
+   line(0,0,side*21,183,a,2);line(side*8,43,side*14,0,a,1.3);
+   for(let k=0;k<6;k++){let p=25+k*25;line(side*p*.114,p,-side*(p+25)*.114,p+25,a,1.4)}
+   for(let k=0;k<3;k++){let p=24+k*22;line(0,p,side*(26+3*k),p,a,2);line(0,p+12,side*(26+3*k),p,a,1.4)}
+  }c.restore()
+ }
+ pylon(690,395,.98);pylon(940,469,.6);
+ for(let i=0;i<3;i++){wire(-40,200+i*38,664,419+i*22,156,1.1,'#172c3e88');wire(716,419+i*22,925,483+i*13,50,.9,'#24374b88')}
+ for(let i=0;i<17;i++){let x=680+rand()*670,y=556+rand()*34;glow(x,y,10,7,'#ffe4b366');rect(x,y,3,1.4,'#ebcb92')}
+ // 护栏与山路
+ for(let i=0;i<21;i++){let x=i*42;rect(x,576,4,44,'#1a2e3a')}
+ for(let y of [578,599]){rect(0,y,848,5,'#1c3140');rect(0,y,848,1,'#96a7a9')}
+ for(let i=0;i<7;i++){
+  let x=922+i*34;rect(x,580,3,38,'#1c2d39');rect(x-1,580,5,4,'#899a9e')
+ }
+ rect(920,588,214,3,'#213947');rect(920,599,214,2,'#213947');
+ // 隧道外的混凝土门廊
+ poly([1330,356,1800,187,1800,650,1330,619],grad(250,635,'#283a47','#344751','#142635'));
+ poly([1330,356,1231,433,1231,618,1330,619],'#1e303b');
+ for(let i=0;i<1400;i++){
+  let x=1330+rand()*470,y=356-(x-1330)*.358+rand()*222;
+  rect(x,y,.3+rand()*3,rand()*66,rand()>.5?'#10182418':'#a1aab00c')
+ }
+ for(let i=0;i<6;i++){let x=1331+i*106;line(x,355-(x-1330)*.36,x,624,'#14202a88',1.6)}
+ for(let i=1;i<4;i++)line(1330,358+i*63,1800,187+i*111,'#18293178',1.2);
+ poly([1310,338,1800,145,1800,204,1310,382,1205,451,1205,420],'#122333');
+ line(1310,337,1800,144,'#58707a',3);
+ poly([1310,382,1800,204,1800,225,1347,394],'#091824');
+ poly([1482,414,1800,335,1800,649,1482,628],'#0a1724');
+ poly([1500,433,1800,358,1800,635,1500,626],'#132432');
+ for(let i=0;i<20;i++)line(1500,431+i*10,1800,357+i*14,'#0c1925',2);
+ c.save();c.translate(1360,495);c.transform(1,-.14,0,1,0,0);c.font='bold 68px Arial';c.fillStyle='#b5bfbb77';c.fillText('07',0,0);c.font='13px monospace';c.fillText('S E C T O R',1,23);c.restore();
+ for(let i=0;i<5;i++){let x=1276-26*i;rect(x,572+3*i,8,50-3*i,'#1b2b35');rect(x,579+3*i,8,5,'#a18763')}
+ for(let i=0;i<4;i++)wire(1800,44+i*15,1240,380+i*6,91+i*26,1.7,'#132231');
+ line(1491,413,1586,390,'#fbedca',3);glow(1530,405,120,49,'#ffcf8866');
+ poly([1490,418,1587,394,1715,638,1431,623],grad(395,637,'#ffda8e25','#f7a33f03'));
+ // 灯杆、旧电缆和暖光的边缘
+ function lamp(x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s);
+  let top=-242;rect(-6,-42,12,42,'#13232a');rect(-3.8,top,7.6,-top,'#162632');rect(-4,top,1,-top,'#ad9b7777');
+  line(0,top,-56,top-18,'#162632',5);line(0,top+31,-42,top-13,'#182b35',3);
+  poly([-84,top-12,-80,top-19,-56,top-22,-42,top-14,-44,top-11],'#192b32');
+  glow(-62,top+80,100,140,'#f3b97932');
+  poly([-80,top-11,-45,top-11,79,0,-214,0],grad(top-11,0,'#ffdb8c30','#f9c78500'));
+  glow(-63,top-10,115,105,'#ffbc5b78');glow(-63,top-10,58,42,'#ffc56ca0');glow(-63,top-10,30,12,'#ffe2a0eb');rect(-80,top-12,34,4,'#fffce5');c.restore()
+ }
+ lamp(1014,612,.34);lamp(1094,615,.54);lamp(1230,619,1.09);
+ // 透视地面，反射随水面起伏横向错开
+ rect(0,ground,W,H-ground,grad(ground,H,'#637c89','#263b4e','#101c29'));
+ for(let i=0;i<380;i++){
+  const d=(i+1)/380,dy=(noise(i*.25,99)-.5)*(2+30*d),y=ground+i;
+  c.globalAlpha=.54-.22*d;
+  c.drawImage(c.canvas,0,ground-1-Math.min(605,Math.floor(i+rand()*7)),W,1,dy,y,W,1)
+ }
+ c.globalAlpha=1;
+ poly([799,618,850,618,312,1000,0,1000,0,807],'#0b1c2990');
+ poly([0,618,826,618,0,902],'#0c1a25de');
+ poly([1340,618,1800,618,1800,942],'#08131db0');
+ for(let x of [839,1325]){let k=x<1000?-2.28:1.83;line(x,619,x+k*382,1000,'#7b8c9266',5);line(x,619,x+k*382+9,1000,'#0c1d2799',3)}
+ for(let i=0;i<5;i++){let u=Math.pow(1.95,i)*6,v=u*1.55;poly([903-u*.12,618+u,907-u*.08,618+u,907-v*.08,618+v,903-v*.12,618+v],'#acaa946e')}
+ for(let i=0;i<26000;i++){
+  let d=rand(),x=rand()*W,y=ground+d*382;
+  rect(x,y,rand()*(3+45*d),.5+rand()*d*2.1,rand()>.43?'#0a1c2a26':'#a5bab916')
+ }
+ for(const [x,len] of [[995,89],[1060,131],[1160,300],[1545,172]]){
+  glow(x,ground+len*.4,len*.26,len*.74,'#ffc57441');
+  for(let i=0;i<len*3;i++){let u=rand(),v=rand()+rand()+rand()-1.5;let y=ground+u*len;
+   c.globalAlpha=(.12+.8*rand())*(1-u*.79)*Math.max(0,1-Math.abs(v));
+   rect(x+(16+u*len*.27)*v,y,rand()*(6+27*u),rand()*2.6,'#ffd18a')
+  }c.globalAlpha=1
+ }
+ // 画面颗粒直接烘在底片上
+ let frame=c.getImageData(0,0,W,H),d=frame.data;
+ for(let i=0;i<d.length;i+=4){let n=(rand()+rand()-1)*10;d[i]+=n;d[i+1]+=n;d[i+2]+=n}
+ c.putImageData(frame,0,0);
+}
+paint();
+let width,height,ox,oy,scale,level=2,mix=2;
+function resize(){
+ const r=screenCanvas.getBoundingClientRect(),dpi=Math.min(2,devicePixelRatio||1);
+ width=screenCanvas.width=Math.round(r.width*dpi);height=screenCanvas.height=Math.round(r.height*dpi);
+ scale=Math.max(width/W,height/H);
+ ox=Math.min(0,Math.max(width-W*scale,width*(r.width/r.height<1?.69:.65)-1160*scale));
+ oy=(height-H*scale)*.55;
+}
+resize();window.addEventListener('resize',resize);
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+const drops=Array.from({length:1650},()=>({x:rand()*W,y:rand()*1070-70,p:Math.pow(rand(),2.4),a:rand()}));
+const ripples=Array.from({length:152},()=>({x:rand()*W,y:rand(),a:rand()}));
+let previous=0,vol=0;
+const player=$('audio'),audioButton=$('.audio');
+function draw(time){
+ const dt=Math.min(.05,(time-previous)/1000); previous=time;
+ let t=time/1000;
+ mix+=((level-mix)*(1-Math.exp(-dt*3.2)));
+ if(Math.abs(level-mix)<.008)mix=level;
+ ctx.setTransform(scale,0,0,scale,ox,oy);ctx.drawImage(c.canvas,0,0);
+ const wind=.068+Math.sin(t*.46)*.027+Math.sin(t*1.37)*.012;
+ let num=[0,218,650,1650],floor=Math.floor(mix);
+ let count=Math.round(num[floor]+(mix-floor)*((num[floor+1]||1650)-num[floor]));
+ for(let i=0;i<count;i++){
+  const d=drops[i],z=d.p,s=(.27+z*1.38),speed=(448+mix*133)*s;
+  if(!media.matches){d.y+=speed*dt;d.x+=speed*dt*wind}
+  if(d.y>ground+380*z+.6*Math.sin(i)){d.y=-70;d.x=rand()*W-60}
+  const l=s*(9+mix*3+d.a*8),bright=Math.max(0,1-Math.hypot((d.x-1162)/140,(d.y-410)/202));
+  ctx.lineWidth=.51+z*.73;ctx.globalAlpha=(.12+d.a*.24)*(1-z*.54)+bright*.31;
+  ctx.strokeStyle=bright>.32?'#ffe2ac':'#c2dfeb';
+  ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x+wind*l,d.y+l);ctx.stroke()
+ }
+ ctx.lineWidth=.88;
+ for(let i=0;i<ripples.length*mix/3;i++){
+  const r=ripples[i];if(!media.matches)r.a+=dt*(1.35+r.y*.65);
+  if(r.a>1){r.x=rand()*W;r.y=rand();r.a=0}
+  const y=ground+380*r.y,radius=.5+(4+20*r.y)*Math.sqrt(r.a);
+  ctx.strokeStyle=Math.abs(r.x-1160)<70?'#ffdfad':'#b0d1e4';
+  ctx.globalAlpha=.45*(1-r.a);ctx.beginPath();ctx.ellipse(r.x,y,radius,radius*(.07+r.y*.2),0,0,TAU);ctx.stroke()
+ }
+ ctx.globalAlpha=1;
+ if(!player.paused){
+  vol+=(Math.min(1,mix*.25)-vol)*(1-Math.exp(-dt*5));
+  if(Math.abs(vol)<.001&&mix===0)vol=0;
+  player.volume=Math.max(0,Math.min(vol,1))
+ }
+ const active=level>0||mix>.001||(!player.paused&&vol>.001);
+ if((!media.matches&&active)||Math.abs(level-mix)>.001||(!player.paused&&vol>.001))requestAnimationFrame(animate);
+}
+let lastFrame=-1;
+function animate(t){if(t===lastFrame)return;lastFrame=t;draw(t)}
+window.addEventListener('resize',()=>requestAnimationFrame(animate));media.addEventListener('change',()=>requestAnimationFrame(animate));
+requestAnimationFrame(animate);
+const copy=$('.copy'),label=$('.copy span'),code=$('code'),buttons=document.querySelectorAll('nav button');
+let notice;
+buttons.forEach(b=>b.addEventListener('click',()=>{
+ level=Number(b.dataset.id);
+ buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));
+ code.textContent='rain '+['off','light','medium','heavy'][level];
+ label.textContent='复制 RA 命令';requestAnimationFrame(animate)
+}));
+function markSound(on,text){audioButton.setAttribute('aria-pressed',String(on));$('#sound').textContent=text}
+audioButton.addEventListener('click',async()=>{
+ if(!player.paused){player.pause();markSound(false,'开启雨声');return}
+ try{
+  vol=0;player.volume=0;await player.play();markSound(true,'关闭雨声');requestAnimationFrame(animate)
+ }catch{markSound(false,'请检查 rain.wav')}
+});
+copy.addEventListener('click',async()=>{
+ const message=code.textContent;let done=false;
+ try{await navigator.clipboard.writeText(message);done=true}
+ catch{
+  const s=window.getSelection(),r=document.createRange();r.selectNodeContents(code);s.removeAllRanges();s.addRange(r);
+  try{done=document.execCommand('copy')}catch{}
+  if(done)s.removeAllRanges()
+ }
+ label.textContent=done?'已复制':'请手动复制';clearTimeout(notice);
+ notice=setTimeout(()=>label.textContent='复制 RA 命令',2000)
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+雾港  /  FOG HARBOR    ·    1.2.0
+
+先看「雾港-双片预览.html」
+
+  用浏览器打开即可。页面内含两条 21.5 秒的预演，默认静音，可手动开启声音。
+  选择「插件舞台」查看插件实际布景与机位的离线仿真。可切换到同一时刻的
+  「电影分镜」，对照人物、运镜和灯光。两版共享由 C# 导出的 HUD 帧。
+  时间轴可直接跳到进舱、特写、集结和收尾，支持半速、改代号、切换提示和全屏。
+  在预览页改名只影响本次查看。
+
+  雾港-插件舞台预演.mp4    1920 × 1080，30 fps，按舞台数据生成的三维预演
+  雾港-九尾狐指挥官.mp4    1920 × 1080，60 fps，原创电影分镜
+
+  两条影片均为离线生成。舞台预演用插件的物件变换、演员坐标和灯光数据，
+  在约 62° 垂直视场角下渲染。角色由自制模型代演，衣装、镜片、走姿、
+  字体、光照、网络延迟和插值可能与游戏有差异。电影分镜另有贴地跟拍、
+  抬手按耳机、俯拍横移、书法片名和约 18 秒处的短暂亮白过渡。
+  默认九尾狐整波和小波增援自动播放，无须玩家输入指令。游戏中四名演员都用原生
+  NtfCaptain 假人，参演假人的姿态和画面以游戏客户端为准。详情见「插件说明.txt」。
+
+  两条影片、网页版和源代码均无须放入服务器插件目录。服务器只需要 DLL。
+
+复现预演
+
+  从完整版解压后，在 source 目录运行。构建插件要有匹配的 14.2.9 开发包。
+  测试与舞台数据导出用 .NET 10 SDK，不需要游戏安装目录。
+  渲染需要支持 Metal 的 Mac、Xcode 命令行工具、系统中文字体和带 libx264 的 FFmpeg。
+
+    dotnet run -c Release --project tests
+    dotnet run -c Release --project tests -- --export obj/frames.json
+    cd film
+    bash studio.sh
+    bash overlay.sh Studio.mp4 Studio-HUD.mp4
+    bash render.sh
+    bash overlay.sh FogHarbor.mp4 FogHarbor-HUD.mp4
+
+  studio.sh 会运行 simulator 项目。它在 30 Hz 下逐帧调用 CaptainStage.Advance，
+  导出 645 帧的布景、灯位、演员位置与朝向。Stage.h 根据这份数据绘制模型。
+  电影分镜的相机在 Shots.h。Crew.h 和 Tailor.h 管人物、骨架姿态与布面细节。
+  调色及材质在 Grade.metal。两版都通过 Captions.mm 合成 12 Hz 的字幕帧。
+  HUD 改动只需重新导出帧与合成，不必重新渲染三维画面。
+
+  仍在 film 目录时，可按下列步骤重新生成预览网站。网页使用未合成字幕的画面，
+  否则会显示两层文字。两条 H.264 文件均包含声音。
+
+    ffmpeg -y -i Studio.mp4 -i audio/master.wav -map 0:v -map 1:a -vf "scale=1280:720:flags=lanczos" -c:v libx264 -crf 19 -g 30 -c:a aac -b:a 160k -movflags +faststart ../preview/studio.mp4
+    ffmpeg -y -i FogHarbor.mp4 -i audio/master.wav -map 0:v -map 1:a -vf "fps=30,scale=1280:720:flags=lanczos" -c:v libx264 -crf 23 -preset slow -g 30 -c:a aac -b:a 160k -movflags +faststart ../preview/scene.mp4
+    cd ..
+    python3 preview/build.py
+    python3 package.py --page
+
+  在 source/release 中取用新生成的单文件预览。完整打包还需先把两条带 HUD 的
+  成片按上方名字放入 source/release，并按插件说明构建 Release DLL。
+
+声音
+
+  原创立体声母带在 source/film/audio/master.wav。
+  使用 Python、NumPy 和 SciPy 运行同目录的 score.py 可合成原声。
+  附带 --stems 参数可导出分轨。在 source 目录内可用以下命令更新插件内嵌的
+  单声道音频，再按插件说明重新编译 DLL。
+
+    ffmpeg -y -i film/audio/master.wav -ac 1 -ar 48000 -f s16le src/FogHarbor.pcm

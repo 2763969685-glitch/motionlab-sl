@@ -1,0 +1,15 @@
+# 迟雨 · RainControl 1.0.0
+# 设为 true 后，每回合开始时自动降雨。
+auto_start: false
+# 支持 light、medium、heavy。
+default_intensity: medium
+# 只控制自动开局。0 为本回合持续，正整数为秒数，上限 86400。
+auto_duration_seconds: 0
+# 每组有 12 条雨丝和 1 个隐藏父物件，范围 4 到 48。
+max_groups: 24
+# 在雨丝的预计落点上方检测遮挡。
+check_roofs: true
+# 0 至 1。0 完全关闭音频。
+sound_volume: 0.22
+# 每场雨每名地表玩家最多收到一次短句。默认不占提示栏。
+show_caption: false

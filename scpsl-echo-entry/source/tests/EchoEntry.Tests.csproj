@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <DefineConstants>COMBINED</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/*.cs" Exclude="../src/EntrySound.cs;../src/EchoScore.cs" />
+    <Compile Include="../stage-tests/Mock.cs;../seat-tests/Game.cs" />
+  </ItemGroup>
+</Project>

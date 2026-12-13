@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.2.0</Version>
+    <AssemblyName>TandemEntry</AssemblyName>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DevKit Condition="'$(DevKit)' == '' and Exists('refs/LabApi.dll')">$(MSBuildThisFileDirectory)</DevKit>
+    <DevKit Condition="'$(DevKit)' == '' and Exists('../SL-LabAPI-14.2.9/refs/LabApi.dll')">$(MSBuildThisFileDirectory)../SL-LabAPI-14.2.9</DevKit>
+    <DevKit Condition="'$(DevKit)' == ''">$(MSBuildThisFileDirectory)../RainControl</DevKit>
+    <RestoreSources>$(DevKit)/offline</RestoreSources>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <EmbeddedResource Include="src/FogHarbor.pcm" LogicalName="TandemEntry.FogHarbor.pcm" Condition="Exists('src/FogHarbor.pcm')" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(DevKit)/refs/*.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckReferences" BeforeTargets="Restore;ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(DevKit)/refs/LabApi.dll') Or !Exists('$(DevKit)/refs/Assembly-CSharp.dll')"
+           Text="请指定含 refs 和 offline 的开发包目录，使用 -p:DevKit=路径" />
+  </Target>
+</Project>

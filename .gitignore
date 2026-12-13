@@ -1,15 +1,26 @@
 # .NET build intermediates
 **/bin/
 **/obj/
+**/__pycache__/
+**/node_modules/
+*.pyc
+*.pyo
 .vs/
 *.user
 *.suo
+*.pdb
+*.log
 
 # Secrets and local env
 .env
 .env.*
 *.pfx
 *.snk
+
+# Temp media
+Frames/
+silent.mp4
+dev.html
 
 # OS
 Thumbs.db

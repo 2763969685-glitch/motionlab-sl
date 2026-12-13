@@ -8,6 +8,16 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 [**SCP-049 夜巡医师 v1.12.1**](scpsl-049-nightwatch/) · [窄肩风衣与动态披风预览](scpsl-049-nightwatch/refs/skin-fit-v121.png) · [下载独立外观插件](scpsl-049-nightwatch/release/Scp049Skin.dll)
 
+[**破晓航线 Daybreak v1.1.0**](scpsl-daybreak/) · [交互式 3D 查看器](scpsl-daybreak/release/Daybreak.html) · [高清成片 MP4](scpsl-daybreak/release/Daybreak.mp4) · [下载插件 DLL](scpsl-daybreak/release/Daybreak.dll)
+
+[**轮回 ORBITAL-07 3D 展示 v1.1.1**](scpsl-orbital07-showcase/) · [交互式 3D 模型查看器](scpsl-orbital07-showcase/Viewer/Orbital07.html) · [分离循环视频](scpsl-orbital07-showcase/POD-01.mp4) · [SL 14.2.9 插件 DLL](scpsl-orbital07-showcase/release/Orbital07_SL14.dll)
+
+[**迟雨 RainControl v1.0.1**](scpsl-rain-control/)（支持与 `MotionLabSL` 联动短句）· [网页雨幕预览](scpsl-rain-control/preview/index.html) · [下载插件 DLL](scpsl-rain-control/release/RainControl.dll)
+
+其他 SL 14.2.9 适配入场插件：[**回响 07 v3.0.1**](scpsl-echo-entry/)（[EchoEntry.dll](scpsl-echo-entry/release/EchoEntry.dll)）· [**雾港 v1.2.1**](scpsl-fog-harbor/)（[TandemEntry.dll](scpsl-fog-harbor/release/TandemEntry.dll)）
+
+> **共存提示**：`Daybreak`、`EchoEntry`、`FogHarbor` 均面向九尾狐增援，同服部署时请仅开启其中一个的 `auto_play: true`。
+
 [SCP 能力与异常道具预览](b-end/sl-scp-hud.html) · [48 秒演示视频](b-end/sl-scp-hud.mp4)
 
 [游戏内 HUD 交互预览](b-end/sl-hud-preview.html) · [对比演示视频](b-end/sl-hud-preview.mp4) · [下载插件 DLL](scpsl-motion-plugin/release/MotionLabSL.dll)

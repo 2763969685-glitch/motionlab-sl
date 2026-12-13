@@ -1,0 +1,24 @@
+# 雾港 1.2.0 | SCP:SL 14.2.9 / LabAPI 1.1.7
+# 九尾狐整波和小波增援自动入场。玩家不需要权限或指令。
+auto_play: true
+# 入场字幕为九尾狐主题。可自行添加其他增援角色的 RoleTypeId。
+auto_roles:
+  - NtfCaptain
+  - NtfSergeant
+  - NtfSpecialist
+  - NtfPrivate
+# 尝试挂载已加载的 HintServiceMeow，缺失时使用原生 Hint。
+use_hint_service_meow: true
+# 8 到 15。忙碌服务器建议从 8 开始。
+frames_per_second: 12
+# 个人预览冷却，按两次开始之间计算。限制为 5 到 300 秒。
+preview_cooldown_seconds: 25
+# 0 到 100，设为 0 停用配乐和音效。
+volume_percent: 35
+# HUD 的局部明暗变化。
+light_pulse: true
+# 关闭后统一使用本片的四个代号。
+show_nicknames: true
+# 默认整波共享三维舞台和四名指挥官假人，自动入场不改回合锁。
+# 设为 false 后增援只播放 HUD 和配乐，并关闭管理员实景试映。
+enable_captain_stage: true

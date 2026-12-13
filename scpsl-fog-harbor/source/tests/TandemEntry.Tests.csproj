@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <AssemblyName>HintServiceMeow.TandemEntry.Tests</AssemblyName>
+    <NuGetAudit>false</NuGetAudit>
+    <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/*.cs" Link="Plugin/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../src/FogHarbor.pcm" LogicalName="TandemEntry.FogHarbor.pcm" Condition="Exists('../src/FogHarbor.pcm')" />
+  </ItemGroup>
+</Project>
