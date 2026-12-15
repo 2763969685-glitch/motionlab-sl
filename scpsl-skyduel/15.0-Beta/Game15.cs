@@ -52,6 +52,29 @@ internal static class Game15
         var args=new object?[]{null};
         return GetHold.Invoke(p,args) is true && args[0]!=null && Convert.ToInt32(Intensity.GetValue(args[0]))>0;
     }
+    // Some beta hosts may omit NightVision. Resolve separately from mandatory effects
+    // so an absent or incompatible effect never prevents the plugin from loading.
+    private static class Ambient
+    {
+        private static readonly Type? Night=Host.GetType("CustomPlayerEffects.NightVision",false);
+        private static MethodInfo? Bind(MethodInfo method)=>Night==null?null:method.GetGenericMethodDefinition().MakeGenericMethod(Night);
+        internal static readonly MethodInfo? Read=Bind(GetHold),Enable=Bind(Freeze),Disable=Bind(Release);
+        internal static readonly PropertyInfo? Power=Night?.GetProperty("Intensity");
+    }
+    internal static bool TryAmbient(Player p,byte expected,byte power)
+    {
+        try
+        {
+            if(Ambient.Read==null || Ambient.Power==null || Ambient.Enable==null || Ambient.Disable==null) return false;
+            var args=new object?[]{null};
+            if(Ambient.Read.Invoke(p,args) is not true || args[0]==null ||
+                Convert.ToInt32(Ambient.Power.GetValue(args[0]))!=expected) return false;
+            if(power==0) Ambient.Disable.Invoke(p,null);
+            else Ambient.Enable.Invoke(p,new object[]{power,110f,false});
+            return true;
+        }
+        catch(Exception) { return false; } // Keep the local sky lights working on incompatible hosts.
+    }
     internal static void Restrict(Player p,bool on)
     {
         if(on) Freeze.Invoke(p,new object[]{(byte)1,110f,false});

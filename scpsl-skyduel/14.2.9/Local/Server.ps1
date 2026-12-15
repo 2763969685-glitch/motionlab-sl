@@ -8,7 +8,6 @@ param(
     [string]$TestPlugin
 )
 $ErrorActionPreference = 'Stop'
-$clock = [Diagnostics.Stopwatch]::StartNew()
 $port = 28781
 $utf = [Text.UTF8Encoding]::new($false)
 $Root = [IO.Path]::GetFullPath($Root).TrimEnd('\')
@@ -100,7 +99,7 @@ function Stop-SkyProcess([Diagnostics.Process]$p) {
     $owned = Get-SkyProcess
     if (!$owned -or $p.Id -ne $owned.Id) { throw '无法验证副本的进程身份，停止操作已取消。' }
     $p.Kill()
-    if (!$p.WaitForExit(1800)) { throw '正在等待副本停止，请稍后检查状态。' }
+    if (!$p.WaitForExit(8000)) { throw '正在等待副本停止，请稍后检查状态。' }
 }
 function Reset-LocalSession {
     Assert-ServerStopped
@@ -168,7 +167,7 @@ function Set-LocalStage {
 }
 function Get-LocalBindings([int]$Number) {
     foreach ($kind in 'MSFT_NetUDPEndpoint','MSFT_NetTCPConnection') {
-        Get-CimInstance -Namespace root/StandardCimv2 -ClassName $kind -Filter "OwningProcess=$Number" -OperationTimeoutSec 2 -ErrorAction Stop
+        Get-CimInstance -Namespace root/StandardCimv2 -ClassName $kind -Filter "OwningProcess=$Number" -OperationTimeoutSec 6 -ErrorAction Stop
     }
 }
 function Test-SkyBindings([int]$Number) {
@@ -219,11 +218,13 @@ function Start-SkyServer {
         }
         $arguments = @('-batchmode','-nographics','-silent-crashes','-stdout',"-port$port",'-cs:api',
             '-appdatapath',('"{0}"' -f $data),'-configpath',('"{0}"' -f $cfg),'-logFile',('"{0}"' -f $log))
+        # Stage preparation and WMI warmup are separate from game startup.
+        $clock = [Diagnostics.Stopwatch]::StartNew()
         $child = Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $server -WindowStyle Hidden -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
         # The OS may report a PID before it exposes the new image path. Keep
         # our own handle until the exact executable and start time are visible.
         $identified = $false
-        for ($i = 0; $i -lt 40; $i++) {
+        for ($i = 0; $i -lt 120; $i++) {
             if ($child.HasExited) { throw '专服在程序加载阶段结束，日志已保留。' }
             $candidate = Get-Process -Id $child.Id -ErrorAction SilentlyContinue
             if ($candidate -and $candidate.Path -eq $exe -and
@@ -244,7 +245,7 @@ function Start-SkyServer {
         Write-LocalText $state ($record | ConvertTo-Json)
         $recorded = $true
         if ($child.HasExited) { throw '专服在启动时退出。' }
-        while ($clock.Elapsed.TotalSeconds -lt 26.5) {
+        while ($clock.Elapsed.TotalSeconds -lt 105) {
             if ($child.HasExited) { throw "专服提前退出，代码 $($child.ExitCode)。" }
             $bound = Test-SkyBindings $child.Id
             $output = (Read-ServerLog $log) + (Read-ServerLog $out)
@@ -272,7 +273,7 @@ function Start-SkyServer {
         if (!$ready) {
             if ($child -and !$child.HasExited) {
                 if ($recorded) { Stop-SkyProcess $child }
-                else { $child.Kill(); [void]$child.WaitForExit(1800) }
+                else { $child.Kill(); [void]$child.WaitForExit(8000) }
             }
             Reset-LocalSession
         }

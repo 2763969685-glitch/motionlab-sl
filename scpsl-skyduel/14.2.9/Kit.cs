@@ -17,6 +17,7 @@ internal sealed class Kit : IDisposable
     private readonly List<AdminToy> parts = new();
     private readonly PrimitiveObjectToy root;
     private readonly List<string?> paint = new();
+    private readonly List<(LightSourceToy lamp, float daylight)> lights = new();
     private bool visible;
     public int Count => parts.Count;
 
@@ -145,6 +146,12 @@ internal sealed class Kit : IDisposable
         lamp.Type = LightType.Point;
         lamp.ShadowType = LightShadows.None;
         lamp.Spawn();
+        lights.Add((lamp, intensity));
+    }
+    internal void SetLight(float gain)
+    {
+        foreach (var pair in lights)
+            pair.lamp.Intensity = pair.daylight * gain;
     }
     internal void DisposeParts()
     {
@@ -155,6 +162,7 @@ internal sealed class Kit : IDisposable
         }
         parts.Clear();
         paint.Clear();
+        lights.Clear();
     }
     public void Dispose() => DisposeParts();
 }

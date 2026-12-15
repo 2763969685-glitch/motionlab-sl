@@ -19,10 +19,26 @@ public sealed partial class DuelPlugin
     private bool Arcade=>Config?.ArcadeServer==true;
     private bool ownsRound, priorLock, priorKeep, mapReady;
     private void MapReady()=>mapReady=true;
-    private float nextLobby, retryStart, nextMenu, allowSpawn;
+    private float nextLobby, retryStart, nextMenu, allowSpawn, nextRetry;
     private readonly HashSet<Player> pilots=new();
     private readonly Dictionary<Player,float> nextInvite=new();
 
+    private readonly Dictionary<Player,int> brightness=new();
+    private void CycleLight(Player p)
+    {
+        int level=brightness.TryGetValue(p,out int current)?current:2;
+        SetBrightness(p,level%3+1,out _);
+    }
+    internal bool SetBrightness(Player p,int level,out string response)
+    {
+        if(level<1 || level>3 || (!Playing(p) && !Available(p)))
+        { response="请在机库或空战对局中设置亮度（1–3）。"; return false; }
+        if(Playing(p) && !active!.SetLight(p,level))
+        { response="当前无法调整亮度。"; return false; }
+        brightness[p]=level;
+        response=$"亮度已设为 {level}/3，飞行中可按 L 切换。";
+        return true;
+    }
     private void ResetArcade()
     {
         if(ownsRound)
@@ -31,7 +47,7 @@ public sealed partial class DuelPlugin
             Round.KeepRoundOnOne=priorKeep;
         }
         ownsRound=false;
-        pilots.Clear(); nextInvite.Clear();
+        pilots.Clear(); nextInvite.Clear(); brightness.Clear(); lastKey.Clear(); nextSync.Clear(); easyStart=null; flightLogs.Clear(); nextRetry=0;
         nextLobby=nextMenu=allowSpawn=retryStart=0;
     }
     private void NewRound()
@@ -40,7 +56,8 @@ public sealed partial class DuelPlugin
     }
     private void Departed(Player p)
     {
-        pilots.Remove(p); nextInvite.Remove(p);
+        pilots.Remove(p); nextInvite.Remove(p); brightness.Remove(p); lastKey.Remove(p); nextSync.Remove(p); flightLogs.Remove(p);
+        if(easyStart==p) easyStart=null;
     }
     private void StepArcade(float now)
     {
@@ -80,6 +97,7 @@ public sealed partial class DuelPlugin
                 if(!Game15.HumanRig(player))
                     Game15.AssignRig(player);
                 pilots.Add(player);
+                SyncKeys(player);
                 nextMenu=now+.6f;
                 continue;
             }
@@ -90,11 +108,7 @@ public sealed partial class DuelPlugin
                 player.Hud(why,2.4f);
                 continue;
             }
-            string versus=users.Length>1?"V 邀请另一位飞行员":"等第二位玩家加入可对战";
-            player.Hud("<size=32><color=#94EFFF><b>云 上 交 锋</b></color></size>\n"+
-                "<size=24><color=#81EAFF>J   自由之鸟</color>      <color=#FFD291>K   女武神</color>\n"+
-                $"按 J 或 K 驾驶所选机体与电脑对战    {versus}\n"+
-                "<size=20>鼠标转向   左键脉冲   J 翻滚   K 盘旋   V 视角   退格退出</size></size>",2.6f);
+            keys.Hangar(player,FlightHud.Hangar(users.Length>1,Book(player)),2.6f);
         }
         if(now>=nextMenu) nextMenu=now+2;
     }

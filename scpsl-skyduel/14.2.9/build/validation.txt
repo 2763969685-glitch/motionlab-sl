@@ -1,23 +1,39 @@
-SkyDuel.dll   SHA256 9F3E077DABEC97493093E946663B936331CBB8FD5D6F315B663AC3FAFA287ADA
-OK: 2528756 assertions, 96 random matches
-Manual pulse test, human slot 0  GOC shield 4 - S9 shield 0  49.92s
-Manual pulse test, human slot 1  GOC shield 0 - S9 shield 4  49.92s
-OK: 33 session assertions with fake game services
+SkyDuel.dll   SHA256 D67E3E2CC588ECB84D4974682D128C6F36A96ABE270D6D3EB010A6A8310AF3AC
+OK: 2327258 assertions, 96 random matches
+Manual pulse test, human slot 0  GOC shield 4 - S9 shield 0  41.32s
+Manual pulse test, human slot 1  GOC shield 0 - S9 shield 4  41.32s
+OK: 21 input and HUD checks, peak 1069 UTF-8 bytes
+OK: flight panel PASS | 3862 detailed/compact frames | peak 1186 UTF-8 bytes
+Cadet (12 games): rival 0.00, mean 20.5s, longest gap 6.2s
+Standard (12 games): rival 1.00, mean 45.4s, longest gap 22.8s
+Ace (12 games): rival 2.33, mean 68.5s, longest gap 24.8s
+OK: 27 replay, lobby and buffered-control checks
+OK: 52 session assertions with fake game services
 
-[INFO] [SkyDuel] [SkyDuel] Ready | arcade=True | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]
-[INFO] [LabApi] [LOADER] Successfully enabled 'SkyDuel', Version: 2.0.0, Author: 'Freebird / Sigma-9'
+[INFO] [SkyDuel] [SkyDuel] Ready | arcade=True | daylight=2 | hud=2.4 | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]
+[INFO] [LabApi] [LOADER] Successfully enabled 'SkyDuel', Version: 2.4.0, Author: 'Freebird / Sigma-9'
 Waiting for players...
 UDP 127.0.0.1:28781  UDP [::1]:28781  offline, no query, SkyDuel arcade=True, Waiting for players
 
-[INFO] [SkyDuel] [SkyDuel] Ready | arcade=True | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]
+[INFO] [SkyDuel] [SkyDuel] Ready | arcade=True | daylight=2 | hud=2.4 | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]
 Waiting for players...
-[INFO] [DuelSmoke] DUELQA keys=5 waiting round=False ended=False
+[INFO] [DuelSmoke] DUELQA keys=6 waiting round=False ended=False
 [INFO] [DuelSmoke] DUELQA lobby active=True locked=True roles=ClassD/ClassD
-[INFO] [DuelSmoke] DUELQA built=330 cameras=(-205.00, 301.83, 274.00)/(205.00, 301.83, 274.00), status=对局中    护盾  GOC  5  –  5  Σ-9  |  90 s  |  330 objects
+[INFO] [DuelSmoke] DUELQA native key labels + sneak event routing PASS
+[INFO] [DuelSmoke] DUELQA independent lobby levels PASS
+[INFO] [DuelSmoke] DUELQA built=432 cameras=(-205.00, 301.83, 274.00)/(205.00, 301.83, 274.00), status=对局中    护盾  GOC  5  –  5  Σ-9  |  90 s  |  432 objects
+[INFO] [DuelSmoke] DUELQA three HUD meters, target, keys and per-seat toggle PASS
+[INFO] [DuelSmoke] DUELQA light rigs=4/4 ambient=45/45 range=9@24.2m,10@1.3m,150@20.3m,156@22.2m
+[INFO] [DuelSmoke] DUELQA daylight PASS, L 2->3->1->2, isolated camera, sky and rival
 [INFO] [DuelSmoke] DUELQA forward=(0.25, 0.00, 0.97)/(-0.25, 0.00, -0.97) view switch PASS
 [INFO] [DuelSmoke] DUELQA charged=1/1 frame=70
-[INFO] [DuelSmoke] DUELQA shields=5/4 moves=Curve/Burst toys=330
+[INFO] [DuelSmoke] DUELQA shot feedback + hit and damage separation PASS
+[INFO] [DuelSmoke] DUELQA shields=5/4 moves=Curve/Burst toys=432
+[INFO] [DuelSmoke] DUELQA HUD hit feedback, shield loss and J/K highlighting PASS
+[INFO] [DuelSmoke] DUELQA decisive replay, frozen score and mesh reuse PASS
 [INFO] [DuelSmoke] DUELQA two seats PASS
+[INFO] [DuelSmoke] DUELQA external effect preserved PASS
+[INFO] [DuelSmoke] DUELQA assisted single vs AI, shots=1 PASS
 [INFO] [DuelSmoke] DUELQA solo + role cleanup PASS
 [INFO] [DuelSmoke] DUELQA PASS
 [INFO] [DuelSmoke] DUELQA DONE

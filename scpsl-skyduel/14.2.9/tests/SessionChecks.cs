@@ -26,10 +26,15 @@ namespace UnityEngine
     }
     internal static class Mathf { internal static int CeilToInt(float v)=>(int)Math.Ceiling(v); }
     internal static class Time { internal static float realtimeSinceStartup; }
-    internal sealed class CameraStub { internal Vector3 position=new(7,15.6f,6), forward=new(0,0,1); }
+    internal struct Quaternion {}
+    internal sealed class CameraStub { internal Quaternion rotation=>default; internal Vector3 position=new(7,15.6f,6), forward=new(0,0,1); }
 }
 namespace PlayerRoles.FirstPersonControl { internal class IFpcRole {} }
-namespace CustomPlayerEffects { internal class Ensnared { internal int Intensity; } }
+namespace CustomPlayerEffects
+{
+    internal class Ensnared { internal int Intensity; }
+    internal class NightVision { internal int Intensity; }
+}
 namespace LabApi.Features.Console
 {
     internal static class Logger { internal static void Error(string s) => throw new Exception(s); }
@@ -44,12 +49,21 @@ namespace LabApi.Features.Wrappers
         internal Vector3 Position=new(7,15,6),Gravity=new(0,-16,0);
         internal Vector2 LookRotation=new(-16,83);
         internal readonly Ensnared Effect=new();
+        internal readonly NightVision Light=new();
+        internal bool HasLight=true;
         internal readonly CameraStub Camera=new();
         internal object RoleBase=new IFpcRole();
         internal object? CurrentItem=null;
         internal bool TryGetEffect(out Ensnared e) { e=Effect;return true; }
-        internal void EnableEffect<T>(int power,int duration,bool add) { Effect.Intensity=power; }
-        internal void DisableEffect<T>() { Effect.Intensity=0; }
+        internal bool TryGetEffect(out NightVision e) { e=Light;return HasLight; }
+        internal void EnableEffect<T>(int power,int duration,bool add)
+        {
+            if(typeof(T)==typeof(NightVision)) Light.Intensity=power;
+            else Effect.Intensity=power;
+        }
+        internal void DisableEffect<T>()=>EnableEffect<T>(0,0,false);
+        internal int Markers;
+        internal void SendHitMarker(float size)=>Markers++;
         internal string LastHint="";
         internal void SendHint(string s,float sec) { LastHint=s; }
         internal bool Normal=>Effect.Intensity==0 && Gravity.y== -16 && Position.x==7 &&
@@ -64,10 +78,15 @@ namespace SkyDuel
         internal static int CountAlive;
         internal int Count=>1;
         private bool cockpit;
+        private int slot;
+        internal static readonly int[] Levels=new int[2];
+        internal void SetLight(int level)=>Levels[slot]=level;
         internal bool SwitchView()=>cockpit=!cockpit;
         internal Sky(Vector3 v) { CountAlive++; }
-        internal void Build(int side) { if(Fail && side==1) throw new InvalidOperationException("fake error"); }
-        internal void Show(Match m,int slot,Vector3 eye) {}
+        internal void Build(int side) { slot=side; if(Fail && side==1) throw new InvalidOperationException("fake error"); }
+        internal static int MaxTail,ReplayFrames;
+        internal void Replay(ReplayShot shot,int side,Vector3 eye,Quaternion rotation) { ReplayFrames++; }
+        internal void Show(Match m,int slot,Vector3 eye,Quaternion camera=default,int tail=0) {MaxTail=Math.Max(tail,MaxTail);}
         internal void Dispose() { CountAlive--; }
     }
 }
@@ -80,6 +99,10 @@ internal static class SessionChecks
     }
     static void Main()
     {
+        FlightChecks.Run();
+        HudChecks.Run();
+        RivalChecks.Run();
+        ReplayChecks.Run();
         var a=new Player(); var b=new Player{IsGodModeEnabled=true};
         var stranger=new Player();
         Test(Seat.Reason(a)==null,"ready");
@@ -123,7 +146,14 @@ internal static class SessionChecks
         handoff=Request()!; var latest=Request()!;
         Test(handoff()!=null && latest()==null && launched==2,"superseded launch");
         var s=new Session(a,0,b);
+        Test(!s.SetLight(a,3),"light requires an active seat");
         s.Begin();
+        Test(a.Light.Intensity==45 && b.Light.Intensity==45 && Sky.Levels[0]==2 && Sky.Levels[1]==2,"default brightness");
+        Test(!s.SetLight(stranger,1) && !s.SetLight(b,0) && !s.SetLight(b,4),"brightness validation");
+        Test(s.SetLight(a,1) && a.Light.Intensity==22 && Sky.Levels[0]==1 && b.Light.Intensity==45 && Sky.Levels[1]==2,
+            "lower brightness only for the requester");
+        Test(s.SetLight(a,3) && a.Light.Intensity==72 && Sky.Levels[0]==3 && a.Effect.Intensity==1,
+            "high brightness leaves seat restraint intact");
         Test(!a.Normal && !b.Normal && a.IsGodModeEnabled && b.IsGodModeEnabled,"seat");
         Test(a.Position.x== -205 && b.Position.x==205 && a.LookRotation.y==0 && b.LookRotation.y==180,"slot assignment");
         Test(s.Index(stranger)== -1 && !s.Activate(a,Move.Burst),"countdown");
@@ -132,26 +162,38 @@ internal static class SessionChecks
         Time.realtimeSinceStartup=2;
         Test(s.Tick() && a.LastHint.Contains("准备"),"countdown HUD");
         Test(a.LastHint.Contains("V 跟拍") && b.LastHint.Contains("V 座舱") && a.LastHint.Contains("护盾 5/5"),"private cockpit and shields HUD");
+        Test(a.LastHint.Contains("L 亮度3") && b.LastHint.Contains("L 亮度2"),"per-seat brightness HUD");
         Test(s.SwitchView(a),"return to chase");
         Time.realtimeSinceStartup=3.2f;
         Test(!s.Activate(stranger,Move.Burst) && s.Activate(a,Move.Burst) && !s.Activate(a,Move.Curve),"identity and cooldown");
         Test(s.Tick() && a.LastHint.Contains("翻滚冲刺") && b.LastHint.Contains("对手翻滚"),"asymmetric HUD");
         s.Close("STOP",null); s.Close("STOP",null);
         Test(a.Normal && !a.IsGodModeEnabled && b.Normal && b.IsGodModeEnabled && Sky.CountAlive==0,"restore and idempotence");
+        Test(!s.SetLight(a,1) && a.Light.Intensity==0 && b.Light.Intensity==0,"both lights restored on close");
         Sky.Fail=true; s=new Session(a,0,b);
         try { s.Begin();Test(false,"expected failure"); }
         catch(InvalidOperationException) { s.Close("failed",null); }
         Test(a.Normal && b.Normal && !a.IsGodModeEnabled && Sky.CountAlive==0,"second seat rollback");
+        Test(a.Light.Intensity==0,"ambient rollback on second seat failure");
         Sky.Fail=false;
+        b.Light.Intensity=45;
         s=new Session(a,1,b);s.Begin();
+        Test(s.SetLight(b,3) && b.Light.Intensity==45 && Sky.Levels[0]==3,"preserve existing night vision even at default intensity");
+        a.Light.Intensity=66;
+        Test(s.SetLight(a,1) && a.Light.Intensity==66 && Sky.Levels[1]==1,"another effect owner takes precedence");
         Test(a.Position.x==205 && b.Position.x== -205,"alternate teams");
         Time.realtimeSinceStartup+=6;
         Test(!s.Tick() && !s.Ended,"server stall");
         s.Close("stall",null);
+        Test(a.Light.Intensity==66 && b.Light.Intensity==45,"preserve external lights on close");
+        a.Light.Intensity=b.Light.Intensity=0;
+        a.HasLight=false;
         s=new Session(a,0,b);s.Begin();
+        Test(s.SetLight(a,3) && a.Light.Intensity==0 && Sky.Levels[0]==3,"sky lights still work without night vision");
         b.IsDestroyed=true;
         Test(!s.Tick(),"disconnect"); s.Close("left",b);
         Test(a.Normal && Sky.CountAlive==0,"remaining player restored");
+        a.HasLight=true;
         s=new Session(a,1,null); s.Begin();
         Time.realtimeSinceStartup+=3;
         for(int f=0;f<91*30;f++)
@@ -162,6 +204,27 @@ internal static class SessionChecks
         Test(s.Ended,"full solo match");
         s.Close("finished",null);
         Test(a.LastHint.Contains("GOC") && a.Normal && !a.IsGodModeEnabled && Sky.CountAlive==0,"result and restoration");
+        Test(a.Light.Intensity==0,"solo ambient restored");
+        // A real final tag must be drawn once, with no further simulation or extra marker.
+        b=new Player();
+        s=new Session(a,0,b); s.Begin();
+        Test(!s.Assist(a,true),"pvp cannot enable assistance");
+        var game=(Match)typeof(Session).GetField("game",System.Reflection.BindingFlags.Instance|
+            System.Reflection.BindingFlags.NonPublic)!.GetValue(s);
+        game.Pilots[0].Points=Match.Goal-1;
+        game.Pilots[0].Progress=1;
+        int before=a.Markers;
+        Time.realtimeSinceStartup+=3;
+        Test(s.Activate(a,Move.Pulse),"last pulse submitted");
+        Time.realtimeSinceStartup+=.05f;
+        Test(s.Tick() && s.Ended && a.Markers==before+1 && a.LastHint.Contains("命中"),"last hit still drawn");
+        int final=game.Frame;
+        Time.realtimeSinceStartup+=.25f;
+        Test(s.Tick() && game.Frame==final && Sky.MaxTail>=14 && a.Markers==before+1,"frozen end with visual tail only");
+        Time.realtimeSinceStartup+=.48f;
+        Test(!s.Tick() && !s.Activate(a,Move.Curve),"tail closes without accepting new input");
+        s.Close("finished",null);
+        Test(a.LastHint.Contains("胜  利") && b.LastHint.Contains("惜  败") && a.Normal && b.Normal,"individual results");
         Console.WriteLine("OK: "+checks+" session assertions with fake game services");
     }
 }

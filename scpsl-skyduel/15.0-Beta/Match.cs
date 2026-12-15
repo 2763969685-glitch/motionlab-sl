@@ -27,9 +27,11 @@ internal readonly struct Aim
 }
 
 internal enum Move { Cruise, Burst, Curve, Pulse }
+internal enum Difficulty { Cadet, Standard, Ace }
 
 internal sealed class Pilot
 {
+    internal const double MoveRecovery=6;
     internal V P;
     internal Aim Nose;
     internal double Speed=91, Bank, PowerTime, Cooldown, Progress, Rest;
@@ -37,7 +39,7 @@ internal sealed class Pilot
     internal bool PulseQueued, PulseHit;
     internal int PulseFrame=-500, ChargedAt=-500, AlignedAt=-500;
     internal bool Charged=>Progress>=1;
-    internal int Points;
+    internal int Points,Shots;
     internal Move Mode;
     internal bool Shield => Mode==Move.Burst && PowerTime>.85;
     internal double Roll => Bank+(Mode==Move.Burst?360*Smooth((1.8-PowerTime)/1.16):0);
@@ -48,7 +50,7 @@ internal sealed class Pilot
     internal bool Activate(Move kind)
     {
         if((kind!=Move.Burst && kind!=Move.Curve) || Cooldown>0) return false;
-        Cooldown=6; Mode=kind; PowerTime=1.8; return true;
+        Cooldown=MoveRecovery; Mode=kind; PowerTime=1.8; return true;
     }
     internal void Advance(Aim target,double dt)
     {
@@ -77,7 +79,7 @@ internal sealed class Pilot
 internal sealed class Match
 {
     internal const int Goal=5,Seconds=90,Hz=60;
-    internal const double Step=1.0/Hz, Range=520, Hold=1.15, Recovery=3.2;
+    internal const double Step=1.0/Hz, MinRange=14, Range=520, Hold=1.15, Recovery=3.2;
     internal const int GraceFrames=12;
     private static readonly double Gate=Math.Cos(13*Aim.Rad);
     private static readonly double GraceGate=Math.Cos(19*Aim.Rad);
@@ -86,6 +88,9 @@ internal sealed class Match
         new(new V(56,0,217),new Aim(180,0))
     };
     // Slot zero always represents GOC. Slot one always represents Sigma-9.
+    internal Difficulty Difficulty {get;set;}=Difficulty.Standard;
+    internal int Pattern {get;set;}
+    internal bool Versus {get;set;}
     internal int Frame {get;private set;}
     internal double Elapsed=>Frame*Step;
     internal int Remaining=>Math.Max(0,Seconds-Frame/Hz);
@@ -126,6 +131,7 @@ internal sealed class Match
         {
             p.PulseQueued=false;
             p.PulseFrame=Frame;
+            p.Shots++;
             p.PulseHit=!other.Shield;
             p.Tracking=false;
             p.Progress=0;
@@ -134,7 +140,7 @@ internal sealed class Match
         }
         V delta=other.P-p.P;
         double d=delta.Length, alignment=p.Nose.Forward.Dot(delta);
-        bool open=p.Rest<=1e-9 && !other.Shield && d>=14 && d<=Range;
+        bool open=p.Rest<=1e-9 && !other.Shield && d>=MinRange && d<=Range;
         p.Tracking=open && alignment>=Gate*d;
         if(p.Tracking)
         {
@@ -157,25 +163,50 @@ internal sealed class Match
         }
         return false;
     }
-    // The solo rival alternates between arcs and short pursuit windows.
+    // Remember where each pilot started a crossing, even as the other pilot turns.
+    private readonly double[] entryHeading=new double[2];
     internal Aim Computer(int slot)
     {
         Pilot p=Pilots[slot], rival=Pilots[1-slot];
         V delta=Relative(slot); Aim direction=delta.Bearing;
-        double phase=Elapsed%10.6;
-        // Wait for the ready cue, giving a human opponent time to react.
-        if(CanPulse(slot) && Frame-p.ChargedAt>=20) Activate(slot,Move.Pulse);
-        if(p.Cooldown<=0)
+        bool practice=Difficulty==Difficulty.Cadet, ace=Difficulty==Difficulty.Ace;
+        int seed=(int)((uint)Pattern%6);
+        int period=practice?660:ace?500:636;
+        int pass=Frame/period, phase=Frame%period;
+        int style=(seed/2+pass)%3, side=((seed+pass)%2==0)?1:-1;
+        int chase=(practice?210:ace?294:264)+(pass==0?0:(style-1)*22);
+        int reaction=practice?36:ace?11:20;
+        if(CanPulse(slot) && Frame-p.ChargedAt>=reaction) Activate(slot,Move.Pulse);
+
+        // A gentle opening gives new players time to find the ring and try a full hold.
+        if(practice && pass==0 && phase<chase)
+            return new Aim(180*slot-2+side*1.5*Math.Sin(Elapsed),2*Math.Sin(Elapsed*.7));
+
+        bool crossing=phase>=chase && phase<period-54;
+        if(phase==chase) entryHeading[slot]=p.Nose.Heading;
+        // Equal cruise speeds can leave two pilots trapped inside the minimum range.
+        bool together=delta.Length<2*MinRange && p.Nose.Forward.Dot(rival.Nose.Forward)>.5;
+        bool stalled=Frame-Math.Max(0,TagFrame)>14*Hz && delta.Length<180 && p.Progress==0;
+        if(!p.Returning && p.Cooldown<=0 && (together || stalled))
+            Activate(slot,Move.Burst);
+        if(p.Mode==Move.Burst) return p.Nose;
+        if(p.Cooldown<=0 && !p.Returning && !practice && Elapsed>2)
         {
-            if(rival.Progress>.65 && phase>5.5) Activate(slot,Move.Burst);
-            else if(phase>3 && Math.Abs(Aim.Delta(p.Nose.Heading,direction.Heading))>111)
+            if(rival.Progress>.74 && (ace || crossing)) Activate(slot,Move.Burst);
+            else if(!crossing && (ace || Elapsed>3) &&
+                    Math.Abs(Aim.Delta(p.Nose.Heading,direction.Heading))>(ace?82:111))
                 Activate(slot,Move.Curve);
         }
-        // Break mirrored circles: the computer crosses the arena on a long arc.
-        if(phase>4.4 && phase<8.6 && delta.Length<390)
-            return new Aim(Elapsed*17+slot*180,15*Math.Cos(Elapsed*.60));
-        double sway=phase<4.4 || delta.Length>470?6:27;
-        return new Aim(direction.Heading+sway*Math.Sin(Elapsed*1.09+1.4),
+        if(crossing && delta.Length<415 && p.Progress<.48)
+        {
+            double t=(double)(phase-chase)/(period-54-chase);
+            double bend=style==0?100*t:style==1?56*Math.Sin(2*Math.PI*t):145*t*t;
+            double lift=Math.Sin(Math.PI*t)*(style==2?-1:1);
+            return new Aim(entryHeading[slot]+side*bend*(practice?.38:ace?1.25:1),
+                           lift*(practice?8:ace?27:17)-p.P.Y*.06);
+        }
+        double sway=practice?11:ace?3:6;
+        return new Aim(direction.Heading+side*sway*Math.Sin(Elapsed*1.09+1.4),
                        direction.Climb+sway*.55*Math.Sin(Elapsed*.79));
     }
 }

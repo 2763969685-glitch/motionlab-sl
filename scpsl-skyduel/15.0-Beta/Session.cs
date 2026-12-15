@@ -1,136 +1,29 @@
 using System;
-
 using LabApi.Features.Wrappers;
-
 using UnityEngine;
 using Log=LabApi.Features.Console.Logger;
 
 namespace SkyDuel;
 
-internal sealed class Seat
-{
-    internal readonly Player Player;
-    private readonly int slot,life;
-    private readonly Vector3 origin,gravity,anchor,seat;
-    private readonly Vector2 look;
-    private readonly bool god;
-    private readonly Sky sky;
-    private bool seated,ownedEffect,closed,cockpit;
-    private float nextView;
-    internal bool SwitchView()
-    {
-        if(!seated || closed || Time.realtimeSinceStartup<nextView) return false;
-        nextView=Time.realtimeSinceStartup+.4f;
-        cockpit=sky.SwitchView();
-        return true;
-    }
-    internal int Count=>sky.Count;
-
-    internal static string? Reason(Player? p)
-    {
-        if(p==null || p.IsDestroyed || !p.IsPlayer || p.IsDummy || !p.IsReady ||
-            !p.IsAlive || !p.IsHuman || !Game15.FirstPerson(p) || p.Camera==null)
-            return "需要在线、存活的第一人称人类角色。";
-        if(p.IsNoclipEnabled || p.IsDisarmed || Game15.Busy(p))
-            return "请先解除飞行或行动限制，等入场动画结束。";
-        if(p.CurrentItem!=null) return "请先收起手中的物品。";
-        return null;
-    }
-    internal Seat(Player p,int side)
-    {
-        Player=p; slot=side; life=p.LifeId;
-        origin=p.Position; look=p.LookRotation; gravity=p.Gravity; god=p.IsGodModeEnabled;
-        anchor=new Vector3(side==0?-205:205,302,274);
-        float offset=p.Camera.position.y-origin.y;
-        seat=anchor-Vector3.up*(offset>.1f && offset<1.5f?offset:.65f);
-        sky=new Sky(anchor);
-    }
-    internal void Begin(Match m)
-    {
-        sky.Build(slot); sky.Show(m,slot,anchor);
-        seated=true;
-        Player.IsGodModeEnabled=true;
-        Player.Gravity=Vector3.zero;
-        ownedEffect=true;
-        Game15.Restrict(Player,true);
-        Player.Position=seat;
-        Player.LookRotation=new Vector2(0,slot==0?0:180);
-    }
-    internal bool Valid=>!closed && !Player.IsDestroyed && Player.LifeId==life && Player.IsAlive &&
-        Game15.FirstPerson(Player) && Player.Camera!=null && Player.CurrentItem==null && !Player.IsNoclipEnabled;
-    internal Aim Input
-    {
-        get
-        {
-            // World-space forward already incorporates the client's pitch convention.
-            var forward=Player.Camera.forward;
-            return new V(forward.x,forward.y,forward.z).Bearing;
-        }
-    }
-    internal void Render(Match m,int countdown,bool hud)
-    {
-        var shift=Player.Position-seat;
-        if(shift.sqrMagnitude>9) throw new InvalidOperationException("Seat moved by another system.");
-        if(shift.sqrMagnitude>.04f) Player.Position=seat;
-        Vector3 eye=Player.Camera.position;
-        sky.Show(m,slot,(eye-anchor).sqrMagnitude<1f?eye:anchor);
-        if(hud) Player.Hud(Display(m,countdown),.4f);
-    }
-    private string Display(Match m,int countdown)
-    {
-        var p=m.Pilots[slot]; var rival=m.Pilots[1-slot];
-        string name=slot==0?"GOC · 自由之鸟":"Σ-9 · 女武神";
-        string tone=slot==0?"7AE7FF":"FFD18B";
-        V rel=m.Relative(slot); Aim bearing=rel.Bearing, sight=Input;
-        double x=Aim.Delta(sight.Heading,bearing.Heading),y=bearing.Climb-sight.Climb;
-        string heading=(x< -8?"左 ":x>8?"右 ":"")+(y< -7?"下":y>7?"上":"");
-        if(heading.Length==0) heading="正前方";
-        string status=p.Rest>.01?$"冷却 {p.Rest:F1}s":rival.Shield?"对手翻滚":
-            m.CanPulse(slot)?"<color=#9DFFCD><b>已充满　左键释放</b></color>":
-            rel.Length>Match.Range?"距离过远":rel.Length<14?"交错":
-            p.Tracking?"脉冲充能":"机首对准光框";
-        string mode=p.Mode==Move.Burst?"翻滚冲刺":p.Mode==Move.Curve?"减速盘旋":
-            p.Cooldown>0?$"机动 {p.Cooldown:F1}s":"J 冲刺   K 盘旋";
-        string info=p.Returning?"自动返场":rival.Progress>.50?"<color=#FF927A>对手充能中</color>":
-            p.Shield?"翻滚保护":$"{Math.Round(p.Speed)} m/s";
-        if(countdown>0) info=$"准备  {countdown}   鼠标转向";
-        else if(m.Frame-m.TagFrame<60) info=m.LastTag==2?"双方护盾 -1":m.LastTag==slot?"<color=#99FFCA>命中  -1</color>":"<color=#FF866E>护盾 -1</color>";
-        else if(m.Frame-p.PulseFrame<54 && !p.PulseHit) info="对手闪避";
-        else if(m.Frame-rival.PulseFrame<54 && !rival.PulseHit) info="闪避成功";
-        int n=Math.Min(12,(int)(p.Progress*12));
-        string bar=new string('|',n)+new string('·',12-n);
-        string view=cockpit?"跟拍":"座舱";
-        return $"<size=22><voffset=-8.7em><color=#{tone}>{name}   护盾 {m.Health(slot)}/5</color>    {m.Remaining:00}s    <color=#FFD19C>对手 {m.Health(1-slot)}/5</color>   {info}</voffset>\n"+
-          $"<voffset=-8.7em><color=#EFF7FF>{heading}   {rel.Length:F0} m     {status}   <mspace=0.5em>{bar}</mspace>     {mode}    V {view}</color></voffset></size>";
-    }
-    private static void Safe(Action act)
-    {
-        try { act(); } catch(Exception ex) { Log.Error("[SkyDuel] Cleanup: "+ex.Message); }
-    }
-    internal void Close(string message,Player? disconnected)
-    {
-        if(closed) return; closed=true;
-        if(seated && Player!=disconnected && !Player.IsDestroyed)
-        {
-            if(Player.LifeId==life && Game15.FirstPerson(Player))
-            {
-                Safe(()=>Player.Position=origin);
-                Safe(()=>Player.LookRotation=look);
-                Safe(()=>Player.Gravity=gravity);
-                if(ownedEffect) Safe(()=>Game15.Restrict(Player,false));
-            }
-            Safe(()=>Player.IsGodModeEnabled=god);
-            Safe(()=>Player.Hud("<size=28><color=#CEF3FF>"+message+"</color></size>",5));
-        }
-        sky.Dispose();
-    }
-}
-
 internal sealed class Session
 {
     private readonly Seat?[] seats=new Seat?[2];
     private readonly Match game=new();
-    private float start,lastDraw,lastHint;
+    private readonly FinishReplay replay=new();
+    private FlightLog? log;
+    private float start,lastDraw,lastHint,finalAt=-1;
+    private bool closed,replaying;
+    internal void SetRival(FlightLog history,int pattern)
+    {
+        if(!Solo || game.Frame!=0) return;
+        log=history;
+        game.Difficulty=history.Level;
+        game.Pattern=pattern;
+    }
+    private bool dirty;
+    private int lastShot0=-500,lastShot1=-500;
+    private bool Solo=>seats[0]==null || seats[1]==null;
+    internal string Inputs=>$"{(Solo?game.Difficulty.ToString():"PvP")} {game.Pattern} | manual/attempts {seats[0]?.Controls.Summary??"AI"} {seats[1]?.Controls.Summary??"AI"}";
     private int previousTag=-500;
     private bool wasReady0,wasReady1;
     internal bool Started=>Time.realtimeSinceStartup>=start;
@@ -140,50 +33,142 @@ internal sealed class Session
     internal string Details=>$"{Result}  |  {game.Remaining} s  |  {(seats[0]?.Count??0)+(seats[1]?.Count??0)} objects";
     internal Session(Player host,int side,Player? guest)
     {
+        game.Versus=guest!=null;
         seats[side]=new Seat(host,side);
         if(guest!=null) seats[1-side]=new Seat(guest,1-side);
     }
     internal int Index(Player p)=>seats[0]?.Player==p?0:seats[1]?.Player==p?1:-1;
+    internal void BindHud(Action<Player,string,float> send)
+    {
+        foreach(var seat in seats) if(seat!=null) seat.SendHud=send;
+    }
+    internal bool ToggleHud(Player player,out string result)
+    {
+        int i=Index(player);
+        if(i<0 || closed || Ended) { result="请在自己的对局中切换仪表。"; return false; }
+        result=seats[i]!.ToggleHud()?"两侧仪表已展开":"两侧仪表已收起";
+        dirty=true;
+        return true;
+    }
     internal void Begin()
     {
         foreach(var s in seats) s?.Begin(game);
+        replay.Record(game);
         start=Time.realtimeSinceStartup+3;
         lastDraw=lastHint=start-4;
+    }
+    internal bool SetLight(Player p,int level)
+    {
+        int i=Index(p);
+        return i>=0 && level>=1 && level<=3 && seats[i]!.SetLight(level);
     }
     internal bool SwitchView(Player p)
     {
         int i=Index(p);
         return i>=0 && seats[i]!.SwitchView();
     }
-    internal bool Activate(Player p,Move m)
+    internal bool Assist(Player p,bool enable)
     {
         int i=Index(p);
-        return i>=0 && Started && game.Activate(i,m);
+        if(closed || i<0 || !Solo || Ended) return false;
+        var seat=seats[i]!;
+        seat.Controls.Assistance(enable);
+        seat.Feedback(enable?"辅助开启  /  只需用鼠标跟随光框":"手动飞行  /  按住左键释放");
+        dirty=true;
+        return true;
+    }
+    internal void PulseButton(Player p,bool down)
+    {
+        int i=Index(p);
+        if(closed || i<0 || Ended) return;
+        var seat=seats[i]!;
+        var text=seat.Controls.Button(game,i,down,Started);
+        if(text!=null) { seat.Feedback(text); dirty=true; }
+    }
+    internal bool Activate(Player p,Move move)=>Command(p,move,out _);
+    internal bool Command(Player p,Move move,out string result)
+    {
+        int i=Index(p);
+        if(closed || i<0) { result="请先选机。"; return false; }
+        var seat=seats[i]!;
+        result=seat.Controls.Request(game,i,move,Started,out bool ok);
+        seat.Feedback(result);
+        dirty=true;
+        return ok;
     }
     internal bool Tick()
     {
-        if(seats[0]?.Valid==false || seats[1]?.Valid==false) return false;
+        if(closed || seats[0]?.Valid==false || seats[1]?.Valid==false) return false;
         float now=Time.realtimeSinceStartup;
         int target=Math.Max(0,(int)((now-start)*Match.Hz));
         // A long stall would otherwise award points on stale directions.
-        if(target-game.Frame>Match.Hz*2) return false;
+        if(!game.Ended && target-game.Frame>Match.Hz*2) return false;
         Aim? a=seats[0]?.Input, b=seats[1]?.Input;
-        while(game.Frame<target && !game.Ended) game.Tick(a??game.Computer(0), b??game.Computer(1));
-        if(game.Ended) return false;
+        while(game.Frame<target && !game.Ended)
+        {
+            seats[0]?.Controls.BeforeTick(game,0);
+            seats[1]?.Controls.BeforeTick(game,1);
+            game.Tick(a??game.Computer(0), b??game.Computer(1));
+            replay.Record(game);
+            // Notify on the simulation edge, including simultaneous and final hits.
+            if(game.TagFrame==game.Frame)
+            {
+                if(game.LastTag!=1) seats[0]?.Confirm();
+                if(game.LastTag!=0) seats[1]?.Confirm();
+            }
+        }
+        int tail=0;
+        if(game.Ended)
+        {
+            if(game.Frame-game.TagFrame>24) return false;
+            if(finalAt<0) finalAt=now;
+            float position=now-finalAt-FinishReplay.LiveTail;
+            if(position>=0)
+            {
+                if(position>=FinishReplay.Duration || !replay.Available(game)) return false;
+                if(now-lastDraw<.033f) return true;
+                var shot=replay.Sample(position,game.Winner);
+                bool send=!replaying || now-lastHint>=.1f;
+                foreach(var s in seats) s?.PlayReplay(shot,send);
+                replaying=true;
+                lastDraw=now;
+                if(send) lastHint=now;
+                return true;
+            }
+            tail=(int)((now-finalAt)*Match.Hz);
+        }
         if(now-lastDraw<.033f) return true;
         lastDraw=now;
         bool ready0=game.CanPulse(0),ready1=game.CanPulse(1);
-        bool refresh=now-lastHint>=.125f || (!wasReady0 && ready0) || (!wasReady1 && ready1) || previousTag!=game.TagFrame;
+        bool pulse=lastShot0!=game.Pilots[0].PulseFrame || lastShot1!=game.Pilots[1].PulseFrame;
+        bool refresh=now-lastHint>=.1f || (dirty && now-lastHint>=.065f) || pulse ||
+            ready0!=wasReady0 || ready1!=wasReady1 || previousTag!=game.TagFrame;
+        lastShot0=game.Pilots[0].PulseFrame; lastShot1=game.Pilots[1].PulseFrame;
         wasReady0=ready0; wasReady1=ready1; previousTag=game.TagFrame;
-        if(refresh) lastHint=now;
-        foreach(var s in seats) s?.Render(game,Mathf.CeilToInt(start-now),refresh);
+        if(refresh) { lastHint=now; dirty=false; }
+        foreach(var s in seats) s?.Render(game,Math.Max(0,Mathf.CeilToInt(start-now)),refresh,tail);
         return true;
     }
     internal void Close(string reason,Player? gone)
     {
-        foreach(var s in seats)
+        if(closed) return;
+        closed=true;
+        for(int index=0;index<seats.Length;index++)
         {
-            try { s?.Close(game.Ended?Result:reason,gone); }
+            var s=seats[index];
+            if(s==null) continue;
+            string text=reason;
+            try
+            {
+                if(game.Ended)
+                {
+                    bool assisted=s.Controls.UsedAssistance;
+                    string summary=log?.Complete(game,index,assisted)??"";
+                    text=FlightHud.Results(game,index,summary,assisted,Solo);
+                }
+            }
+            catch(Exception ex) { Log.Error("[SkyDuel] Results "+ex); }
+            try { s.Close(text,gone); }
             catch(Exception ex) { Log.Error("[SkyDuel] Seat cleanup "+ex); }
         }
     }

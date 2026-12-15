@@ -1,8 +1,14 @@
-SkyDuel.dll   SHA256 28EC7C6500EB947B80DE367E9565AFEED0B2767A9F0B1E29EC1ED0BE8C2CEBAA
-OK: 2528756 assertions, 96 random matches
-Manual pulse test, human slot 0  GOC shield 4 - S9 shield 0  49.92s
-Manual pulse test, human slot 1  GOC shield 0 - S9 shield 4  49.92s
-OK: 33 session assertions with fake game services
+SkyDuel.dll   SHA256 44472903A61ACE5A9885B14B9C5EA722E2218D04DCF5085B4D1CEB3169C3A399
+OK: 2327258 assertions, 96 random matches
+Manual pulse test, human slot 0  GOC shield 4 - S9 shield 0  41.32s
+Manual pulse test, human slot 1  GOC shield 0 - S9 shield 4  41.32s
+OK: 21 input and HUD checks, peak 1069 UTF-8 bytes
+OK: flight panel PASS | 3862 detailed/compact frames | peak 1186 UTF-8 bytes
+Cadet (12 games): rival 0.00, mean 20.5s, longest gap 6.2s
+Standard (12 games): rival 1.00, mean 45.4s, longest gap 22.8s
+Ace (12 games): rival 2.33, mean 68.5s, longest gap 24.8s
+OK: 27 replay, lobby and buffered-control checks
+OK: 52 session assertions with fake game services
 
 Built against Northwood.LabAPI 2.0.0-beta.1 (assembly 2.0.0.0).
 Verified host check rejects LabAPI 1.1.7.0. No SL 15.0 live host or client test.

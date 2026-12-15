@@ -12,7 +12,7 @@ try {
     if ($LASTEXITCODE) { throw 'Core test compilation failed' }
     & '.\build\Checks.exe'
     if ($LASTEXITCODE) { throw 'Core tests failed' }
-    & $Csc @common '/target:exe' '/out:build\SessionChecks.exe' 'Match.cs' 'Session.cs' 'tests\SessionChecks.cs'
+    & $Csc @common '/target:exe' '/out:build\SessionChecks.exe' 'Match.cs' 'FlightControls.cs' 'FlightHud.cs' 'FlightLog.cs' 'FinishReplay.cs' 'Seat.cs' 'Session.cs' 'tests\RivalChecks.cs' 'tests\ReplayChecks.cs' 'tests\HudChecks.cs' 'tests\FlightChecks.cs' 'tests\SessionChecks.cs'
     if ($LASTEXITCODE) { throw 'Session test compilation failed' }
     & '.\build\SessionChecks.exe'
     if ($LASTEXITCODE) { throw 'Session tests failed' }

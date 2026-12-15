@@ -20,6 +20,6 @@ foreach($name in 'UnityEngine.CoreModule','CommandSystem.Core','Mirror','Digital
 }
 $path=Join-Path $PSScriptRoot 'build\SkyDuel.dll'
 $dll=[Reflection.AssemblyName]::GetAssemblyName($path)
-if($dll.Name -ne 'SkyDuel' -or $dll.Version -ne [version]'2.0.15.0'){throw 'Wrong SkyDuel file. Use the SL 15 archive.'}
+if($dll.Name -ne 'SkyDuel' -or $dll.Version -ne [version]'2.4.15.0'){throw 'Wrong SkyDuel file. Use the SL 15 archive.'}
 Write-Output "PASS - LabAPI $($api.Version), $($hostLib.Name), NorthwoodLib $($north.Version), SkyDuel $($dll.Version)."
 Write-Output 'This checks the host files only. Verify plugin registration, views, controls and cleanup on your test server.'

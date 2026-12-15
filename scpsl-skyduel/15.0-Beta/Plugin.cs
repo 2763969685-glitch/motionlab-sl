@@ -12,7 +12,7 @@ using UnityEngine;
 
 using Log=LabApi.Features.Console.Logger;
 
-[assembly:System.Reflection.AssemblyVersion("2.0.15.0")]
+[assembly:System.Reflection.AssemblyVersion("2.4.15.0")]
 namespace SkyDuel;
 
 public sealed partial class DuelPlugin : Plugin<FlightConfig>
@@ -20,7 +20,7 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
     public override string Name=>"SkyDuel";
     public override string Author=>"Freebird / Sigma-9";
     public override string Description=>"GOC 1781 vs Sigma-9 | Arcade air duel for one or two pilots.";
-    public override Version Version=>new(2,0,15);
+    public override Version Version=>new(2,4,15);
     public override Version RequiredApiVersion { get; }=new(2,0,0);
     internal static DuelPlugin? Live { get; private set; }
     private GameObject? runner;
@@ -64,9 +64,10 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         PlayerEvents.ChangingItem+=Hands;
         PlayerEvents.DroppingItem+=Drop;
         PlayerEvents.TogglingNoclip+=Noclip;
+        PlayerEvents.MovementStateChanged+=Movement;
         try { RegisterKeys(); }
         catch(Exception ex) { Log.Error("[SkyDuel] Key registration: "+ex.Message+" Use .skyduel boost / turn."); }
-        Log.Info($"[SkyDuel] Ready | arcade={Arcade} | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]");
+        Log.Info($"[SkyDuel] Ready | arcade={Arcade} | daylight=2 | hud=2.4 | skyduel solo [goc|s9]  /  skyduel invite <id> [goc|s9]");
     }
     public override void Disable()
     {
@@ -81,6 +82,7 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         PlayerEvents.ChangingItem-=Hands;
         PlayerEvents.DroppingItem-=Drop;
         PlayerEvents.TogglingNoclip-=Noclip;
+        PlayerEvents.MovementStateChanged-=Movement;
         Stop(); ResetArcade();
         if(runner!=null) UnityEngine.Object.Destroy(runner);
         runner=null;
@@ -103,32 +105,11 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         if(clientCommand!=null) CommandLoader.UnregisterCommand(clientCommand);
         adminCommand=clientCommand=null;
     }
-    private void PressKey(Player p,int id)
-    {
-        if(p==null || p.IsDestroyed) return;
-        try
-        {
-            if(id==4) { Client(p,"leave",out _); return; }
-            if(Playing(p))
-            {
-                if(id==3) active!.SwitchView(p);
-                else if(id==2) active!.Activate(p,Move.Pulse);
-                else if(id==0 || id==1)
-                    active!.Activate(p,id==0?Move.Burst:Move.Curve);
-                return;
-            }
-            if(active!=null) return;
-            if(p==guest && id==3)
-            {
-                if(!Client(p,"join",out var text)) p.Hud(text,2);
-                return;
-            }
-            if(!Available(p) || guest!=null || id==2) return;
-            if(!ArcadeAction(p,id==3?"vs":"solo",id==1?1:0,out var response))
-                p.Hud(response,2);
-        }
-        catch(Exception ex) { Log.Error("[SkyDuel] Input: "+ex); if(Playing(p)) Stop(); }
-    }
+    private static readonly System.Reflection.PropertyInfo? MovementState=
+        typeof(PlayerMovementStateChangedEventArgs).GetProperty("NewState");
+    private static bool IsSneaking(PlayerMovementStateChangedEventArgs e)
+        =>MovementState?.GetValue(e)?.ToString()=="Sneaking";
+    private static void InputHint(Player p,string text)=>p.Hud(text,2);
     private bool Playing(Player p)=>active!=null && active.Index(p)>=0;
     private void Hands(PlayerChangingItemEventArgs e) { if(Playing(e.Player)) e.IsAllowed=false; }
     private void Drop(PlayerDroppingItemEventArgs e) { if(Playing(e.Player)) e.IsAllowed=false; }
@@ -153,6 +134,7 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
             if(gone==null) CancelInvite("邀请已取消。"); else ClearInvite();
         }
         nextMenu=Time.realtimeSinceStartup+4.9f;
+        nextRetry=Time.realtimeSinceStartup+.5f;
         s?.Close(reason,gone);
     }
     private void Stop()=>End("空中对抗已结束。");
@@ -162,10 +144,11 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         {
             var now=Time.realtimeSinceStartup;
             if(guest!=null && now>=expiry) CancelInvite("邀请已过期。");
+            StartPending();
             StepArcade(now);
             if(active!=null && !active.Tick())
             {
-                Log.Info("[SkyDuel] "+active.Details);
+                Log.Info("[SkyDuel] "+active.Details+" | "+active.Inputs);
                 End("本次对抗已中止。");
             }
         }
@@ -181,8 +164,16 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         try
         {
             active=new Session(p,s,other);
+            active.BindHud(keys.Flight);
+            if(other==null)
+            {
+                var record=Book(p);
+                active.SetRival(record,record.Runs%6);
+            }
             active.Begin();
-            result="鼠标转向。方框变绿时按左键释放脉冲，J 翻滚，K 盘旋，V 切视角，退格退出。";
+            if(brightness.TryGetValue(p,out int level)) active.SetLight(p,level);
+            if(other!=null && brightness.TryGetValue(other,out int second)) active.SetLight(other,second);
+            result="鼠标转向。跟住光框，按住左键直到充满，J 翻滚，K 盘旋，V 切视角，L 调亮度，退格退出。";
             return true;
         }
         catch(Exception ex)
@@ -216,6 +207,16 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
     }
     internal bool Client(Player p,string verb,out string result,int team=0)
     {
+        if(verb=="keys") return KeyStatus(p,out result);
+        if(verb=="retry") return Retry(p,out result);
+        if(verb=="level") return ChooseLevel(p,team,out result);
+        if(verb=="easy") return Easy(p,team,out result);
+        if(verb=="manual")
+        {
+            bool ok=active?.Assist(p,false)==true;
+            result=ok?"已切回手动。":"请先进入自己的单人对局。";
+            return ok;
+        }
         if(verb=="solo" || verb=="vs") return ArcadeAction(p,verb,team,out result);
         if(verb=="join")
         {
@@ -228,6 +229,11 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         }
         if(verb=="leave" && (Playing(p) || p==guest || p==host))
         { Stop(); result="已退出。"; return true; }
+        if(verb=="hud")
+        {
+            if(active!=null) return active.ToggleHud(p,out result);
+            result="请先进入一局空战。"; return false;
+        }
         if(verb=="view" && active!=null && Playing(p))
         {
             bool changed=active.SwitchView(p);
@@ -235,10 +241,9 @@ public sealed partial class DuelPlugin : Plugin<FlightConfig>
         }
         if((verb=="boost" || verb=="turn" || verb=="pulse") && active!=null && Playing(p))
         {
-            bool ok=active.Activate(p,verb=="boost"?Move.Burst:verb=="turn"?Move.Curve:Move.Pulse);
-            result=ok?"已启动。":"准备或恢复中。"; return ok;
+            return active.Command(p,verb=="boost"?Move.Burst:verb=="turn"?Move.Curve:Move.Pulse,out result);
         }
-        result=Playing(p)?active!.Details:((Arcade?"空战服 .skyduel solo [goc|s9] / vs [goc|s9]  ":"")+".skyduel join / leave / boost / turn / pulse / view");
+        result=Playing(p)?active!.Details:((Arcade?"空战服 .skyduel solo [goc|s9] / vs [goc|s9]  ":"")+".skyduel join / leave / boost / turn / pulse / view / hud / light [1-3] / easy / manual / keys / retry / level [1-3]");
         return verb=="status";
     }
 }
@@ -268,15 +273,27 @@ public sealed class ClientCommand : ICommand
 {
     public string Command=>"skyduel";
     public string[] Aliases=>Array.Empty<string>();
-    public string Description=>".skyduel solo [goc|s9] | vs [goc|s9] | join | leave | boost | turn | pulse | view | status";
+    public string Description=>".skyduel solo [goc|s9] | vs [goc|s9] | join | leave | boost | turn | pulse | view | hud | light [1-3] | easy [goc|s9] | manual | keys | retry | level [1-3] | status";
     public bool Execute(ArraySegment<string> arguments,ICommandSender sender,out string response)
     {
         var plugin=DuelPlugin.Live;
         if(plugin==null || !Game15.Sender(sender,out Player? p) || p==null)
         { response="无法定位玩家或插件未启用。"; return false; }
         string verb=arguments.Count==0?"status":arguments.Array![arguments.Offset].ToLowerInvariant();
+        if(verb=="level")
+        {
+            if(arguments.Count!=2 || !int.TryParse(arguments.Array![arguments.Offset+1],out int selection) || selection<1 || selection>3)
+            { response=".skyduel level 1 练习、2 标准、3 王牌"; return false; }
+            return plugin.Client(p,verb,out response,selection-1);
+        }
+        if(verb=="light")
+        {
+            if(arguments.Count!=2 || !int.TryParse(arguments.Array![arguments.Offset+1],out int level) || level<1 || level>3)
+            { response="请输入 .skyduel light 1、2 或 3。"; return false; }
+            return plugin.SetBrightness(p,level,out response);
+        }
         string team=arguments.Count>1?arguments.Array![arguments.Offset+1].ToLowerInvariant():"goc";
-        if(arguments.Count>2 || (team!="goc" && team!="s9") || (arguments.Count==2 && verb!="solo" && verb!="vs"))
+        if(arguments.Count>2 || (team!="goc" && team!="s9") || (arguments.Count==2 && verb!="solo" && verb!="vs" && verb!="easy"))
         { response=Description; return false; }
         return plugin.Client(p,verb,out response,team=="s9"?1:0);
     }

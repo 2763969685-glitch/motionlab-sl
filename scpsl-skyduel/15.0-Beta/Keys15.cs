@@ -16,9 +16,10 @@ public sealed partial class DuelPlugin
         if(nativeKeys!=null) return;
         try
         {
-            var keys=new ServerKeys();
-            keys.Install(PressKey);
-            nativeKeys=keys;
+            var registered=new ServerKeys();
+            registered.Install(PressKey);
+            nativeKeys=registered;
+            keys=new PilotKeys(registered.FirstId);
         }
         catch(Exception ex)
         {
@@ -44,9 +45,10 @@ public sealed partial class DuelPlugin
         private readonly EventInfo received;
         private readonly Delegate callback;
         private readonly ConstructorInfo constructor;
-        private readonly object[] owned=new object[5];
+        private readonly object[] owned=new object[6];
         private int firstId=17810;
-        private Action<Player,int>? dispatch;
+        internal int FirstId=>firstId;
+        private Action<Player,int,bool>? dispatch;
 
         internal ServerKeys()
         {
@@ -108,16 +110,17 @@ public sealed partial class DuelPlugin
             Array.Copy(values,typed,values.Length);
             settings.SetValue(null,typed);
         }
-        internal void Install(Action<Player,int> press)
+        internal void Install(Action<Player,int,bool> press)
         {
             var existing=Read().Cast<object>().ToArray();
             var used=new HashSet<int>(existing.Where(x=>x!=null).Select(x=>(int)id.GetValue(x)!));
             while(Enumerable.Range(firstId,owned.Length).Any(used.Contains)) firstId+=owned.Length;
             owned[0]=Make(0,"J","翻滚 / 自由之鸟","冲刺并短暂闪避，机库选自由之鸟");
             owned[1]=Make(1,"K","盘旋 / 女武神","减速盘旋，机库选女武神");
-            owned[2]=Make(2,"Mouse0","释放脉冲","光框变绿时按下");
+            owned[2]=Make(2,"Mouse0","释放脉冲","按住至充满，或变绿时按下");
             owned[3]=Make(3,"V","切换视角 / 双人","座舱和跟拍切换，机库邀请或接受");
             owned[4]=Make(4,"Backspace","离开","离开对局或取消邀请");
+            owned[5]=Make(5,"L","亮度 / 难度","机库切换电脑难度，对局中调节亮度");
             try
             {
                 Write(existing.Concat(owned).ToArray());
@@ -134,8 +137,8 @@ public sealed partial class DuelPlugin
             try
             {
                 int index=(int)id.GetValue(setting)!-firstId;
-                if((uint)index>=owned.Length || !(bool)pressed.GetValue(setting)!) return;
-                if(getPlayer.Invoke(null,new[]{hub}) is Player p && !p.IsDestroyed) press(p,index);
+                if((uint)index>=owned.Length) return;
+                if(getPlayer.Invoke(null,new[]{hub}) is Player p && !p.IsDestroyed) press(p,index,(bool)pressed.GetValue(setting)!);
             }
             catch(Exception ex) { Log.Error("[SkyDuel] 按键处理失败。"+ex.GetBaseException().Message); }
         }
