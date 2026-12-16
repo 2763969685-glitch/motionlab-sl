@@ -1,0 +1,15 @@
+/out/
+__pycache__/
+/tests/Northwood.SCPSL.exe
+/tests/targets.csv
+/tests/changes.csv
+/tests/lite-changes.csv
+/tests/poses.csv
+/tests/poses-far.csv
+/tests/lite-poses.csv
+/tests/traffic-events.csv
+/tests/lite-traffic-events.csv
+/tests/traffic.json
+/tests/lite-traffic.json
+/tests/crowd-events.csv
+/tests/crowd.json

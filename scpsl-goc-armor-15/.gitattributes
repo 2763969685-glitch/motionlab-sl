@@ -1,0 +1,4 @@
+# Keep embedded resources, recordings and shipped artefacts byte-identical.
+* -text
+*.zip binary
+*.dll binary
