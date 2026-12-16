@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SkyFleet · Transit 07</title>
+<style>
+*{box-sizing:border-box}body{margin:0}main{font:14px "Segoe UI","Microsoft YaHei",var(--font-sans,sans-serif)}#stage{color:#eff8ff;border-radius:var(--radius,8px) var(--radius,8px) 0 0}nav{border-radius:0 0 var(--radius,8px) var(--radius,8px)}button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}button:focus-visible{outline:2px solid #8ce7ff;outline-offset:-2px}button:hover{color:white;background-color:#a7e4ff18}main{max-width:1550px;margin:auto;container-type:inline-size;--lit:#84e4ff;--mint:#8bf2da;--amber:#ffcc81}
+#stage{aspect-ratio:16/9;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#03102070,transparent 40%,#04132180 70%,#060f1aea),linear-gradient(90deg,#021222f5 0,#031121a8 25%,transparent 41% 59%,#05132299 72%,#03101eed),url(@BAY@) center/cover;font-size:1.65cqw}
+#stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#fff0 0 3px,#caedff04 3px 4px);z-index:-1}
+header,.foot,#fleet,nav,.row,.meters label,.slots,.tabs{display:flex;align-items:center}header{position:absolute;left:3.3%;right:3.3%;top:5.8%;justify-content:space-between;border-bottom:1px solid #bbebff45;padding-bottom:1.55cqw}
+header b{letter-spacing:.16em;font:700 1.7cqw Consolas,monospace;letter-spacing:.12em}em{font-style:normal;color:var(--lit)}header b:before{display:inline-block;content:"";height:1.23cqw;background:var(--lit);width:.48cqw;transform:skew(-22deg);margin:.1cqw 1.8cqw 0 .2cqw;box-shadow:.66cqw 0 var(--lit),1.32cqw 0 #84e4ff60}
+header span{font-size:1.51cqw;letter-spacing:.07em}header small{font-size:1.4cqw;color:#c4d4df}header i{border-right:1px solid #aacbd94d;margin:0 1.35cqw}
+#bay aside{width:29%;position:absolute;top:22%;z-index:2;text-shadow:0 .15cqw .6cqw #02131d}
+#info{left:4%}#ability{right:4%;text-align:right}
+.eyebrow{color:var(--lit);font-size:1.51cqw;letter-spacing:.06em;font-weight:600}
+#name,#skill{font-size:4.25cqw;line-height:1.2;letter-spacing:.046em;margin:1cqw 0 1.6cqw}
+#name span{font:500 2.18cqw Consolas,monospace;color:#c6d9e6;margin-right:.86cqw;letter-spacing:.018em}
+#skill{font-size:3.45cqw;color:#f8fcff}#skill small{font:500 1.46cqw 'Segoe UI','Microsoft YaHei',sans-serif;color:#b5cedb;margin-left:1.12cqw;letter-spacing:0}
+#effect,#what,#where,#pilot{line-height:1.76;font-size:1.65cqw}
+#detail,#pilot{font-size:1.42cqw;color:#bdd4e2}
+#what{letter-spacing:.065em;color:#f4fbff}
+hr{width:15%;margin:2.35cqw 0 1.64cqw;border:none;border-top:.25cqw solid var(--lit)}
+#ability hr{margin-left:auto}
+#code{font:600 2.1cqw Consolas,monospace;text-transform:uppercase;letter-spacing:.12em;margin-top:.54cqw}
+#gate{position:absolute;left:50%;top:39%;transform:translate(-50%,-50%);width:24.2%;aspect-ratio:1;box-shadow:0 2.8cqw 3.5cqw #010815a6;isolation:isolate}
+#gate:before,#gate:after{content:"";position:absolute;left:-14%;right:-14%;height:5%;background:linear-gradient(#9ab9c6,#456678 18%,#263f51 60%,#0a1924 62% 83%,#6793a3 85%,#284456);z-index:6;clip-path:polygon(0 20%,2% 0,98% 0,100% 20%,100% 80%,98% 100%,2% 100%,0 80%)}
+#gate:before{top:-3%}#gate:after{bottom:-3%}
+#shutter{position:absolute;inset:0 -14%;overflow:hidden}
+.leaf{position:absolute;width:39%;height:100%;z-index:4;background:linear-gradient(90deg,#526d7b,#253f51);border:.23cqw solid #68899a;box-shadow:0 0 1.5cqw #000a,inset 0 0 0 .44cqw #172f42;transform:translateX(-100%);left:11%;transition:transform .25s cubic-bezier(.42,0,.2,1)}
+.leaf:nth-child(2){left:auto;right:11%;scale:-1 1;transform:translateX(-100%)}
+.leaf:before{content:"";position:absolute;inset:6% 13% 6% 6%;background:linear-gradient(160deg,#455b6c 12%,#253948 12.3% 18%,#627b88 18.3%,#314f60 81%,#1d374b 81.3% 87%,#526d7b 87.3%);border:1px solid #9abacd45}
+.leaf:after{content:"";position:absolute;right:4%;top:1%;bottom:1%;width:2%;background:#aaefff;box-shadow:0 0 9px #22bafa}
+.leaf i{position:absolute;top:32%;right:8%;width:36%;height:5%;background:#0b2034;border:.36cqw solid #152932}
+.leaf i:before{content:"";position:absolute;inset:30% 16%;background:#ffcb78}
+.leaf i+i{top:63%}
+#panel{position:absolute;inset:0;background:#0D202F;border:.34cqw solid #57869c;display:grid;place-items:center;overflow:hidden}
+#panel:before{content:"";position:absolute;inset:5%;border:1px solid #86d9fe20}
+#panel:after{content:"";position:absolute;width:6%;height:6%;top:5%;left:5%;border:solid #b2f1ff;box-shadow:0 0 12px transparent;border-width:.18cqw 0 0 .18cqw}
+#badge{width:83%;transition:transform .38s}
+svg{display:block}
+#panel b{position:absolute;bottom:5%;right:6%;font:600 1.23cqw Consolas,monospace;letter-spacing:.08em;color:#afcee1}
+#gate.closed .leaf{transition:transform .145s ease-in-out;transform:translateX(0)}
+#gate.closed #badge{transform:translateY(6%)}
+#gate.start .leaf{transition:transform .96s cubic-bezier(.42,0,.17,1.05) .18s}
+#gate.start #badge{transition-duration:1s}
+#gate.closed.instant .leaf{transition:none}
+#bayfooter{position:absolute;bottom:2.8%;text-align:center;width:100%;font-size:1.8cqw}
+#bayfooter button{padding:.75cqw 1.75cqw;color:#bdd3e2}#bayfooter b{display:inline-block;min-width:13cqw}#bayfooter small{display:block;margin-top:.35cqw;font-size:1.44cqw;color:#c9dbe4}
+kbd{font:600 1.55cqw Consolas,monospace;color:var(--lit);display:inline-block;padding:.18cqw .62cqw;border:1px solid #81daed99;background:#09213688;border-radius:.26cqw}
+#fleet{position:absolute;left:16%;bottom:18.2%;width:68%;display:grid;grid-template-columns:repeat(8,1fr);background:#0D202F;box-shadow:0 1cqw 2cqw #06162688;border-top:1px solid #638598}
+#fleet button{padding:.74cqw .55cqw .28cqw;position:relative}
+#fleet button::after{content:"";display:block;height:.34cqw;background:#354F60;margin-top:.3cqw}
+#fleet button.active::after{background:var(--lit);box-shadow:0 .11cqw .6cqw #69ceff7a}
+#fleet svg{width:5.4cqw;margin:auto}
+#fleet button:hover{background:#26455a4d}
+#fleet button.active svg{filter:brightness(1.16)}
+nav{justify-content:space-between;gap:.55cqw;padding:1.3cqw 1.6cqw;font-size:clamp(10px,1.48cqw,19px);background-color:#08121b;color:#b0c4cd}
+nav button,nav select{background:#102435;border:1px solid #829cb13d;color:inherit;border-radius:.45cqw;font:inherit;padding:.8cqw 1.35cqw;line-height:1.3}
+nav button.active{color:#99ebff;background:#14364a;border-color:#4e9bb5}nav button+button{margin-left:.55cqw}nav select{color:#ddf7ff}
+[hidden]{display:none!important}
+#air{position:absolute;inset:0;overflow:hidden;background-position:center;background-size:cover;text-shadow:0 1px .4cqw #06121c,0 1px 1px #06121c;font-weight:600}
+#air:before{content:"";position:absolute;inset:0;background:linear-gradient(#03122ba6,transparent 24%,transparent 71%,#04182d9e),linear-gradient(90deg,#02132880,transparent 30%,transparent 70%,#02132861)}
+#air.rain:before{background:repeating-linear-gradient(108deg,#bcedff18,#bcedff00 1px 1.9cqw),linear-gradient(#021630eb,#05253bd1 70%,#031324e8)}
+#air header{border:0}#air strong{font-size:2.9cqw;position:absolute;left:50%;transform:translateX(-50%)}
+.slots{gap:.48cqw;margin-right:2.2cqw;transform:skewX(-9deg)}.slots i{margin:0;width:3.28cqw;height:2.53cqw;border:1px solid #d1e3eb9e;background:#0c223465}.slots i.on{background:linear-gradient(white 78%,var(--lit) 79%);border-color:white}
+.ticker{font-size:1.44cqw;position:absolute;top:13%;left:3.3%}
+#alert,#feed{position:absolute;top:20%;text-align:center;width:100%;font-size:1.92cqw;color:#ffdc9c}
+#feed{top:26%;color:var(--mint)}
+#bracket{position:absolute;width:8.5%;height:8.4%;left:52.25%;top:32.8%;color:var(--amber);filter:drop-shadow(0 0 .21cqw #32230d)}
+#bracket i{position:absolute;inset:0;background:linear-gradient(currentColor 0 0) left top, linear-gradient(currentColor 0 0) right top,linear-gradient(currentColor 0 0) left bottom,linear-gradient(currentColor 0 0) right bottom;background-size:1.65cqw .23cqw;background-repeat:no-repeat}
+#bracket i+i{background-size:.23cqw 1.44cqw}
+#bracket::after{content:"";position:absolute;left:22%;width:56%;height:.32cqw;top:110%;background:linear-gradient(90deg,currentColor var(--filled),#425d6e var(--filled));mask:repeating-linear-gradient(90deg,#000 0 17%,transparent 17% 20%);filter:drop-shadow(0 0 .16cqw #102536)}
+#sight{position:absolute;top:49%;left:47.6%;width:4.8%;filter:drop-shadow(0 0 .23cqw black)}
+.meters{position:absolute;left:3.3%;top:47%;width:16%}
+.meters label{justify-content:space-between;font-size:1.6cqw;padding-bottom:.44cqw}
+.meters section{height:.57cqw;background:#0a243999;margin-bottom:1.18cqw;box-shadow:0 1px 2px #0b1a2d90}
+.meters i{display:block;height:100%;background:white;border-right:.15cqw solid #fff}
+#leftCue{position:absolute;top:75%;left:3.3%;padding:.66cqw 1cqw;background:linear-gradient(90deg,#051828b5,#0b23479c);border-left:.21cqw solid var(--mint);font-size:1.58cqw}
+#target{position:absolute;top:35%;right:3.3%;display:grid;justify-items:center;gap:.92cqw;font-size:1.42cqw}
+#target b{width:5cqw;height:5cqw;display:grid;place-items:center;font-size:1.62cqw;border-radius:50%;background:radial-gradient(#0b2137d9 56%,transparent 60%),conic-gradient(var(--amber) var(--pct,39%),#142b4480 0)}
+#skills{position:absolute;right:3.7%;bottom:7%;text-align:right;font-size:1.6cqw}
+#skills em{color:var(--mint)}.hotkeys{display:flex;margin-top:1cqw;font-size:1.53cqw}
+.hotkeys span{padding:.72cqw 1.5cqw;min-width:7cqw;text-align:center;transform:skewX(-6deg);border:1px solid #fff9;background:#0a2234b8}
+.hotkeys i{display:block;font:normal 1.25cqw Consolas,monospace}
+.hotkeys span.lit{color:#05203a;background:var(--lit);text-shadow:none}
+#air.minimal .extra{display:none}#air.minimal .meters{top:53.2%}
+@media(max-width:490px){nav{flex-wrap:wrap}#help{display:none}#fleet{left:11%;width:78%}#fleet svg{width:6.2cqw}#bayfooter small{font-size:1.9cqw}#detail,#pilot,#what,#effect,#where,.eyebrow{font-size:1.97cqw}#info{left:2%}#ability{right:2%}#bay aside{width:32%}#target{font-size:1.9cqw}}
+@media(prefers-reduced-motion:reduce){#gate *{transition:none!important}}
+</style>
+<main id="app">
+<div id="stage">
+<div id="bay">
+<header><b>TRANSIT <em>07</em></b><span>选择专机　 <em id="serial">05 / 08</em></span><small>已准备　0 / 1<i></i>自动 1v1　+1 AI</small></header>
+<aside id="info"><div class="eyebrow" id="team"></div><h1 id="name"></h1><div id="what"></div><hr><div id="pilot"></div><div id="code"></div></aside>
+<div id="gate"><div id="panel"><div id="badge"></div><b id="mark"></b></div><div id="shutter"><div class="leaf"><i></i><i></i></div><div class="leaf"><i></i><i></i></div></div></div>
+<aside id="ability"><div class="eyebrow">主动技能</div><h2 id="skill"></h2><div id="effect"></div><div id="detail"></div><hr><div class="eyebrow">适用场景</div><div id="where"></div></aside>
+<div id="fleet"></div>
+<div id="bayfooter"><button id="prev"></button><b id="selected"></b><button id="next"></button>
+<small><em>跳跃　确认并准备</em>　　　<span id="weather"></span>　　　自动分队保留专机及技能</small></div>
+</div>
+<div id="air" hidden>
+<header><div class="row"><div class="slots" id="blocks"></div><span id="ours"></span></div><strong id="time">01:04</strong><span id="theirs"></span></header>
+<div class="ticker" id="byline"></div><div id="alert"></div><div id="feed"></div>
+<div id="bracket"><i></i><i></i></div><svg id="sight" viewBox="0 0 60 9"><path d="M0 8H21L30 2L39 8H60" stroke="white" stroke-width="2" fill="none"/></svg>
+<div class="meters">
+<div class="extra"><label>空速 <span id="speed"></span></label><section><i id="spd"></i></section></div>
+<label><span id="charge">脉冲</span><span id="percent"></span></label><section><i id="pulse" style="background:var(--lit)"></i></section>
+<label>机动 <span id="maneuver"></span></label><section><i id="move"></i></section>
+</div>
+<div id="leftCue"></div><div id="target"></div><div id="skills"><em id="active"></em>
+<div class="hotkeys extra"><span id="roll"><i>J</i>翻滚</span><span><i>K</i>急转</span><span id="manualPulse"><i>鼠标左键</i>手动脉冲</span></div></div>
+</div>
+</div>
+<nav><div class="tabs"><button id="lobby" class="active">07 选机</button><button id="combat">飞行仪表</button></div>
+<div class="row"><button id="cloud"></button><button id="replay">▷　重播闸门</button><select id="event" aria-label="演示战况" hidden><option>充能跟随</option><option>被追踪</option><option>翻滚闪避</option><option>得分与掉盾</option><option>技能生效</option><option>自动回航</option><option>已锁定</option></select></div>
+<span id="help">A / D 切换</span><button id="simple" hidden>精简仪表</button>
+</nav></main>
+<script>
+const $=id=>document.getElementById(id), data=@DATA@, scenes=['@S@','@G@'],gate=$('gate')
+let id=4, night=false, mini=false, air=location.hash==='#flight', timer, sound
+const text=(k,s)=>$(k).textContent=s, html=(k,s)=>$(k).innerHTML=s, toggle=(k,v)=>$(k).classList.toggle('active',v)
+const n=i=>(i+8)%8, plane=i=>data[n(i)],label=i=>plane(i).code+' '+plane(i).name
+function draw(){
+ const d=data[id],g=id>=4,s=night?d.night:d.day
+ $('app').style.setProperty('--lit',g?'#87e6ff':'#e4f0f4')
+ text('serial','0'+(id+1)+' / 08');text('team',g?'GOC　/　自由之鸟':'基金会　/　女武神')
+ html('name','<span>'+d.code+'</span>'+d.name);text('what',d.role);text('pilot',d.pilot);text('code',d.call)
+ html('skill',s.ability+'<small>冷却 '+d.delay+' 秒</small>');text('effect',s.effect);text('detail',s.detail);text('where',s.use)
+ text('weather','天气票　'+(night?'雨夜':'晴昼'));text('cloud',night?'雨夜 ▸ 晴昼':'晴昼 ▸ 雨夜')
+ html('prev',plane(id-1).name+'　‹　<kbd>A</kbd>');html('next','<kbd>D</kbd>　›　'+plane(id+1).name);text('selected',label(id))
+ for(let i=0;i<8;i++)toggle('b'+i,i===id)
+ for(const k of ['bay','replay'])$(k).hidden=air
+ for(const k of ['air','simple','event'])$(k).hidden=!air
+ toggle('lobby',!air);toggle('combat',air);text('help',air?label(id)+'　A / D':'A / D 切换')
+ if(air)fly(d,s,g)
+}
+function reveal(){html('badge',data[id].svg);text('mark',data[id].code);gate.className=''}
+function choose(i){
+ clearTimeout(timer);id=n(i);draw()
+ if(air){reveal();return}
+ gate.className='closed'
+ timer=setTimeout(reveal,155)
+}
+function play(){
+ clearTimeout(timer);gate.className='closed instant';html('badge',data[id].svg);text('mark',data[id].code)
+ if(typeof Audio!=='undefined'){sound??=new Audio('@PCM@');sound.currentTime=0;sound.play().catch(()=>{})}
+ timer=setTimeout(()=>gate.className='start',30)
+}
+function fly(d,s,g){
+ const ev=$('event').selectedIndex,ready=ev===6,score=ev===3,roll=ev===2,skill=ev===4,scan=night&&skill&&id%4===1
+ $('air').style.backgroundImage='url('+scenes[+g]+')';$('air').classList.toggle('rain',night);$('air').classList.toggle('minimal',mini)
+ text('simple',mini?'展开仪表':'精简仪表')
+ html('blocks',Array.from({length:5},(_,k)=>'<i class="'+(k<(score?3:4)?'on':'')+'"></i>').join(''))
+ text('ours',(g?'自由之鸟':'女武神')+'  '+(score?3:4));text('theirs',(g?'女武神':'自由之鸟')+'   '+(score?2:3))
+ text('byline',d.pilot+'   /   '+(g?'F01':'V01')+'　'+(score?3:2)+' 分')
+ text('alert',ev===1?'被追踪  83%   ·   翻滚闪避':ev===5?'超出空域  ·  自动回航':'')
+ text('feed',roll?'翻滚闪避':score?'脉冲命中  ·  得分 +1　　护盾 −1':skill?s.effect:'')
+ text('speed',(roll?144:94)+' m/s');$('spd').style.width=(roll?96:63)+'%'
+ const pct=ready?100:score||roll||ev===5?0:78
+ text('charge',score?'恢复':'脉冲');text('percent',score?'3.1s':pct+'%');$('pulse').style.width=(score?4:pct)+'%'
+ text('maneuver',roll?'5.4s':'就绪');$('move').style.width=(roll?10:100)+'%'
+ text('leftCue',['保持准星对准蓝框','保持准星对准蓝框','翻滚保护  0.4s','脉冲恢复  3.1s',scan?'侦察已共享方位':'保持准星对准蓝框','返回空域后恢复操控','已锁定  ·  点一次左键'][ev])
+ $('bracket').style.color=ready?'#42ff84':pct?'#4ce4ff':'#ffae32'
+ $('bracket').style.setProperty('--filled',Math.floor(pct/20)*20+'%')
+ html('target',(mini?'':'<b style="--pct:'+(ev===1?83:39)+'%">'+(ev===1?83:39)+'%</b><span>目标脉冲</span>')+'<span>'+(night?'雨夜':'晴昼')+'　右前偏上</span><span>150 m</span><span>'+(g?'V01':'F01')+'　护盾 '+(score?2:3)+'/5</span>'+(scan?'<em>侦察共享　左后</em>':''))
+ text('active','R　/　'+s.ability+(skill?'  '+d.delay+'s':'  就绪'))
+ $('roll').classList.toggle('lit',roll);$('manualPulse').classList.toggle('lit',ready)
+}
+for(let i=0;i<8;i++){
+ let btn=document.createElement('button');btn.id='b'+i;btn.title=label(i);btn.setAttribute('aria-label',label(i));btn.innerHTML=data[i].svg;btn.onclick=()=>choose(i);$('fleet').append(btn)
+}
+$('prev').onclick=()=>choose(id-1);$('next').onclick=()=>choose(id+1);$('replay').onclick=play
+$('cloud').onclick=()=>{night=!night;draw()};$('event').onchange=draw;$('simple').onclick=()=>{mini=!mini;draw()}
+$('lobby').onclick=()=>{air=false;draw()};$('combat').onclick=()=>{air=true;draw()}
+addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;if(e.code==='KeyA')choose(id-1);if(e.code==='KeyD')choose(id+1)})
+reveal();draw()
+</script></html>

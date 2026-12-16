@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128" role="img" aria-label="G02">
+  <ellipse rx="51" ry="51" transform="translate(0 0) rotate(0)" fill="#409DDE"/>
+  <ellipse rx="41" ry="41" transform="translate(0 0) rotate(0)" fill="#0D202F"/>
+  <ellipse rx="33.5" ry="33.5" transform="translate(0 0) rotate(0)" fill="#9DEAFF"/>
+  <ellipse rx="23.5" ry="23.5" transform="translate(0 0) rotate(0)" fill="#0D202F"/>
+  <rect x="-26" y="-55" width="52" height="110" transform="translate(0 0) rotate(0)" fill="#0D202F"/>
+  <ellipse rx="11.5" ry="11.5" transform="translate(0 0) rotate(0)" fill="#F2FCFF"/>
+</svg>

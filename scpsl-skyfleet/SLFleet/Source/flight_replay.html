@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SL 飞行回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.25 var(--font-sans,"Segoe UI","Microsoft YaHei",sans-serif);color:var(--foreground,#f3fbff)}
+#scene{color:#f3fbff}
+main{--ice:#97e7ff;--mist:#b0c8da;max-width:1664px;margin:auto;container-type:inline-size;font-variant-numeric:tabular-nums}
+#scene{border-radius:var(--radius,10px) var(--radius,10px) 0 0;position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;background:#0f283e}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#scene:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0313236e,transparent 24%,transparent 78%,#03142673),radial-gradient(ellipse at center,transparent 52%,#02111d32)}
+header,#weather,footer,#phase,#readout,#transport,button{display:flex;align-items:center}
+header,footer{position:absolute;left:3%;right:3%;justify-content:space-between;text-shadow:0 1px 5px #05132580}
+header{top:4.3%}
+footer{bottom:5.6%;align-items:flex-end}
+button{justify-content:center;gap:.45em;cursor:pointer;border:none;color:inherit;background:none;font:inherit;white-space:nowrap;padding:0 1em;min-height:32px;touch-action:manipulation}
+button:hover{background:#9be2ff22;color:white}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:-2px}
+button[aria-pressed=true]{background:var(--ice);color:#062137;font-weight:650}
+svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#airframe{display:flex;align-items:center;gap:.63em;font-size:clamp(14px,2.05cqw,26px);font-weight:600;letter-spacing:.03em}
+#airframe b{font:700 1.12em/1 Consolas,monospace;color:var(--ice)}
+#airframe:before{content:"";width:.23em;height:1.04em;background:var(--ice);transform:skew(-18deg);box-shadow:.35em 0 0 #a3ebff66;margin-right:.37em}
+#weather,#transport{background:#031323a8;color:#effaff;font-size:clamp(12px,1.35cqw,16px);border-radius:6px;overflow:hidden}
+#weather button,#transport button{min-height:clamp(32px,4cqw,44px)}
+#phase{font-size:clamp(11px,1.4cqw,18px);font-weight:550;letter-spacing:.12em;gap:.6em}
+#phase:before{content:"";width:1.6em;background:var(--ice);height:2px}
+#readout{align-items:baseline;font-size:clamp(11px,1.45cqw,18px);gap:.55em}
+#speed{font-family:"Segoe UI",sans-serif;font-size:2.75em;line-height:1.15;letter-spacing:-.035em;font-weight:600}
+#transport button+button{position:relative}
+#manual{color:#081d27;background:#98eaff;font-weight:650;border-radius:5px}
+#manual:disabled{background:#24425b;color:#abdef2}
+@container(max-width:480px){#transport button{padding:0 .62em!important}#phase{font-size:11px}#transport svg{display:none}}
+#transport button+button:before{content:"";position:absolute;left:0;height:42%;width:1px;background:#a4d4f94d}
+button#play[aria-label=继续] .pause,button#play[aria-label=暂停] .resume{display:none}
+#seek{appearance:none;position:absolute;inset:auto 0 0;width:100%;height:18px;cursor:pointer;touch-action:none;margin:0;background:none}
+#seek::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ice) var(--t),#badbff52 var(--t))}
+#seek::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--ice) var(--t),#badbff52 var(--t))}
+#seek::-webkit-slider-thumb{appearance:none;border-radius:50%;background:#f5fbff;box-shadow:0 0 5px #469eca;width:9px;height:9px;margin-top:-3px}
+#seek::-moz-range-thumb{border:0;border-radius:50%;background:white;width:9px;height:9px}
+#fleet{display:grid;background:#071522;border-radius:0 0 var(--radius,10px) var(--radius,10px);grid-template-columns:repeat(8,minmax(0,1fr));color:var(--mist);padding:0 1.2%;gap:.3%}
+#fleet button{position:relative;min-height:clamp(42px,6.2cqw,64px);padding:0;font-size:clamp(12px,1.42cqw,17px)}
+#fleet button b{font-family:Consolas,monospace;font-size:1.08em}
+#fleet button[aria-pressed=true]{background:linear-gradient(#7ce4ff24,#7ce4ff0a);color:var(--ice)}
+#fleet button[aria-pressed=true]:after{content:"";height:2px;position:absolute;inset:0 4% auto;background:var(--ice)}
+@container(max-width:640px){
+  #fleet button{flex-direction:column;gap:2px;height:51px}
+  #fleet button b{font-size:12px}#fleet button span{font-size:11px}
+  #weather button,#transport button{padding:0 .7em;min-height:30px}
+  #seek{height:13px}footer{bottom:7.6%}
+}
+@container(max-width:390px){
+  #weather button,#transport button{padding:0 .65em}
+  #weather svg,#transport svg{display:none}#readout #speed{font-size:2em}
+}
+</style>
+<main>
+  <section id="scene" aria-label="专服飞行回放">
+    <canvas aria-label="跟随机位的三维飞行回放"></canvas>
+    <header>
+      <div id="airframe"><b id="code"></b><span id="name"></span></div>
+      <div id="weather" role="group" aria-label="天气">
+        <button id="day" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>晴昼</button>
+        <button id="night" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15C0 13 2 7 6 7c2-6 10-6 12 1 5 0 6 6 1 7M9 13l-2 5m6-3-2 6m6-8-2 5"/></svg>雨夜</button>
+      </div>
+    </header>
+    <footer>
+      <div><span id="phase"></span><div id="readout"><span id="speed"></span>m/s</div></div>
+      <div id="transport">
+        <button id="manual" title="单击播放一次手动脉冲" aria-label="手动脉冲">脉冲</button>
+        <button id="play" aria-label="暂停" title="空格键切换播放">
+          <svg aria-hidden="true" viewBox="0 0 24 24" stroke="none" style="fill:currentColor;stroke:none"><path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/><path class="resume" d="M6 3l14 9-14 9z"/></svg>
+          <span id="playLabel">暂停</span>
+        </button>
+        <button id="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2.4 7"/></svg>重播</button>
+      </div>
+    </footer>
+    <input id="seek" min="0" step="1" type="range" aria-label="回放进度" title="拖动查看记录帧">
+  </section>
+  <nav id="fleet" aria-label="选择机型"></nav>
+</main>
+<script>
+'use strict';
+const data=@REPLAY@;
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const codes=['S01','S02','S03','S04','G01','G02','G03','G04'];
+const names=['斩星','幽灵','圣盾','天使','游隼','银翼','天穹','晨曦'];
+const clamp=x=>Math.min(1,Math.max(0,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+let model=4,wet=true,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Unity TRS, rows [basis | translation]. Multiply before inverting so anisotropic
+// parent scale and rotated child geometry retain their true projected shapes.
+function trs([X,Y,Z,x,y,z,w,sx,sy,sz]){
+  const s=2/(x*x+y*y+z*z+w*w||1);
+  return [
+    sx*(1-s*(y*y+z*z)),sy*s*(x*y-z*w),sz*s*(x*z+y*w),X,
+    sx*s*(x*y+z*w),sy*(1-s*(x*x+z*z)),sz*s*(y*z-x*w),Y,
+    sx*s*(x*z-y*w),sy*s*(y*z+x*w),sz*(1-s*(x*x+y*y)),Z
+  ];
+}
+function compose(a,b){
+  const m=[];
+  for(let i=0;i<12;i+=4)for(let j=0;j<4;j++)
+    m.push(a[i]*b[j]+a[i+1]*b[4+j]+a[i+2]*b[8+j]+(j===3?a[i+3]:0));
+  return m;
+}
+function cache(parts){
+  return parts.map(([kind,hex,...p])=>{
+    const rgb=parseInt(hex.slice(0,6),16);
+    return {kind,local:trs(p),r:rgb>>16,g:(rgb>>8)&255,b:rgb&255,lamp:rgb===0x5cf3ff||rgb===0xf3fbff};
+  });
+}
+const parts=data.hulls.map((h,i)=>{
+  const groups={plane:cache(h)};
+  for(const [name,prims] of Object.entries(data.fx[i]))groups[name]=cache(prims);
+  return groups;
+});
+const layer=document.createElement('canvas'),surface=layer.getContext('2d');
+let W,H,F,image,depth;
+// Pixel-centred rays pass through the near plane in +Z. Only scan the bounding
+// rectangle of each primitive. The Z buffer also resolves intersecting panels.
+function drawPart(root,p,effect,storm){
+  const m=compose(root,p.local),kind=p.kind;
+  const [a,b,c,x,d,e,f,y,g,h,i,z]=m,halfY=kind===2?1:.5;
+  const dz=(Math.abs(g)+Math.abs(i))*.5+halfY*Math.abs(h);
+  const near=.025;
+  if(z+dz<near)return;
+  let left=W,top=H,right=0,bottom=0;
+  for(let v=0;v<8;v++){
+    const u=v&1 ? .5 : -.5,t=v&2 ? halfY : -halfY,w=v&4 ? .5 : -.5;
+    const k=F/Math.max(near,z+u*g+t*h+w*i);
+    const X=W*.5+(x+u*a+t*b+w*c)*k,Y=H*.5-(y+u*d+t*e+w*f)*k;
+    left=Math.min(left,X);top=Math.min(top,Y);right=Math.max(right,X);bottom=Math.max(bottom,Y);
+  }
+  left=Math.max(0,Math.floor(left));top=Math.max(0,Math.floor(top));
+  right=Math.min(W,Math.ceil(right));bottom=Math.min(H,Math.ceil(bottom));
+  if(left>=right||top>=bottom)return;
+  const det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);
+  if(Math.abs(det)<1e-16)return;
+  const A=(e*i-f*h)/det,B=(c*h-b*i)/det,C=(b*f-c*e)/det;
+  const D=(f*g-d*i)/det,E=(a*i-c*g)/det,J=(c*d-a*f)/det;
+  const G=(d*h-e*g)/det,K=(b*g-a*h)/det,L=(a*e-b*d)/det;
+  const ox=-A*x-B*y-C*z,oy=-D*x-E*y-J*z,oz=-G*x-K*y-L*z;
+  const radius=ox*ox+oz*oz+(kind===0?oy*oy:0)-.25;
+  const pixels=image.data,lit=effect||p.lamp;
+  for(let row=top;row<bottom;row++){
+    const ry=(H*.5-row-.5)/F,sx=B*ry+C,sy=E*ry+J,sz=K*ry+L;
+    let n=row*W+left;
+    for(let col=left;col<right;col++,n++){
+      const rx=(col+.5-W*.5)/F;
+      const dx=A*rx+sx||1e-20,dy=D*rx+sy||1e-20,dz=G*rx+sz||1e-20;
+      let t,nx=0,ny=0,nz=0;
+      if(kind===3){
+        // Unit box, slab intersections.
+        const tx=((dx<0 ? .5 : -.5)-ox)/dx,ty=((dy<0 ? .5 : -.5)-oy)/dy,tz=((dz<0 ? .5 : -.5)-oz)/dz;
+        t=Math.max(tx,ty,tz);
+        if(t<near||t>=depth[n]||t>tx+Math.abs(1/dx)||t>ty+Math.abs(1/dy)||t>tz+Math.abs(1/dz))continue;
+        if(t===tx)nx=dx<0?1:-1;
+        else if(t===ty)ny=dy<0?1:-1;
+        else nz=dz<0?1:-1;
+      }else{
+        // Unit sphere or capped cylinder along local Y, radius .5, height 2.
+        const qa=dx*dx+dz*dz+(kind===0?dy*dy:0);
+        const qb=dx*ox+dz*oz+(kind===0?dy*oy:0);
+        const discriminant=qb*qb-qa*radius;
+        if(discriminant<0)continue;
+        const sr=Math.sqrt(discriminant);
+        t=(-qb-sr)/qa;
+        if(kind===2){
+          const cap=((dy<0?1:-1)-oy)/dy;
+          if(t>cap+Math.abs(2/dy)||cap>(-qb+sr)/qa)continue;
+          if(cap>t){t=cap;ny=dy<0?1:-1}
+        }else ny=oy+t*dy;
+        if(t<near||t>=depth[n])continue;
+        if(kind===0||ny===0){nx=ox+t*dx;nz=oz+t*dz}
+      }
+      depth[n]=t;
+      // Inverse-transpose normals and cool skylight, with grazing reflections.
+      let X=A*nx+D*ny+G*nz,Y=B*nx+E*ny+K*nz,Z=C*nx+J*ny+L*nz;
+      const inv=1/Math.sqrt(X*X+Y*Y+Z*Z);
+      X*=inv;Y*=inv;Z*=inv;
+      const sun=Math.max(0,-.52*X+.8*Y-.3*Z);
+      const rim=clamp(1+(rx*X+ry*Y+Z)/Math.sqrt(rx*rx+ry*ry+1));
+      const gloss=Math.max(0,-.41*X+.61*Y-.677*Z);
+      const shine=gloss*gloss*gloss*gloss;
+      const spec=storm?rim*rim*14:rim*rim*rim*57+95*shine*shine*shine*shine;
+      const shade=lit?1+.1*sun:.59+.63*sun+.12*Y;
+      const k=n*4;
+      pixels[k]=p.r*shade+spec*.56;
+      pixels[k+1]=p.g*shade+spec*.86;
+      pixels[k+2]=p.b*shade+spec+Math.max(0,Y)*12;
+      pixels[k+3]=255;
+    }
+  }
+}
+function drawRig(frame){
+  depth.fill(Infinity);
+  image.data.fill(0);
+  for(const [name,pose] of Object.entries(frame.rigs)){
+    const storm=name.startsWith('storm');
+    if(storm&&!wet)continue;
+    if(!manual && (name==='pulse'||name==='launch'||name==='impact'))continue;
+    const root=trs(pose);
+    const meshes=parts[model][name]||[];
+    if(name==='target'){
+      for(let i=0;i<21;i++){
+        if(i>=8&&i<16)continue;
+        const rgb=parseInt(frame.lock[i<8?0:i-15],16);
+        meshes[i].r=rgb>>16;meshes[i].g=(rgb>>8)&255;meshes[i].b=rgb&255;
+      }
+    }
+    for(const p of meshes)drawPart(root,p,name!=='plane'&&!storm,storm);
+  }
+  surface.putImageData(image,0,0);
+}
+// Precompute a cloud deck and a high ceiling for each weather condition.
+// Only the clouds and rain use noise. All flight geometry comes from the clip.
+let seed=7329;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const lattice=Float32Array.from({length:65536},random);
+const ease=x=>x*x*(3-2*x);
+function noise(u,v){
+  const i=Math.floor(u),j=Math.floor(v),x=ease(u-i),y=ease(v-j);
+  const a=i&255,b=(i+1)&255,c=(j&255)<<8,d=((j+1)&255)<<8;
+  return lerp(lerp(lattice[c+a],lattice[c+b],x),lerp(lattice[d+a],lattice[d+b],x),y);
+}
+function cloud(u,v){
+  let h=0,weight=.47;
+  for(let n=0;n<7;n++){
+    h+=weight*noise(u,v);
+    const next=1.66*u+1.22*v;
+    v=1.66*v-1.22*u+5;
+    u=next;
+    weight*=.54;
+  }
+  return h-.5;
+}
+function makeSky(rain){
+  const sky=document.createElement('canvas'),w=sky.width=960,h=sky.height=540;
+  const s=sky.getContext('2d'),rgba=s.createImageData(w,h),pixels=rgba.data;
+  const density=new Float32Array(w*h);
+  for(let y=0,n=0;y<h;y++)for(let x=0;x<w;x++,n++){
+    const u=x/w,v=y/h,edge=Math.abs(u-.5),r=(u-.245)**2+(v-.26)**2;
+    const X=7*u,Y=5*v;
+    const curl=noise(X*.85+8,Y)*.76;
+    const billow=cloud(X+curl,Y+noise(X,Y)*.55);
+    const top=(rain ? .18 : -.04)-v+.2*edge+billow*.83-.16*Math.exp(-r*45);
+    const low=v-.81+.72*edge+billow*.69;
+    const distance=1/Math.max(.045,v-.415);
+    const sea=v>.48 ? .07+cloud(3+(u-.5)*distance,9+1.06*distance)*.48 : -1;
+    density[n]=Math.max(top,low,sea*clamp((v-.48)*8)-.03);
+  }
+  for(let y=0,n=0;y<h;y++)for(let x=0;x<w;x++,n++){
+    const u=x/w,v=y/h;
+    const r=Math.sqrt(((u-.245)*16/9)**2+(v-.26)**2);
+    const haze=Math.exp(-(((v-.49)*5.2)**2));
+    const horizon=clamp(.52*haze+v*1.04);
+    const halo=1/(1+r*r*27),disc=clamp(((rain ? .04 : .049)-r)*610);
+    const light=halo*(rain?78:103)+disc*152+48*Math.exp(-r*15);
+    let R=(rain?6+68*horizon:32+150*horizon)+light*.93;
+    let G=(rain?21+107*horizon:121+96*horizon)+light;
+    let B=(rain?42+126*horizon:193+48*horizon)+light*1.08;
+    const d=density[n];
+    const dx=(u>.245?1:-1);
+    const at=k=>density[Math.max(y-k,0)*w+Math.max(0,Math.min(w-1,x-dx*k))];
+    const detail=(d-at(2))*2.7+(d-at(8))*1.25+(d-at(21))*.5;
+    const height=clamp(.5+d*10);
+    const silver=clamp(.57+detail*1.25-d*2+(.35-height)*.54);
+    const cloudLight=(rain ? .17 : .36)+.65*silver+halo*.31;
+    const a=ease(clamp(.52+d*13))*(1-.34*haze);
+    R=lerp(R,(rain?80:205)*cloudLight+(rain?0:31),a);
+    G=lerp(G,(rain?138:177)*cloudLight+(rain?5:84),a);
+    B=lerp(B,(rain?181:125)*cloudLight+(rain?14:139),a);
+    const grain=(lattice[n&65535]-.5)*3;
+    pixels[n*4]=R+grain;pixels[n*4+1]=G+grain;pixels[n*4+2]=B+grain;pixels[n*4+3]=255;
+  }
+  s.putImageData(rgba,0,0);
+  return sky;
+}
+const skies=[],rainDrops=Array.from({length:224},()=>[random(),random(),random(),random()]);
+function background(t){
+  const w=canvas.width,h=canvas.height;
+  const sky=skies[+wet]||(skies[+wet]=makeSky(wet));
+  const zoom=1.03+.018*Math.sin(t*.45);
+  ctx.drawImage(sky,w*((1-zoom)*.5+.005*Math.sin(t*.58)),h*(1-zoom)*.47,w*zoom,h*zoom);
+}
+function rain(t){
+  const w=canvas.width,h=canvas.height;
+  ctx.save();
+  ctx.strokeStyle='#c1e7ff';
+  for(const [x,y,d,wind] of rainDrops){
+    const depth=.22+d*d*.78;
+    const v=(y+t*(depth*1.88+.43))%1;
+    const X=(x*1.22-.035-v*(.08+wind*.078))*w,Y=(v*1.18-.12)*h;
+    const length=depth*(.028+.048*wind)*h;
+    ctx.globalAlpha=.09+depth*.26;
+    ctx.lineWidth=(.00045+.00165*depth)*h;
+    ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-(.12+wind*.118)*length,Y+length);ctx.stroke();
+  }
+  ctx.restore();
+}
+// Replay the recorded poses at their own cadence. The sky can still move
+// smoothly between samples, but no poses or extra effect frames are invented.
+const seek=$('seek');
+let time=0,previous=null,lastFrame=null,request=0,dragging=false;
+const clip=()=>data.frames[model];
+let manual=false;
+function setManual(on){
+  manual=on;
+  $('manual').disabled=on;
+  lastFrame=null;
+}
+$('manual').onclick=()=>{
+  const k=clip().findIndex(f=>f.rigs.launch);
+  if(manual||k<0)return;
+  setManual(true);
+  time=k/data.fps;
+  draw();
+  playback(true);
+};
+$('manual').onkeydown=e=>{if(e.repeat)e.preventDefault()};
+function draw(){
+  const index=Math.min(clip().length-1,Math.floor(time*data.fps+1e-7));
+  const frame=clip()[index];
+  if(manual&&!frame.rigs.pulse&&!frame.rigs.impact)setManual(false);
+  if(lastFrame!==frame){
+    drawRig(frame);
+    lastFrame=frame;
+    $('speed').textContent=Math.round(frame.speed);
+    const phase=manual?(frame.rigs.impact?'命中':'释放'):'';
+    $('phase').textContent=frame.boost?(phase?'加速 · '+phase:'加速'):phase||'巡航';
+    seek.value=index;
+    seek.style.setProperty('--t',100*index/Math.max(1,clip().length-1)+'%');
+    seek.setAttribute('aria-valuetext','第 '+(index+1)+' 帧，共 '+clip().length+' 帧');
+  }
+  background(time);
+  ctx.drawImage(layer,0,0,canvas.width,canvas.height);
+  if(wet)rain(time);
+}
+function schedule(){
+  if(!request&&playing&&!dragging&&!document.hidden)request=requestAnimationFrame(tick);
+}
+function tick(now){
+  request=0;
+  if(!playing||dragging||document.hidden)return;
+  if(previous!==null){
+    time=(time+(now-previous)/1000)%(clip().length/data.fps);
+    draw();
+  }
+  previous=now;
+  schedule();
+}
+function playback(run){
+  playing=run;
+  previous=null;
+  const label=playing?'暂停':'继续';
+  $('play').setAttribute('aria-label',label);
+  $('playLabel').textContent=label;
+  schedule();
+}
+function choose(i){
+  setManual(false);
+  time*=data.frames[i].length/clip().length;
+  model=i;
+  previous=lastFrame=null;
+  $('code').textContent=codes[i];
+  $('name').textContent=names[i];
+  seek.max=clip().length-1;
+  codes.forEach((_,j)=>$('fleet').children[j].setAttribute('aria-pressed',i===j));
+  draw();
+}
+function weather(value){
+  wet=value;
+  $('day').setAttribute('aria-pressed',!wet);
+  $('night').setAttribute('aria-pressed',wet);
+  previous=lastFrame=null;
+  draw();
+}
+function layout(){
+  const width=Math.min(1664,Math.max(320,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio||1))));
+  if(width===canvas.width&&image)return;
+  canvas.width=width;
+  canvas.height=Math.round(width*9/16);
+  ctx.imageSmoothingQuality='high';
+  W=layer.width=Math.min(2304,Math.max(960,2*width));
+  H=layer.height=Math.round(W*9/16);
+  F=H*.5/Math.tan(55*Math.PI/360);
+  depth=new Float32Array(W*H);
+  image=surface.createImageData(W,H);
+  lastFrame=null;
+  draw();
+}
+codes.forEach((code,i)=>{
+  const button=document.createElement('button');
+  button.innerHTML='<b>'+code+'</b><span>'+names[i]+'</span>';
+  button.onclick=()=>choose(i);
+  $('fleet').appendChild(button);
+});
+$('day').onclick=()=>weather(false);
+$('night').onclick=()=>weather(true);
+$('play').onclick=()=>playback(!playing);
+$('restart').onclick=()=>{setManual(false);time=0;draw();playback(true)};
+seek.onpointerdown=()=>{dragging=true};
+seek.oninput=()=>{setManual(false);previous=null;time=Number(seek.value)/data.fps;draw()};
+function endSeek(){
+  if(!dragging)return;
+  previous=null;
+  dragging=false;
+  schedule();
+}
+document.addEventListener('pointerup',endSeek,true);
+document.addEventListener('pointercancel',endSeek,true);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='BUTTON')return;
+  if(e.code==='Space'&&!e.repeat){e.preventDefault();playback(!playing)}
+});
+document.addEventListener('visibilitychange',()=>{previous=null;endSeek();schedule()});
+layout();
+choose(model);
+playback(playing);
+new ResizeObserver(layout).observe(canvas);
+</script>
+</html>

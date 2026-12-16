@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SL 天空试飞</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px var(--font-sans,"Microsoft YaHei",sans-serif);color:var(--foreground,#173048)}
+header,nav,footer{display:flex;align-items:center;gap:6px}header,footer{justify-content:space-between;flex-wrap:wrap}header{margin-bottom:10px}footer{margin-top:9px;color:var(--muted-foreground,#556878);font-size:12px}
+button,select{cursor:pointer;font:inherit;font-size:13px;color:inherit;border:1px solid var(--border,#adc0d2);background:transparent;border-radius:7px;padding:6px 12px}option{color:#132842;background:#eaf2fa}
+button[aria-pressed=true]{background:var(--secondary,#e2edf7);color:var(--secondary-foreground,#152638);font-weight:600;border-color:var(--ring,#70aad0)}
+#view{border-radius:var(--radius,10px);overflow:hidden;position:relative;aspect-ratio:1.94;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}canvas{position:absolute;inset:0;width:100%;height:100%}
+#play{font-size:11px}#readout{font-weight:540;color:var(--foreground,#36526b)}
+@media(max-width:490px){#view{aspect-ratio:1.34}button,select{font-size:12px;padding:5px 8px}footer{font-size:11px}}
+</style></head>
+<body><header><nav><button id="day">晴昼</button><button id="night">雨夜</button><button id="play" hidden>暂停雨效</button></nav>
+<select aria-label="选择机型" id="kind">OPTIONS</select></header>
+<div id="view"></div>
+<footer><span id="readout"></span><span>拖动看机身　·　SL 模型离线预览</span></footer>
+<script type="application/json" id="assets">ASSETS</script><script>WEATHER</script></body></html>

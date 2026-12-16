@@ -1,0 +1,17 @@
+variant,code,primitives,lights,solid,boxes,spheres,cylinders
+Show,SkyS01,78,1,0,54,7,17
+Show,SkyS02,81,1,0,63,6,12
+Show,SkyS03,118,1,0,92,4,22
+Show,SkyS04,104,1,0,68,4,32
+Show,SkyG01,76,1,0,44,12,20
+Show,SkyG02,94,1,0,71,11,12
+Show,SkyG03,108,1,0,82,1,25
+Show,SkyG04,140,1,0,121,2,17
+Lite,SkyS01,35,0,0,20,3,12
+Lite,SkyS02,37,0,0,25,3,9
+Lite,SkyS03,44,0,0,26,2,16
+Lite,SkyS04,36,0,0,14,2,20
+Lite,SkyG01,31,0,0,18,8,5
+Lite,SkyG02,39,0,0,23,6,10
+Lite,SkyG03,41,0,0,29,1,11
+Lite,SkyG04,45,0,0,38,2,5

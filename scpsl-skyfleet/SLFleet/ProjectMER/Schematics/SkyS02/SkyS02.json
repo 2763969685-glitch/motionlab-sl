@@ -1,0 +1,2303 @@
+{
+  "RootObjectId": 0,
+  "Blocks": [
+    {
+      "Name": "Fairing",
+      "ObjectId": 1,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": -0.038,
+        "z": -0.717
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 2.342,
+        "y": 0.975,
+        "z": 6.917
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Taper",
+      "ObjectId": 2,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.01523,
+        "z": -3.21638
+      },
+      "Rotation": {
+        "x": 2.9973,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.20978,
+        "y": 0.54617,
+        "z": 4.02476
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Taper",
+      "ObjectId": 3,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.0532,
+        "z": -2.49116
+      },
+      "Rotation": {
+        "x": 2.9973,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.57872,
+        "y": 0.61487,
+        "z": 2.85233
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Smoked canopy",
+      "ObjectId": 4,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.58593,
+        "z": -1.569
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.967,
+        "y": 0.859,
+        "z": 2.788
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "16:31:42:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Core well",
+      "ObjectId": 5,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.447,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.308,
+        "y": 0.08,
+        "z": 1.308
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Core rim",
+      "ObjectId": 6,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.549,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.14058,
+        "y": 0.0445,
+        "z": 1.14058
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Core seal",
+      "ObjectId": 7,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.607,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.96923,
+        "y": 0.0225,
+        "z": 0.96923
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "16:31:42:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Flux",
+      "ObjectId": 8,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.638,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.75079,
+        "y": 0.016,
+        "z": 0.75079
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Aperture",
+      "ObjectId": 9,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.667,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.51404,
+        "y": 0.0425,
+        "z": 0.51404
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "184:198:207:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Prism",
+      "ObjectId": 10,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 1.016,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 45.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.604,
+        "y": 1.034,
+        "z": 0.604
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Hub",
+      "ObjectId": 11,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.992,
+        "z": 0.921
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.908,
+        "y": 0.0465,
+        "z": 0.908
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 12,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.71805,
+        "y": 1.08808,
+        "z": 1.09793
+      },
+      "Rotation": {
+        "x": -38.31108,
+        "y": -23.19268,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 13,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.44378,
+        "y": 1.33415,
+        "z": 1.38421
+      },
+      "Rotation": {
+        "x": -22.52821,
+        "y": -61.14602,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 14,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 1.42813,
+        "z": 1.49356
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": -90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 15,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.44378,
+        "y": 1.33415,
+        "z": 1.38421
+      },
+      "Rotation": {
+        "x": 22.52821,
+        "y": -118.85398,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 16,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.71805,
+        "y": 1.08808,
+        "z": 1.09793
+      },
+      "Rotation": {
+        "x": 38.31108,
+        "y": -156.80732,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 17,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.71805,
+        "y": 0.78392,
+        "z": 0.74407
+      },
+      "Rotation": {
+        "x": 38.31108,
+        "y": 156.80732,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 18,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.44378,
+        "y": 0.53785,
+        "z": 0.45779
+      },
+      "Rotation": {
+        "x": 22.52821,
+        "y": 118.85398,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 19,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.44387,
+        "z": 0.34844
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 20,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.44378,
+        "y": 0.53785,
+        "z": 0.45779
+      },
+      "Rotation": {
+        "x": -22.52821,
+        "y": 61.14602,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Arc",
+      "ObjectId": 21,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.71805,
+        "y": 0.78392,
+        "z": 0.74407
+      },
+      "Rotation": {
+        "x": -38.31108,
+        "y": 23.19268,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.079,
+        "y": 0.072,
+        "z": 0.50911
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 22,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.4895,
+        "y": 0.0,
+        "z": -1.4375
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": -35.73853,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.754,
+        "y": 0.366,
+        "z": 2.78554
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 23,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.786,
+        "y": 0.056,
+        "z": 1.102
+      },
+      "Rotation": {
+        "x": -0.75686,
+        "y": 14.70671,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.918,
+        "y": 0.354,
+        "z": 3.48238
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fairing",
+      "ObjectId": 24,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.284,
+        "y": 0.113,
+        "z": 0.491
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": -6.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.351,
+        "y": 1.029,
+        "z": 4.901
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fin",
+      "ObjectId": 25,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.657,
+        "y": 0.9995,
+        "z": 1.8095
+      },
+      "Rotation": {
+        "x": -24.55833,
+        "y": -16.41415,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.422,
+        "y": 0.135,
+        "z": 3.32275
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fin cap",
+      "ObjectId": 26,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.99433,
+        "y": 1.545,
+        "z": 2.9546
+      },
+      "Rotation": {
+        "x": -24.55833,
+        "y": -16.41415,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.465,
+        "y": 0.16,
+        "z": 1.03005
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Trailing vane",
+      "ObjectId": 27,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.657,
+        "y": 0.9995,
+        "z": 2.0145
+      },
+      "Rotation": {
+        "x": -26.08089,
+        "y": -17.61934,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.38402,
+        "y": 0.095,
+        "z": 3.14121
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Iris",
+      "ObjectId": 28,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.29,
+        "y": 0.055,
+        "z": 2.22233
+      },
+      "Rotation": {
+        "x": 90.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.816,
+        "y": 0.22889,
+        "z": 0.816
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Iris",
+      "ObjectId": 29,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.29,
+        "y": 0.055,
+        "z": 2.47406
+      },
+      "Rotation": {
+        "x": 90.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.60221,
+        "y": 0.02489,
+        "z": 0.60221
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Iris",
+      "ObjectId": 30,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.29,
+        "y": 0.055,
+        "z": 2.50466
+      },
+      "Rotation": {
+        "x": 90.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.33701,
+        "y": 0.01367,
+        "z": 0.33701
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Taper",
+      "ObjectId": 31,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.3695,
+        "y": 0.027,
+        "z": 2.575
+      },
+      "Rotation": {
+        "x": 0.39563,
+        "y": 1.50664,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.41974,
+        "y": 0.23384,
+        "z": 3.76539
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 32,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -3.48,
+        "y": 0.1665,
+        "z": 0.6765
+      },
+      "Rotation": {
+        "x": -0.05009,
+        "y": -154.76581,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.89,
+        "y": 0.327,
+        "z": 5.71872
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 33,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -3.814,
+        "y": 0.3315,
+        "z": -0.1475
+      },
+      "Rotation": {
+        "x": -0.30382,
+        "y": -151.88836,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.844,
+        "y": 0.246,
+        "z": 3.96023
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 34,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -4.408,
+        "y": 0.189,
+        "z": -0.8275
+      },
+      "Rotation": {
+        "x": -0.3349,
+        "y": -162.27553,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.372,
+        "y": 0.216,
+        "z": 4.10597
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 35,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -3.67,
+        "y": 0.491,
+        "z": -0.319
+      },
+      "Rotation": {
+        "x": 0.046,
+        "y": -147.89222,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.142,
+        "y": 0.082,
+        "z": 2.491
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 36,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -5.1785,
+        "y": 0.311,
+        "z": 0.1915
+      },
+      "Rotation": {
+        "x": -0.03448,
+        "y": -155.94125,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.216,
+        "y": 0.123,
+        "z": 3.32374
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 37,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.5275,
+        "y": 0.1625,
+        "z": -3.4205
+      },
+      "Rotation": {
+        "x": -2.86967,
+        "y": -16.01817,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.054,
+        "y": 0.054,
+        "z": 2.05736
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 38,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.7005,
+        "y": 0.406,
+        "z": 0.5365
+      },
+      "Rotation": {
+        "x": 2.62376,
+        "y": -0.06675,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.052,
+        "y": 0.052,
+        "z": 2.5777
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 39,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -2.0765,
+        "y": 0.407,
+        "z": 0.784
+      },
+      "Rotation": {
+        "x": 0.47585,
+        "y": -158.0793,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.285,
+        "y": 0.147,
+        "z": 2.40819
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 40,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -2.0595,
+        "y": 0.5175,
+        "z": 0.3655
+      },
+      "Rotation": {
+        "x": 0.04091,
+        "y": -157.62877,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.056,
+        "y": 0.051,
+        "z": 1.4004
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 41,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -2.7595,
+        "y": 0.368,
+        "z": 1.588
+      },
+      "Rotation": {
+        "x": -1.42555,
+        "y": -161.10974,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.074,
+        "y": 0.058,
+        "z": 4.10003
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 42,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -5.096,
+        "y": 0.405,
+        "z": 0.18
+      },
+      "Rotation": {
+        "x": -0.03557,
+        "y": -154.91435,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.063,
+        "y": 0.068,
+        "z": 3.22191
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 43,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.431,
+        "y": 0.1775,
+        "z": 3.0225
+      },
+      "Rotation": {
+        "x": -2.72163,
+        "y": -175.94485,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.07,
+        "y": 0.048,
+        "z": 2.54825
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 44,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -3.3055,
+        "y": 0.3315,
+        "z": 1.904
+      },
+      "Rotation": {
+        "x": -1.20816,
+        "y": -154.13429,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.204,
+        "y": 0.135,
+        "z": 2.4188
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Recess",
+      "ObjectId": 45,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.251,
+        "y": 0.629,
+        "z": 0.41
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.341,
+        "y": 0.048,
+        "z": 0.723
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Rib",
+      "ObjectId": 46,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.251,
+        "y": 0.666,
+        "z": 0.169
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.29326,
+        "y": 0.045,
+        "z": 0.11086
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Rib",
+      "ObjectId": 47,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.251,
+        "y": 0.666,
+        "z": 0.41
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.29326,
+        "y": 0.045,
+        "z": 0.11086
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Rib",
+      "ObjectId": 48,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -1.251,
+        "y": 0.666,
+        "z": 0.651
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.29326,
+        "y": 0.045,
+        "z": 0.11086
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 49,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -4.401,
+        "y": 0.491,
+        "z": -0.194
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 32.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.167,
+        "y": 0.064,
+        "z": 0.073
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 50,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -4.299,
+        "y": 0.491,
+        "z": 0.039
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 32.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.167,
+        "y": 0.064,
+        "z": 0.073
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 51,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -4.197,
+        "y": 0.491,
+        "z": 0.272
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 32.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.167,
+        "y": 0.064,
+        "z": 0.073
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 52,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.4895,
+        "y": 0.0,
+        "z": -1.4375
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 35.73853,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.754,
+        "y": 0.366,
+        "z": 2.78554
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 53,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.786,
+        "y": 0.056,
+        "z": 1.102
+      },
+      "Rotation": {
+        "x": -0.75686,
+        "y": -14.70671,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.918,
+        "y": 0.354,
+        "z": 3.48238
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fairing",
+      "ObjectId": 54,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.284,
+        "y": 0.113,
+        "z": 0.491
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 6.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.351,
+        "y": 1.029,
+        "z": 4.901
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fin",
+      "ObjectId": 55,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.657,
+        "y": 0.9995,
+        "z": 1.8095
+      },
+      "Rotation": {
+        "x": -24.55833,
+        "y": 16.41415,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.422,
+        "y": 0.135,
+        "z": 3.32275
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fin cap",
+      "ObjectId": 56,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.99433,
+        "y": 1.545,
+        "z": 2.9546
+      },
+      "Rotation": {
+        "x": -24.55833,
+        "y": 16.41415,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.465,
+        "y": 0.16,
+        "z": 1.03005
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Trailing vane",
+      "ObjectId": 57,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.657,
+        "y": 0.9995,
+        "z": 2.0145
+      },
+      "Rotation": {
+        "x": -26.08089,
+        "y": 17.61934,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.38402,
+        "y": 0.095,
+        "z": 3.14121
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Iris",
+      "ObjectId": 58,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.29,
+        "y": 0.055,
+        "z": 2.22233
+      },
+      "Rotation": {
+        "x": 90.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.816,
+        "y": 0.22889,
+        "z": 0.816
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Iris",
+      "ObjectId": 59,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.29,
+        "y": 0.055,
+        "z": 2.47406
+      },
+      "Rotation": {
+        "x": 90.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.60221,
+        "y": 0.02489,
+        "z": 0.60221
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Iris",
+      "ObjectId": 60,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.29,
+        "y": 0.055,
+        "z": 2.50466
+      },
+      "Rotation": {
+        "x": 90.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.33701,
+        "y": 0.01367,
+        "z": 0.33701
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Taper",
+      "ObjectId": 61,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.3695,
+        "y": 0.027,
+        "z": 2.575
+      },
+      "Rotation": {
+        "x": 0.39563,
+        "y": -1.50664,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.41974,
+        "y": 0.23384,
+        "z": 3.76539
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 62,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 3.48,
+        "y": 0.1665,
+        "z": 0.6765
+      },
+      "Rotation": {
+        "x": -0.05009,
+        "y": 154.76581,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.89,
+        "y": 0.327,
+        "z": 5.71872
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 63,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 3.814,
+        "y": 0.3315,
+        "z": -0.1475
+      },
+      "Rotation": {
+        "x": -0.30382,
+        "y": 151.88836,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.844,
+        "y": 0.246,
+        "z": 3.96023
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 64,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 4.408,
+        "y": 0.189,
+        "z": -0.8275
+      },
+      "Rotation": {
+        "x": -0.3349,
+        "y": 162.27553,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.372,
+        "y": 0.216,
+        "z": 4.10597
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 65,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 3.67,
+        "y": 0.491,
+        "z": -0.319
+      },
+      "Rotation": {
+        "x": 0.046,
+        "y": 147.89222,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.142,
+        "y": 0.082,
+        "z": 2.491
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 66,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 5.1785,
+        "y": 0.311,
+        "z": 0.1915
+      },
+      "Rotation": {
+        "x": -0.03448,
+        "y": 155.94125,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.216,
+        "y": 0.123,
+        "z": 3.32374
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 67,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.5275,
+        "y": 0.1625,
+        "z": -3.4205
+      },
+      "Rotation": {
+        "x": -2.86967,
+        "y": 16.01817,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.054,
+        "y": 0.054,
+        "z": 2.05736
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 68,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.7005,
+        "y": 0.406,
+        "z": 0.5365
+      },
+      "Rotation": {
+        "x": 2.62376,
+        "y": 0.06675,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.052,
+        "y": 0.052,
+        "z": 2.5777
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 69,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 2.0765,
+        "y": 0.407,
+        "z": 0.784
+      },
+      "Rotation": {
+        "x": 0.47585,
+        "y": 158.0793,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.285,
+        "y": 0.147,
+        "z": 2.40819
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "235:237:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 70,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 2.0595,
+        "y": 0.5175,
+        "z": 0.3655
+      },
+      "Rotation": {
+        "x": 0.04091,
+        "y": 157.62877,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.056,
+        "y": 0.051,
+        "z": 1.4004
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 71,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 2.7595,
+        "y": 0.368,
+        "z": 1.588
+      },
+      "Rotation": {
+        "x": -1.42555,
+        "y": 161.10974,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.074,
+        "y": 0.058,
+        "z": 4.10003
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 72,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 5.096,
+        "y": 0.405,
+        "z": 0.18
+      },
+      "Rotation": {
+        "x": -0.03557,
+        "y": 154.91435,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.063,
+        "y": 0.068,
+        "z": 3.22191
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 73,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.431,
+        "y": 0.1775,
+        "z": 3.0225
+      },
+      "Rotation": {
+        "x": -2.72163,
+        "y": 175.94485,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.07,
+        "y": 0.048,
+        "z": 2.54825
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "243:251:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Spar",
+      "ObjectId": 74,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 3.3055,
+        "y": 0.3315,
+        "z": 1.904
+      },
+      "Rotation": {
+        "x": -1.20816,
+        "y": 154.13429,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.204,
+        "y": 0.135,
+        "z": 2.4188
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "86:99:114:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Recess",
+      "ObjectId": 75,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.251,
+        "y": 0.629,
+        "z": 0.41
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.341,
+        "y": 0.048,
+        "z": 0.723
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "17:22:29:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Rib",
+      "ObjectId": 76,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.251,
+        "y": 0.666,
+        "z": 0.169
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.29326,
+        "y": 0.045,
+        "z": 0.11086
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Rib",
+      "ObjectId": 77,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.251,
+        "y": 0.666,
+        "z": 0.41
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.29326,
+        "y": 0.045,
+        "z": 0.11086
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Rib",
+      "ObjectId": 78,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 1.251,
+        "y": 0.666,
+        "z": 0.651
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.29326,
+        "y": 0.045,
+        "z": 0.11086
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "133:146:158:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 79,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 4.401,
+        "y": 0.491,
+        "z": -0.194
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": -32.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.167,
+        "y": 0.064,
+        "z": 0.073
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 80,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 4.299,
+        "y": 0.491,
+        "z": 0.039
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": -32.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.167,
+        "y": 0.064,
+        "z": 0.073
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 81,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 4.197,
+        "y": 0.491,
+        "z": 0.272
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": -32.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 0.167,
+        "y": 0.064,
+        "z": 0.073
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "51:57:64:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 82,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -0.22,
+        "y": 3.86,
+        "z": -0.4
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "228:238:255:1",
+        "LightType": 2,
+        "Range": 8.5,
+        "Intensity": 1.32,
+        "Shadows": false,
+        "Static": true
+      }
+    }
+  ]
+}

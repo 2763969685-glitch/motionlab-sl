@@ -1,0 +1,8 @@
+schematics:
+  transfer:
+    schematic_name: Transit07
+    position: (0, 650, 0)
+    rotation: (0, 0, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1

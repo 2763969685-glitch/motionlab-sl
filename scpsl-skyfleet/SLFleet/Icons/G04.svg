@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128" role="img" aria-label="G04">
+  <ellipse rx="35.5" ry="35.5" transform="translate(0 4) rotate(0)" fill="#9DEAFF"/>
+  <rect x="-49" y="-29" width="98" height="58" transform="translate(0 29) rotate(0)" fill="#0D202F"/>
+  <rect x="-52.5" y="-4.5" width="105" height="9" transform="translate(0 5) rotate(0)" fill="#F2FCFF"/>
+  <rect x="-36.5" y="-4.5" width="73" height="9" transform="translate(0 21) rotate(0)" fill="#409DDE"/>
+  <rect x="-19.5" y="-4" width="39" height="8" transform="translate(0 37) rotate(0)" fill="#247ABB"/>
+  <rect x="-4.5" y="-11" width="9" height="22" transform="translate(-39 -31) rotate(-45)" fill="#409DDE"/>
+  <rect x="-4.5" y="-11" width="9" height="22" transform="translate(39 -31) rotate(45)" fill="#409DDE"/>
+  <rect x="-4.5" y="-8.5" width="9" height="17" transform="translate(0 -47) rotate(0)" fill="#9DEAFF"/>
+</svg>

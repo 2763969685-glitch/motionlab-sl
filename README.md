@@ -4,6 +4,8 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
+[**SkyFleet 3.8.1 · 07 号转运站多人空战**](scpsl-skyfleet/) · [SL 14.2.9 安装包](scpsl-skyfleet/release/SkyFleet_3.8.1_SL_14.2.9.zip) · [SL 15.0 Beta 安装包](scpsl-skyfleet/release/SkyFleet_3.8.1_SL_15.0-Beta.zip)
+
 [**云上交锋 · 自由之鸟 × 女武神**](scpsl-skyduel/) · [SL 14.2.9 安装包](scpsl-skyduel/release/SkyDuel_SL_14.2.9.zip) · [SL 15.0 Beta 安装包](scpsl-skyduel/release/SkyDuel_SL_15.0-Beta.zip)
 
 [**SCP-049 夜巡医师 v1.12.1**](scpsl-049-nightwatch/) · [窄肩风衣与动态披风预览](scpsl-049-nightwatch/refs/skin-fit-v121.png) · [下载独立外观插件](scpsl-049-nightwatch/release/Scp049Skin.dll)

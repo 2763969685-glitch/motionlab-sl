@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64 128 128" role="img" aria-label="S01">
+  <rect x="-34" y="-34" width="68" height="68" transform="translate(0 0) rotate(45)" fill="#EAF1F3"/>
+  <rect x="-23" y="-23" width="46" height="46" transform="translate(0 0) rotate(45)" fill="#0D202F"/>
+  <rect x="-74" y="-19.5" width="148" height="39" transform="translate(0 0) rotate(-45)" fill="#0D202F"/>
+  <rect x="-63.5" y="-5.5" width="127" height="11" transform="translate(0 0) rotate(-45)" fill="#FFFFFF"/>
+  <rect x="-22.5" y="-2.5" width="45" height="5" transform="translate(-11 -11) rotate(-45)" fill="#9EAFBB"/>
+  <rect x="-22.5" y="-2.5" width="45" height="5" transform="translate(11 11) rotate(-45)" fill="#9EAFBB"/>
+</svg>

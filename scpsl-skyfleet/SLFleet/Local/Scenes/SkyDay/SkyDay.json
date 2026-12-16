@@ -1,0 +1,2255 @@
+{
+  "RootObjectId": 0,
+  "Blocks": [
+    {
+      "Name": "Panel",
+      "ObjectId": 1,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 103.0,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 195.0,
+        "y": 1.0,
+        "z": 195.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "41:142:205:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 2,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": -89.0,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 195.0,
+        "y": 1.0,
+        "z": 195.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "120:181:233:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 3,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 51.736,
+        "z": 95.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 108.48,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "56:175:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 4,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 16.792,
+        "z": 94.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 39.36,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "128:207:244:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 5,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 8.056,
+        "z": 93.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 20.64,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "157:214:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 6,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 3.832,
+        "z": 92.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 10.56,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "192:230:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 7,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.76,
+        "z": 91.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 3.648,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "218:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 8,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": -45.416,
+        "z": 95.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 103.68,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "120:181:233:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 9,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 95.5,
+        "y": 51.736,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 108.48,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "56:175:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 10,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 94.5,
+        "y": 16.792,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 39.36,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "128:207:244:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 11,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 93.5,
+        "y": 8.056,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 20.64,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "157:214:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 12,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 92.5,
+        "y": 3.832,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 10.56,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "192:230:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 13,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 91.5,
+        "y": 0.76,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 3.648,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "218:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 14,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 95.5,
+        "y": -45.416,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 103.68,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "120:181:233:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 15,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 51.736,
+        "z": -95.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 108.48,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "56:175:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 16,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 16.792,
+        "z": -94.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 39.36,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "128:207:244:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 17,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 8.056,
+        "z": -93.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 20.64,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "157:214:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 18,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 3.832,
+        "z": -92.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 10.56,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "192:230:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 19,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": 0.76,
+        "z": -91.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 3.648,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "218:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 20,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 0.0,
+        "y": -45.416,
+        "z": -95.5
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 180.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 103.68,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "120:181:233:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 21,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -95.5,
+        "y": 51.736,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 108.48,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "56:175:236:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 22,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -94.5,
+        "y": 16.792,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 39.36,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "128:207:244:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 23,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -93.5,
+        "y": 8.056,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 20.64,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "157:214:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 24,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -92.5,
+        "y": 3.832,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 10.56,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "192:230:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 25,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -91.5,
+        "y": 0.76,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 3.648,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "218:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Panel",
+      "ObjectId": 26,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -95.5,
+        "y": -45.416,
+        "z": 0.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 270.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 193.0,
+        "y": 103.68,
+        "z": 1.0
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 3,
+        "Color": "120:181:233:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Sun",
+      "ObjectId": 27,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -34.51968,
+        "y": 15.6112,
+        "z": 74.88
+      },
+      "Rotation": {
+        "x": 82.0,
+        "y": -25.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 14.49,
+        "y": 0.09,
+        "z": 14.49
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "252:233:171:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Sun",
+      "ObjectId": 28,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -34.51968,
+        "y": 15.6112,
+        "z": 74.64
+      },
+      "Rotation": {
+        "x": 82.0,
+        "y": -25.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 12.6,
+        "y": 0.09,
+        "z": 12.6
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 2,
+        "Color": "255:252:224:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 29,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 26.82323,
+        "y": -19.976,
+        "z": 69.52334
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 22.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 30,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 36.66809,
+        "y": -14.504,
+        "z": 65.44547
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 22.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 31,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 16.80098,
+        "y": -9.032,
+        "z": 73.67469
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 22.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 32,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 19.3857,
+        "y": -37.256,
+        "z": 46.80122
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 22.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 33,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 68.12732,
+        "y": -24.392,
+        "z": 30.19354
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 67.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 34,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 72.20519,
+        "y": -18.92,
+        "z": 20.34868
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 67.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 35,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 63.97597,
+        "y": -13.448,
+        "z": 40.21579
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 67.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 36,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 46.80122,
+        "y": -41.672,
+        "z": 19.3857
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 67.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 37,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 69.52334,
+        "y": -28.808,
+        "z": -26.82323
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 112.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 38,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 65.44547,
+        "y": -23.336,
+        "z": -36.66809
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 112.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 39,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 73.67469,
+        "y": -17.864,
+        "z": -16.80098
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 112.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 40,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 46.80122,
+        "y": -46.088,
+        "z": -19.3857
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 112.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 41,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 30.19354,
+        "y": -33.224,
+        "z": -68.12732
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 157.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 42,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 20.34868,
+        "y": -27.752,
+        "z": -72.20519
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 157.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 43,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 40.21579,
+        "y": -22.28,
+        "z": -63.97597
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 157.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 44,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 19.3857,
+        "y": -50.504,
+        "z": -46.80122
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 157.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 45,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -26.82323,
+        "y": -19.976,
+        "z": -69.52334
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 202.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 46,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -36.66809,
+        "y": -14.504,
+        "z": -65.44547
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 202.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 47,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -16.80098,
+        "y": -9.032,
+        "z": -73.67469
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 202.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 48,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -19.3857,
+        "y": -37.256,
+        "z": -46.80122
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 202.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 49,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -68.12732,
+        "y": -24.392,
+        "z": -30.19354
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 247.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 50,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -72.20519,
+        "y": -18.92,
+        "z": -20.34868
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 247.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 51,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -63.97597,
+        "y": -13.448,
+        "z": -40.21579
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 247.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 52,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -46.80122,
+        "y": -41.672,
+        "z": -19.3857
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 247.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 53,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -69.52334,
+        "y": -28.808,
+        "z": 26.82323
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 292.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 54,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -65.44547,
+        "y": -23.336,
+        "z": 36.66809
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 292.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 55,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -73.67469,
+        "y": -17.864,
+        "z": 16.80098
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 292.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 56,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -46.80122,
+        "y": -46.088,
+        "z": 19.3857
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 292.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 57,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -30.19354,
+        "y": -33.224,
+        "z": 68.12732
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 337.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 72.0,
+        "y": 15.072,
+        "z": 27.84
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "186:213:243:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 58,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -20.34868,
+        "y": -27.752,
+        "z": 72.20519
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 337.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 37.056,
+        "y": 21.216,
+        "z": 25.056
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "230:243:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cloud",
+      "ObjectId": 59,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -40.21579,
+        "y": -22.28,
+        "z": 63.97597
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 337.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 26.112,
+        "y": 17.76,
+        "z": 22.272
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "250:252:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Cirrus",
+      "ObjectId": 60,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -19.3857,
+        "y": -50.504,
+        "z": 46.80122
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 337.5,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 66.72,
+        "y": 8.16,
+        "z": 22.656
+      },
+      "BlockType": 1,
+      "Properties": {
+        "PrimitiveType": 0,
+        "Color": "217:240:255:1",
+        "PrimitiveFlags": 2,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 61,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -10.0,
+        "y": 26.0,
+        "z": 4.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "238:255:249:1",
+        "LightType": 2,
+        "Range": 176.64000000000001,
+        "Intensity": 4.1,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 62,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 15.0,
+        "y": 6.0,
+        "z": -12.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "203:250:255:1",
+        "LightType": 2,
+        "Range": 161.28,
+        "Intensity": 2.5,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 63,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -34.51968,
+        "y": 15.6112,
+        "z": 68.88
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:250:221:1",
+        "LightType": 2,
+        "Range": 80.64,
+        "Intensity": 4.5,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 64,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -30.0,
+        "y": 11.0,
+        "z": -16.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 65,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -23.0,
+        "y": 7.0,
+        "z": -7.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 66,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -30.0,
+        "y": 11.0,
+        "z": 8.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 67,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -23.0,
+        "y": 7.0,
+        "z": 17.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 68,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -12.0,
+        "y": 11.0,
+        "z": -16.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 69,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -5.0,
+        "y": 7.0,
+        "z": -7.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 70,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -12.0,
+        "y": 11.0,
+        "z": 8.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 71,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": -5.0,
+        "y": 7.0,
+        "z": 17.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 72,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 6.0,
+        "y": 11.0,
+        "z": -16.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 73,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 13.0,
+        "y": 7.0,
+        "z": -7.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 74,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 6.0,
+        "y": 11.0,
+        "z": 8.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 75,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 13.0,
+        "y": 7.0,
+        "z": 17.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 76,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 24.0,
+        "y": 11.0,
+        "z": -16.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 77,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 31.0,
+        "y": 7.0,
+        "z": -7.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 78,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 24.0,
+        "y": 11.0,
+        "z": 8.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "255:249:242:1",
+        "LightType": 2,
+        "Range": 18,
+        "Intensity": 4.55,
+        "Shadows": false,
+        "Static": true
+      }
+    },
+    {
+      "Name": "Fill",
+      "ObjectId": 79,
+      "ParentId": 0,
+      "AnimatorName": null,
+      "Position": {
+        "x": 31.0,
+        "y": 7.0,
+        "z": 17.0
+      },
+      "Rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "Scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "BlockType": 2,
+      "Properties": {
+        "Color": "189:228:255:1",
+        "LightType": 2,
+        "Range": 15,
+        "Intensity": 2.72,
+        "Shadows": false,
+        "Static": true
+      }
+    }
+  ]
+}

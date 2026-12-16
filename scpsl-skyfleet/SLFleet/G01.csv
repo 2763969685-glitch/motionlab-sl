@@ -1,0 +1,7 @@
+model,section,parts,cube,sphere,cylinder,triangles
+before,outer,48,24,24,0,18720
+before,all,110,52,38,20,31408
+revised,outer,16,16,0,0,192
+revised,all,76,44,12,20,11344
+lite,outer,10,10,0,0,120
+lite,all,31,18,8,5,6760

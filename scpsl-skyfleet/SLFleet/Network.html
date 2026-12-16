@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空战同步测试</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,#182c3e);font:14px/1.45 var(--font-sans,"Microsoft YaHei",sans-serif);font-variant-numeric:tabular-nums}
+header,nav,.key,.line,.caption{display:flex;align-items:center;gap:8px}header,.caption{justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--border,#d8e1e7);padding-bottom:11px}
+nav{gap:3px}button{font:inherit;cursor:pointer;font-size:13px;border:1px solid transparent;border-radius:var(--radius,7px);padding:4px 10px;color:inherit;background:transparent}
+button[aria-pressed=true]{background:var(--secondary,#edf5ff);color:var(--secondary-foreground,#123f73);border-color:var(--border,#aac6db)}
+.old{background:var(--muted-foreground,#74879a)}.new{background:var(--chart-2,#168568)}
+.key{color:var(--muted-foreground,#556476);font-size:12px}.key i{width:9px;height:9px;border-radius:3px}
+.row{margin-top:14px}.caption{font-weight:580;margin-bottom:3px}.caption span{font-size:13px;color:var(--muted-foreground,#536771)}
+.line{font-size:12px;gap:14px;min-height:20px}.line b{flex:1;height:8px;border-radius:3px;background:var(--muted,#e7edf1)}.line i{display:block;border-radius:3px;height:100%}.line div{width:95px;text-align:right}
+footer{border-top:1px solid var(--border,#dce5ec);padding-top:10px;margin-top:13px;color:var(--muted-foreground,#607489);font-size:12px}
+</style></head><body><header><nav><button data-w="both">综合</button><button data-w="day">晴昼</button><button data-w="night">雨夜</button></nav><div class="key"><i class="old"></i>优化前　<i class="new"></i>优化后</div></header>
+<main aria-live="polite"></main><footer>16 个模拟机位 · 晴昼和雨夜各采样 8 秒飞行。按 Mirror 场景消息合批计算，批次合计覆盖 16 席。未计入 HUD、广播音频、协议开销和重传。</footer>
+<script>const series={"both": {"飞行时每席平均流量": [174.877197265625, 8.516883850097656, "KiB/s"], "开局单席单帧峰值": [32.8359375, 1.0517578125, "KiB"], "飞行单席单帧峰值": [17.4365234375, 1.1650390625, "KiB"], "飞行阶段发送批次": [5728.0, 3752.0, ""], "开局阶段发送批次": [1568.0, 1658.0, ""]}, "day": {"飞行时每席平均流量": [182.624267578125, 8.942710876464844, "KiB/s"], "开局单席单帧峰值": [32.8359375, 1.0517578125, "KiB"], "飞行单席单帧峰值": [16.6142578125, 0.9130859375, "KiB"], "飞行阶段发送批次": [1904.0, 1876.0, ""], "开局阶段发送批次": [272.0, 451.0, ""]}, "night": {"飞行时每席平均流量": [167.130126953125, 8.091056823730469, "KiB/s"], "开局单席单帧峰值": [24.052734375, 1.0517578125, "KiB"], "飞行单席单帧峰值": [17.4365234375, 1.1650390625, "KiB"], "飞行阶段发送批次": [3824.0, 1876.0, ""], "开局阶段发送批次": [1296.0, 1207.0, ""]}};const buttons=Array.from(document.querySelectorAll("button"));
+function render(key){
+buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===key));
+document.querySelector('main').innerHTML=Object.entries(series[key]).map(([name,[a,b,unit]])=>{
+const pct=(b/a-1)*100;
+function line(v,style){return '<div class="line"><b><i class="'+style+'" style="width:'+v/Math.max(a,b)*100+'%"></i></b><div>'+ (unit?v.toFixed(2):v.toLocaleString("en-US"))+' '+unit+'</div></div>'}
+return '<div class="row"><div class="caption">'+name+'<span>'+(pct>0?'增加 ':'减少 ')+Math.abs(pct).toFixed(1)+'%</span></div>'+line(a,"old")+line(b,"new")+'</div>'}).join('')}
+buttons.forEach(btn=>btn.onclick=()=>render(btn.dataset.w));render('both')</script></body></html>

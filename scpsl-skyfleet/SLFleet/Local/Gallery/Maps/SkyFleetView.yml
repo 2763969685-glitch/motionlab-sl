@@ -1,0 +1,64 @@
+schematics:
+  skygallery:
+    schematic_name: SkyGallery
+    position: (0, 650, 0)
+    rotation: (0, 0, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skys01:
+    schematic_name: SkyS01
+    position: (-27, 653, -12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skys02:
+    schematic_name: SkyS02
+    position: (-9, 653, -12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skys03:
+    schematic_name: SkyS03
+    position: (9, 653, -12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skys04:
+    schematic_name: SkyS04
+    position: (27, 653, -12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skyg01:
+    schematic_name: SkyG01
+    position: (-27, 653, 12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skyg02:
+    schematic_name: SkyG02
+    position: (-9, 653, 12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skyg03:
+    schematic_name: SkyG03
+    position: (9, 653, 12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
+  skyg04:
+    schematic_name: SkyG04
+    position: (27, 653, 12)
+    rotation: (0, 34, 0)
+    scale: (1, 1, 1)
+    room: Unknown
+    index: -1
