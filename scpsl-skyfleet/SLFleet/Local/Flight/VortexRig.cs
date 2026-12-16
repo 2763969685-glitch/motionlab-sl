@@ -19,18 +19,20 @@ internal sealed class VortexRig : IDisposable {
     }
     internal VortexRig(Vector3 eye,SeatStream stream){
         try{
-            stormFunnel=new Kit(eye,false,103,stream);
-            stormCloud=new Kit(eye,false,118,stream);
+            // Yaw commutes with the deck's equal X/Z scales. Send the common
+            // translation and size once, plus just the funnel's local spin.
+            stormCloud=new Kit(eye,false,118,stream,grouped:true);
+            stormFunnel=new Kit(Vector3.zero,false,103,stream,parent:stormCloud,grouped:true);
             // Continuous curved spine. Each tilted lobe overlaps its neighbours,
             // with a broad rotating wall cloud and a narrow tail of spray.
-            for(int i=0;i<=10;i++){
-                float t=i*.1f,a=5.8f*t+.9f,w=Radius(t)*2;
+            for(int i=0;i<=7;i++){
+                float t=i/7f,a=5.8f*t+.9f,w=Radius(t)*2;
                 stormFunnel.Ball(Axis(t),new Vector3(w,4.86f+.5f*t,w*.96f),
                     i%2==0?"395973":"416580",new Vector3(0,a*Mathf.Rad2Deg,-6));
             }
-            for(int i=0;i<22;i++){
-                float t=i/22f;
-                stormFunnel.Beam(Strip(t),Strip(t+.0456f),.10f+.27f*t,.13f+.2f*t,i%5==2?"CBF2F8":"8FBFD6");
+            for(int i=0;i<17;i++){
+                float t=i/17f;
+                stormFunnel.Beam(Strip(t),Strip((i+1)/17f),.10f+.27f*t,.13f+.2f*t,i%5==2?"CBF2F8":"8FBFD6");
             }
             stormCloud.Ball(new Vector3(0,9.2f,0),new Vector3(11.6f,2.3f,10.4f),"293F58");
             for(int i=0;i<6;i++){
@@ -64,8 +66,7 @@ internal sealed class VortexRig : IDisposable {
         // Keep the two rotating layers together when flying over or under it.
         at.y=eye.y+Mathf.Clamp((float)local.Y*ratio,-height*9.4f,height*9.4f);
         float a=(float)field.Spin;
-        stormFunnel.Set(at,Quaternion.Euler(0,a,0));
-        stormFunnel.Scale(scale);
+        if(radius>18f)stormFunnel.Set(Vector3.zero,Quaternion.Euler(0,a*.48f,0));
         stormCloud.Set(at,Quaternion.Euler(0,a*.52f,0));
         stormCloud.Scale(scale);
     }

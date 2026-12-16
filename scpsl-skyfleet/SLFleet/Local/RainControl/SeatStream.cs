@@ -11,7 +11,9 @@ namespace RainControl;
 // the dependency of FleetPreview. No host-wide interest manager or owner changes.
 public sealed class SeatStream
 {
-    private const int PerPeer=7, PerFrame=56;
+    // Share one frame budget across lobby, rain, flight and reconnects.
+    // The caller rotates the starting seat so large rooms make progress fairly.
+    private const int PerPeer=7, PerFrame=42;
     private static int stamp=-1, total;
     private static readonly Dictionary<int,int> used=new();
     // The server build exposes AddObserver internally. Use its own path so that
@@ -52,6 +54,9 @@ public sealed class SeatStream
             if(Time.unscaledTime<checkAt)return true;
             checkAt=Time.unscaledTime+.75f;
             cursor=0; // recover a connection that went not-ready between frames
+            // Reused streams (badge swaps, weather changes) must not retain
+            // destroyed identities for the lifetime of the lobby.
+            if(ordered.Count>128)ordered.RemoveAll(x=>x==null||x.netId==0);
         }
         if(stamp!=Time.frameCount){stamp=Time.frameCount;used.Clear();total=0;}
         used.TryGetValue(Peer.connectionId,out int sent);

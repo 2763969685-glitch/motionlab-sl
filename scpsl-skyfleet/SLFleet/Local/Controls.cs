@@ -18,6 +18,8 @@ public sealed partial class FleetPreview {
     static readonly string[] buttonActions={"s01","s02","s03","s04","g01","g02","g03","g04","ready","weather","size","board","skill","boost","turn","next","leave","light"};
     ServerSpecificSettingBase[] bindings=Array.Empty<ServerSpecificSettingBase>();
     HintParameter[] hotkeys;
+    readonly HintWire literalHints=new();
+    HintWire keyHints;
     int baseId;
     void InstallControls(){
         try{
@@ -40,6 +42,7 @@ public sealed partial class FleetPreview {
             list.Add(new SSButton(baseId+33,"天气投票   /   晴昼","晴昼",null,"过半数投雨夜才会下雨"));
             list.Add(new SSButton(baseId+34,"天气投票   /   雨夜","雨夜",null,"雨幕、旋转龙卷风与侦察共享"));
             Heading(3,"快捷键    ·    左侧为大厅，右侧为比赛");
+            keyHints=null;
             var keys=new[]{KeyCode.J,KeyCode.K,KeyCode.V,KeyCode.R,KeyCode.L,KeyCode.M,KeyCode.Backspace,KeyCode.Mouse0};
             var names=new[]{"上一架 / 翻滚","下一架 / 急转","换阵营 / 切换关注","准备 / 机型技能","天气投票 / 精简仪表","队伍名单 / 计分板","取消准备 / 离开对局","点选图标 / 手动脉冲"};
             hotkeys=new HintParameter[keys.Length];
@@ -66,7 +69,7 @@ public sealed partial class FleetPreview {
         SSS.ServerOnSettingValueReceived-=Button;
         var old=SSS.DefinedSettings??Array.Empty<ServerSpecificSettingBase>();
         SSS.DefinedSettings=old.Where(x=>!bindings.Any(y=>ReferenceEquals(x,y))).ToArray();
-        bindings=Array.Empty<ServerSpecificSettingBase>();hotkeys=null;
+        bindings=Array.Empty<ServerSpecificSettingBase>();hotkeys=null;keyHints=null;
         SSS.SendToAll();
     }
     void Button(ReferenceHub hub,ServerSpecificSettingBase value){
@@ -147,9 +150,13 @@ public sealed partial class FleetPreview {
         if(template==card.LastHint&&now<card.HintRefresh)return;
         seconds=Math.Max(1.55f,seconds);
         try{
-            if(hotkeys!=null&&template.Contains("{"))p.SendHint(template,hotkeys,null,seconds);
-            else if(!template.Contains("{"))p.SendHint(template,seconds);
-            else p.SendHint(string.Format(template,keypad),seconds);
+            bool keyed=template.Contains("{");
+            string text=keyed && hotkeys==null?string.Format(template,keypad):template;
+            bool bind=keyed && hotkeys!=null;
+            var wire=bind?(keyHints??=new HintWire(hotkeys)):literalHints;
+            if(wire.Pack(text,out var format,out var args))p.SendHint(format,args,null,seconds);
+            else if(bind)p.SendHint(text,hotkeys,null,seconds);
+            else p.SendHint(text,seconds);
             card.LastHint=template;
             card.HintRefresh=now+.89f+.03f*(card.Pad%4);
         }catch(Exception e){Log.Warn("[Fleet] UI "+e.Message);}

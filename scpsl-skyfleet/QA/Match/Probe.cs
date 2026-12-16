@@ -51,7 +51,9 @@ public sealed partial class FleetPreview {
     static void VerifyReticle(Player viewer){
         const System.Reflection.BindingFlags fields=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
         var eye=new Vector3(0,AirSpace.SeatHeight,0);
-        using var fx=new FlightFx(eye,new RainControl.SeatStream(viewer.ConnectionToClient),0);
+        var link=new RainControl.SeatStream(viewer.ConnectionToClient);
+        using var hull=AirSpace.Plane(eye,0,link);
+        using var fx=new FlightFx(eye,link,0,hull);
         Kit Rig(string id)=>(Kit)typeof(FlightFx).GetField(id,fields).GetValue(fx);
         bool Shown(Kit k)=>(bool)typeof(Kit).GetField("visible",fields).GetValue(k);
         Transform Root(Kit k)=>((PrimitiveObjectToy)typeof(Kit).GetField("root",fields).GetValue(k)).Transform;
@@ -85,7 +87,45 @@ public sealed partial class FleetPreview {
         }
         Pose(-f*19,false);Assert(!Shown(arrow)&&!Shown(frame),"concealed arrow");
         Pose(f*19);Pose(f*19,false);Assert(!Shown(arrow)&&!Shown(frame),"concealed frame");
+        Assert(Root(frame).localScale==Vector3.zero,"one transform hides marker");
+        Pose(f*19);
+        Assert(Root(frame).localScale.x>0,"marker scale restored");
+        var flame=Root(Rig("flame"));
+        var at=FlightFx.Hull(eye,q);
+        hull.Set(at,q*Quaternion.Euler(0,180,0));
+        var nozzle=Airframe.Nozzles(0)[0];
+        var expected=at+q*new Vector3(0,nozzle.y,-nozzle.z)*AirSpace.PlaneScale;
+        Assert(flame.parent==Root(hull) && Vector3.Distance(flame.position,expected)<.002f &&
+            Mathf.Abs(flame.lossyScale.x-1)<.001f && Vector3.Dot(flame.forward,f)>.999f,"mounted exhaust pose");
         Log.Info("[TEST] camera reticle, pull, charge, rear arrow, concealment PASS");
+    }
+    void CheckWire(string source,bool keyed){
+        var wire=new HintWire(keyed?hotkeys:null);
+        if(!wire.Pack(source,out var encoded,out var args))return;
+        Mirror.NetworkWriter Write(string text,Hints.HintParameter[] values){
+            var buffer=new Mirror.NetworkWriter();
+            new Hints.TextHint(text,values,null,1.55f).Serialize(buffer);
+            return buffer;
+        }
+        var original=Write(source,keyed?hotkeys:new Hints.HintParameter[]{new Hints.StringHintParameter("")});
+        var packed=Write(encoded,args);
+        Assert(packed.Position<original.Position,"HUD bytes");
+        var hint=Hints.TextHint.FromNetwork(new Mirror.NetworkReader(packed.ToArraySegment()));
+        const System.Reflection.BindingFlags fields=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
+        var format=(string)typeof(Hints.TextHint).GetProperty("Text",fields).GetValue(hint);
+        var decoded=(Hints.HintParameter[])typeof(Hints.Hint).GetProperty("Parameters",fields).GetValue(hint);
+        var values=new string[decoded.Length];
+        for(int i=0;i<values.Length;i++){
+            if(keyed&&i<hotkeys.Length){
+                Assert(decoded[i].GetType()==hotkeys[i].GetType(),"key type");
+                values[i]=keypad[i];
+            }else{
+                var item=decoded[i];
+                values[i]=(string)item.GetType().BaseType.GetProperty("Value",fields).GetValue(item);
+            }
+        }
+        Assert(string.Format(format,values)==(keyed?string.Format(source,keypad):source),"lossless HUD");
+        Log.Info($"[TEST] HUD wire keys={keyed} {original.Position} -> {packed.Position}");
     }
     void VerifyFeedback(){
         var g=new WingGame(4);
@@ -99,6 +139,7 @@ public sealed partial class FleetPreview {
         foreach(bool compact in new[]{false,true})foreach(bool board in new[]{false,true}){
             var text=FlightHud.Text(g,0,0,"前方",board,compact,0,"已切换关注");
             CheckMarkup(text);
+            CheckWire(text,false);
             if(!board)Assert(text.Contains("<mspace=25>")&&text.Contains("<mspace=9>")&&text.Contains("<voffset=509>"),"meter and alert layers");
             foreach(string token in new[]{"得分 +1","护盾 −2","护航抵消","翻滚闪避","补给 +1","已切换关注","被追踪"})Assert(text.Contains(token),"feedback "+token);
             if(compact&&!board)Assert(text.Contains("展开"),"compact exit");
@@ -316,6 +357,7 @@ public sealed partial class FleetPreview {
         CheckMarkup(hud);
         string bound=FlightHud.Text(air.Game,1,1,"晴昼",false,false,0,"",keys:255);
         CheckMarkup(string.Format(bound,keypad));
+        CheckWire(bound,true);
         Assert(!string.Format(bound,keypad).Contains("{"),"bound actions");
         Assert(new[]{"翻滚","急转","左键","目标脉冲","空速","机动","补给","<align=right>","<align=left>"}.All(hud.Contains),"split HUD");
         Log.Info("[TEST] cross-team pilot + HUD bytes="+System.Text.Encoding.UTF8.GetByteCount(hud));

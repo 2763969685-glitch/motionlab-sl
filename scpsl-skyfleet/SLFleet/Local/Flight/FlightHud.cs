@@ -6,7 +6,18 @@ internal static class FlightHud {
     const string Ice="8CDEFF",White="F1F5F8",Mint="8AF3C9",Gold="FFD184",Grey="BDD5DC",Alert="FF9976";
     static string Tint(string color,string text)=>HudLayout.Tint(color,text);
     static string Clock(double x)=>Math.Max(.1,Math.Ceiling(x*10)/10).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+"s";
-    static string Cell(string label,bool active,bool cooling)=>Tint(active?Mint:cooling?Grey:White,label);
+    static string CellColor(bool active,bool cooling)=>active?Mint:cooling?Grey:White;
+
+    // Keep the original spacing but emit only one colour tag per run.
+    struct ColorLine {
+        string prefix,tone,run;
+        internal void Add(string value,string color,string gap="    "){
+            if(tone==color){run+=gap+value;return;}
+            if(tone!=null)prefix=ToString()+gap;
+            tone=color;run=value;
+        }
+        public override string ToString()=>tone==null?"":prefix+Tint(tone,run);
+    }
 
     // ResolvePair lasts one simulation tick. Retain each event across HUD samples,
     // even if the next target is already selected or this was the final tick.
@@ -16,25 +27,24 @@ internal static class FlightHud {
     }
     static string Feedback(WingGame g,int i,out string support){
         bool Recent(int tick)=>g.Frame>=tick&&g.Frame-tick<75;
-        string text="";
-        void Add(string s,string c){text+=(text==""?"":"    ")+Tint(c,s);}
+        var score=new ColorLine();
         var p=g.Jets[i];
         if(Recent(p.PulseFrame)){
-            if(p.PulseHit)Add("脉冲命中  ·  得分 +1",Mint);
-            else Add(g.Deflected[i]==1?"对方翻滚闪避":g.Deflected[i]==2?"对方护航抵消":"脉冲未得分",Gold);
+            if(p.PulseHit)score.Add("脉冲命中  ·  得分 +1",Mint);
+            else score.Add(g.Deflected[i]==1?"对方翻滚闪避":g.Deflected[i]==2?"对方护航抵消":"脉冲未得分",Gold);
         }
         if(Recent(g.LastLost[i])){
             int contacts=g.LostAmount[i]-(p.LastStormLoss==g.LastLost[i]?1:0);
-            if(contacts>0)Add("护盾 −"+contacts,Alert);
+            if(contacts>0)score.Add("护盾 −"+contacts,Alert);
         }
-        if(Recent(p.LastStormLoss))Add("龙卷风  ·  护盾 −1",Alert);
-        string score=text;text="";
-        if(Recent(g.LastRoll[i]))Add("翻滚闪避",Mint);
-        if(Recent(g.LastBlock[i]))Add("护航抵消",Mint);
-        if(Recent(g.Healed[i]))Add("补给 +1",Mint);
-        if(g.SkillReady[i]>0&&Recent(g.SkillReady[i])&&g.Wait(i)==0)Add(g.SkillName(i)+"就绪",Mint);
-        if(Recent(g.MoveReadyAt[i])&&p.Cooldown==0)Add("机动就绪",Mint);
-        support=text;return score;
+        if(Recent(p.LastStormLoss))score.Add("龙卷风  ·  护盾 −1",Alert);
+        var help=new ColorLine();
+        if(Recent(g.LastRoll[i]))help.Add("翻滚闪避",Mint);
+        if(Recent(g.LastBlock[i]))help.Add("护航抵消",Mint);
+        if(Recent(g.Healed[i]))help.Add("补给 +1",Mint);
+        if(g.SkillReady[i]>0&&Recent(g.SkillReady[i])&&g.Wait(i)==0)help.Add(g.SkillName(i)+"就绪",Mint);
+        if(Recent(g.MoveReadyAt[i])&&p.Cooldown==0)help.Add("机动就绪",Mint);
+        support=help.ToString();return score.ToString();
     }
     static string Warning(WingGame g,int i){
         if(g.Hp[i]<=0)return "";
@@ -112,7 +122,7 @@ internal static class FlightHud {
                 if(side==0)h.Left();else h.Right();
                 for(int row=page*16+side;row<Math.Min(g.Size,page*16+16);row+=2){
                     string label=(row==slot?"› ":"")+g.Label(row)+" / "+PilotRoster.Short(g.Models[row])+"　"+g.Hp[row]+"　"+g.Jets[row].Points;
-                    h.Row(615-row%16/2*38,Tint(row==slot?Mint:g.Hp[row]==0?"98A6B3":side==0?Ice:White,label));
+                    h.Row(615-row%16/2*38,label,row==slot?Mint:g.Hp[row]==0?"98A6B3":side==0?Ice:White);
                 }
                 h.End();
             }
@@ -175,9 +185,14 @@ internal static class FlightHud {
         Meter(265,"机动",1-p.Cooldown/Pilot.MoveRecovery,p.Cooldown>0?Clock(p.Cooldown):"就绪",p.Cooldown>0?Gold:Mint);
         if(!watching)h.Row(193,Tint(p.Charged?Mint:p.Tracking?Ice:White,Guide(g,i,state,bearing,pulse)));
         if(!watching&&!compact){
-            string Held(int bit,string label)=>Tint((p.Input&bit)!=0?Mint:Grey,label);
-            h.Row(151,Held(Drive.Forward,"W 加速")+"    "+Held(Drive.Brake,"S 减速"));
-            h.Row(115,Held(Drive.Left,"A 左移")+"    "+Held(Drive.Right,"D 右移"));
+            string Held(int bit)=>(p.Input&bit)!=0?Mint:Grey;
+            void Pair(int y,string a,int keyA,string b,int keyB){
+                string ca=Held(keyA),cb=Held(keyB);
+                if(ca==cb)h.Row(y,a+"    "+b,ca);
+                else h.Row(y,Tint(ca,a)+"    "+Tint(cb,b));
+            }
+            Pair(151,"W 加速",Drive.Forward,"S 减速",Drive.Brake);
+            Pair(115,"A 左移",Drive.Left,"D 右移",Drive.Right);
         }
         h.End();
         h.Right();
@@ -195,9 +210,13 @@ internal static class FlightHud {
         h.End();
         // TMP highlights span multiple zero-height lines. Use text colour
         // alone for ready, active and recovering actions.
-        if(!watching&&!compact)h.Row(86,"<b>"+Cell(Key(0,"J")+"  翻滚",p.Mode==Move.Burst,p.Cooldown>0)
-            +"       "+Cell(Key(1,"K")+"  急转",p.Mode==Move.Curve,p.Cooldown>0)
-            +"       "+Cell(pulse+"  脉冲",p.Charged,p.Rest>0)+"</b>");
+        if(!watching&&!compact){
+            var actions=new ColorLine();
+            actions.Add(Key(0,"J")+"  翻滚",CellColor(p.Mode==Move.Burst,p.Cooldown>0));
+            actions.Add(Key(1,"K")+"  急转",CellColor(p.Mode==Move.Curve,p.Cooldown>0),"       ");
+            actions.Add(pulse+"  脉冲",CellColor(p.Charged,p.Rest>0),"       ");
+            h.Row(86,"<b>"+actions.ToString()+"</b>");
+        }
         h.Row(48,"<size=17>"+Key(2,"V")+(watching?" 切换观战":" 切换关注")+"      "+Key(4,"L")+
             (compact?" 展开":" 精简")+"      "+Key(5,"M")+" 名单      "+Key(6,"退格")+" 离开</size>");
         return h.ToString();

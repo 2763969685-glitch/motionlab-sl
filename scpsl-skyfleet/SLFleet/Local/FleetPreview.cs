@@ -19,7 +19,7 @@ public sealed partial class FleetPreview : Plugin
     public override string Name {get{return "FleetPreview";}}
     public override string Author {get{return "SkyFleet";}}
     public override string Description=>"Transit 07 / SkyFleet multiplayer";
-    public override Version Version=>new Version(3,8,1);
+    public override Version Version=>new Version(3,9,0);
 #if SL15
     public override Version RequiredApiVersion=>new Version(2,0,0);
 #else

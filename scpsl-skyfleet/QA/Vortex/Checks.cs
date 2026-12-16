@@ -92,7 +92,28 @@ static class Checks {
         g=new WingGame(4);inputs=new Aim[4];p=g.Jets[0];Tick();
         Verify(p.Tracking&&g.Cycle(0)&&g.Focus[0]==3&&!p.Tracking&&p.Progress==0,"focus resets");
     }
+    static void ContactCheck(){
+        var g=new WingGame(6);
+        var ids=new int[5];var distances=new double[5];
+        g.Jets[0].P=new V(0,0,0);
+        g.Jets[1].P=new V(0,0,-212);g.Focus[0]=1;
+        g.Jets[2].P=new V(0,0,-80);
+        g.Jets[3].P=new V(0,0,90);
+        g.Jets[4].P=new V(0,0,-32);
+        g.Jets[5].P=new V(250,0,1);
+        var forward=new V(0,0,1);
+        Verify(g.Contacts(0,ids,distances)==5,"unfiltered contacts");
+        Verify(g.Contacts(0,ids,distances,forward)==3 && ids[0]==1 &&
+            ids[1]==4 && ids[2]==3 && distances[2]==8100,"focus, close pass, forward order");
+        Verify(g.Contacts(0,new int[1],new double[1],forward)==1,"single marker");
+        g.Rain=true;
+        Verify(g.Contacts(0,ids,distances,forward)==2 && ids[0]==4 && ids[1]==3,
+            "rain must conceal a distant focus");
+        Verify(g.Contacts(0,ids,distances,new V(0,0,-1))==2 &&
+            ids[0]==4 && ids[1]==2,"turn and restore a culled marker");
+    }
     static void Main(){
+        ContactCheck();
         SightChecks();
         StormCheck();
         var m=new FlightMotion();

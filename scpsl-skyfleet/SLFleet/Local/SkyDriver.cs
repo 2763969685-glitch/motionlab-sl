@@ -23,6 +23,7 @@ public sealed partial class FleetPreview {
         generation++;
         Timing.KillCoroutines(driver);
         air?.Dispose();air=null;
+        AirRun.Drain(int.MaxValue);
         ClearQueue();
         if(night)try{RainPlugin.Sky(false,null);}catch(Exception e){Log.Warn("[Fleet] Rain release "+e.Message);}
         night=false;weatherReady=0;

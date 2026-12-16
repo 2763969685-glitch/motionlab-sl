@@ -187,7 +187,7 @@ internal sealed partial class WingGame
     }
     // Bounded selection for the cockpit. Keep the visible focus, plus the
     // closest neighbours. Concealed contacts consume no slots in the pool.
-    internal int Contacts(int i,int[] ids,double[] distances)
+    internal int Contacts(int i,int[] ids,double[] distances,V? look=null)
     {
         int filled=0, limit=ids.Length;
         for(int j=0;j<Size;j++){
@@ -195,7 +195,13 @@ internal sealed partial class WingGame
             V delta=Jets[j].P-Jets[i].P;
             double d=delta.Dot(delta);
             if(Rain && i%2!=j%2 && !Recon.Nearby(delta))continue;
-            if(j==Focus[i])d=-1;
+            if(j==Focus[i])d=-1; // always keep the pointer, even at the rear pole
+            else if(look.HasValue){
+                // More than 160 degrees of horizontal coverage, including a
+                // margin for a turn between draws. Keep very close passes.
+                double front=look.Value.Dot(delta);
+                if(d>35*35&&(front<=0||front*front<.0225*d))continue;
+            }
             int k=filled;
             if(k==limit && d>=distances[k-1])continue;
             for(;k>0 && d<distances[k-1];k--){

@@ -9,7 +9,7 @@ using Log=LabApi.Features.Console.Logger;
 namespace SkyDuel;
 
 internal static class AirSpace {
-    internal const float SeatHeight=885f;
+    internal const float SeatHeight=885f,PlaneScale=.19f;
     internal static float Distance(float radius)=>7+35*(1-Mathf.Exp(-radius/340));
     internal static Vector3 Project(V relative,double pull){
         var v=new Vector3((float)relative.X,(float)relative.Y,(float)relative.Z);
@@ -37,7 +37,7 @@ internal static class AirSpace {
         try{
             Patterns.Plane[model](k);
             Airframe.Finish(k,model);
-            k.Scale(Vector3.one*.19f);
+            k.Scale(Vector3.one*PlaneScale);
             if(!k.Synced||k.Count!=Patterns.Size[model+4]+Airframe.PartCount+1)throw new InvalidOperationException("Plane rig mismatch");
             return k;
         }catch{k.Dispose();throw;}
@@ -45,7 +45,7 @@ internal static class AirSpace {
     // The nearest contacts carry a small, static exhaust on the same root.
     // At distance, collapse the entire contact to one colour-coded diamond.
     internal static Kit Marker(Vector3 at,int side,SeatStream stream,bool compact){
-        var k=new Kit(at,false,0,stream,simple:compact);
+        var k=new Kit(at,false,0,stream,simple:compact,grouped:true);
         try{
             // A small contact is one visible diamond, with no separate parent.
             if(compact){k.Scale(new Vector3(.77f,.16f,.77f));return k;}
@@ -67,9 +67,18 @@ internal sealed class AirRun:IDisposable {
         last=start=time;carry=0;
         foreach(var v in views)if(v!=null)v.ResetDraw();
     }
+    int nextSeat;
+    int Rotate(){
+        int first=nextSeat;
+        nextSeat=(first+1)%views.Length;
+        return first;
+    }
     internal bool Pump(){
         bool ready=true;
-        foreach(var v in views)if(v!=null){
+        int startAt=Rotate();
+        for(int k=0;k<views.Length;k++){
+            var v=views[(startAt+k)%views.Length];
+            if(v==null)continue;
             bool entering=!v.Active;
             ready&=v.Prepare();
             if(entering&&v.Active)Seated?.Invoke(v.P);
@@ -171,7 +180,9 @@ internal sealed class AirRun:IDisposable {
     }
     internal bool Update(){
         float now=Time.realtimeSinceStartup;
-        foreach(var s in views){
+        int startAt=Rotate();
+        for(int k=0;k<views.Length;k++){
+            var s=views[(startAt+k)%views.Length];
             if(s==null)continue;
             try {
                 if(!s.Valid){Leave(s.P,true);continue;}
@@ -194,6 +205,17 @@ internal sealed class AirRun:IDisposable {
             catch(Exception ex){Log.Error("[Fleet] View "+ex.Message);Leave(s.P,true);}
         }
         return Count>0;
+    }
+    // Only a completed match can defer destruction. Restore controls and
+    // position immediately, then release whole seats in child-first order.
+    static readonly Queue<View> retiring=new();
+    internal void Retire(){
+        foreach(var s in views)if(s!=null)s.Release(true);
+        Array.Clear(views,0,views.Length);
+        Drain();
+    }
+    internal static void Drain(int budget=4){
+        while(budget-->0 && retiring.Count>0)retiring.Dequeue().ReleaseMeshes();
     }
     public void Dispose(){
         foreach(var s in views)if(s!=null){
@@ -231,7 +253,7 @@ internal sealed class AirRun:IDisposable {
         private readonly float started;
         private int nextDraw=-1, lastPilot=-1, nextWind=-1;
         private float nextHint,nextRain,nextPose;
-        private const int Detailed=4;
+        private const int Detailed=3;
         private readonly int[] binding,rank;
         private readonly int[] lastPose;
         internal void ResetDraw(){nextDraw=-1;nextHint=0;Refresh=true;}
@@ -261,7 +283,7 @@ internal sealed class AirRun:IDisposable {
             plane=AirSpace.Plane(Center,Type,Stream);
             icons=new Kit[contacts.Length];
             for(int i=0;i<icons.Length;i++)icons[i]=AirSpace.Marker(Center,i%2,Stream,i>=Detailed);
-            fx=new FlightFx(Center,Stream,Type);
+            fx=new FlightFx(Center,Stream,Type,plane);
             if(wet)Tornado=new VortexRig(Center,Stream);
             // The first snapshots already include visibility and tint. Do not
             // switch every icon on in the same network tick at the starting bell.
@@ -349,13 +371,22 @@ internal sealed class AirRun:IDisposable {
             var hull=FlightFx.Hull(origin,camera);
             if(!down)plane.Set(hull,rot*Quaternion.Euler(0,180,0));
             Vector3 focus=eye;
-            int shown=g.Contacts(i,contacts,distances);
+            var sight=camera*Vector3.forward;
+            int shown=g.Contacts(i,contacts,distances,new V(sight.x,sight.y,sight.z));
             BindContacts(shown);
             for(int k=0;k<icons.Length;k++){
                 var icon=icons[k];int r=rank[k];
-                icon.Visible(r>=0);
-                if(r<0){binding[k]=-1;continue;}
+                if(r<0){icon.Visible(false);binding[k]=-1;continue;}
                 int j=binding[k];
+                // The arrow uses the actual bearing. The target mesh itself
+                // doesn't need updates while entirely behind the camera.
+                if(j==selected){
+                    focus=eye+AirSpace.Project(g.Jets[j].P-p.P,p.Pull);
+                    if(Vector3.Dot(focus-eye,sight)<0){
+                        icon.Visible(false);lastPose[k]=-100;continue;
+                    }
+                }
+                icon.Visible(true);
                 string rim=g.Frame-g.LastLost[j]<22?"FFAB89":
                     g.Frame-g.Healed[j]<38?"94FFD5":g.Guarded(j)?"B0ECFF":
                     g.Frame-g.LastSkill[j]<27||g.Jets[j].Shield?"FFF5CD":
@@ -366,16 +397,21 @@ internal sealed class AirRun:IDisposable {
                     icon.Tint(j%2==0?"23528D":"29333B",0,1);icon.Tint(rim,1,2);
                     icon.Tint(g.Jets[j].Accelerating?"FFFFFF":g.Models[j]>=4?"66DFFF":"FFAC62",4,1);
                 }
-                // Focus, close contacts and new bindings are immediate. Stagger
-                // the rest across two or three draws. Never delay hiding.
-                int period=compact?3:2;
-                if(!first&&j!=selected&&distances[r]>145*145&&lastPose[k]>=0&&
-                   (g.Frame/stride+k)%period!=0&&g.Frame-lastPose[k]<period*stride)continue;
-                var point=eye+AirSpace.Project(g.Jets[j].P-p.P,p.Pull);
+                // Always update the focus and newly bound markers. Interleave
+                // distant wings on this seat's normal batch. Use a larger dead
+                // zone for the smallest markers, relative to their depth.
+                float d2=(float)distances[r];
+                bool priority=first||j==selected||lastPose[k]<0||d2<80*80;
+                int period=compact?(d2>180*180?5:3):(d2>220*220?3:2);
+                if(!priority && (g.Frame/stride+k+Slot)%period!=0 &&
+                    g.Frame-lastPose[k]<period*stride)continue;
+                var point=j==selected?focus:eye+AirSpace.Project(g.Jets[j].P-p.P,p.Pull);
                 var q=Rotation(g.Jets[j]);
-                icon.Set(point,compact?q*Quaternion.Euler(0,45,0):q);
+                if(compact)q*=Quaternion.Euler(0,45,0);
+                if(priority)icon.Set(point,q);
+                else icon.Set(point,q, (point-eye).magnitude*(compact?.003f:.0016f),
+                    compact?.995f:.99965f);
                 lastPose[k]=g.Frame;
-                if(j==selected)focus=point;
             }
             if(Tornado!=null&&(first||g.Frame>=nextWind)&&g.Storm is Vortex field){
                 Tornado.Draw(field,p.P,origin);
@@ -387,7 +423,15 @@ internal sealed class AirRun:IDisposable {
             bool down=g.Hp[Slot]<=0;
             int i=down?g.Focus[Slot]:Slot;
             bool first=lastPilot!=i;
+            // Cruise at 12 Hz in large rooms. Preserve 15 Hz in a lock,
+            // during manoeuvres and while a pulse or impact is visible.
+            var jet=g.Jets[i];
+            if(stride==4 && !jet.Tracking && !jet.Accelerating && jet.Progress<1 &&
+                g.Frame-jet.PulseFrame>24 && g.Frame-g.LastLost[i]>24)stride=5;
+            // The game clock is frozen at zero in countdown. Do not let that
+            // reset every seat to the very same tick for the rest of the match.
             if(nextDraw<0)nextDraw=1+Slot%stride;
+            if(countdown<=0 && stride==4 && nextDraw>g.Frame+3)nextDraw=g.Frame+3;
             bool update=first||(countdown>0?now>=nextPose:g.Frame>=nextDraw);
             int latest=g.EventFrame(Slot);
             var state=FlightHud.Lock(g,i);
@@ -399,14 +443,20 @@ internal sealed class AirRun:IDisposable {
                 nextRain=now+.05f;
             }
             if(update){
-                nextDraw=g.Frame+stride;lastPilot=i;nextPose=now+stride/60f;
+                if(countdown<=0)nextDraw=g.Frame+stride-(g.Frame+stride-1-Slot%stride)%stride;
+                nextPose=now+(nextPose==0?1+Slot%stride:stride)/60f;
+                lastPilot=i;
                 var eye=P.Camera.position;if((eye-Center).sqrMagnitude>1)eye=Center;
                 Render(g,i,eye,first,stride);
             }
             if(!refresh)return;
             // Larger meter templates update on a slower heartbeat. Actions and events
             // take the fast path above, independently of the scene draw interval.
-            nextHint=now+(countdown>0?.18f:Score?.43f:Compact?.26f:.295f);Refresh=false;
+            // Important changes still bypass this heartbeat. Align ordinary
+            // updates with a pose batch, and spread the countdown across seats.
+            nextHint=now+(countdown>0?.32f+.01f*(Slot%5):Score?.49f:
+                state==FlightHud.LockState.Charging?.25f:Compact?.42f:.38f);
+            Refresh=false;
             lastEvent=latest;counting=countdown>0;earliest=now+.095f;
             var p=g.Jets[i];int selected=g.Focus[i];
             lastLock=state;lastFocus=selected;
@@ -421,7 +471,8 @@ internal sealed class AirRun:IDisposable {
             if(send!=null)send(P,hint,.65f);
             else if(!P.IsDummy)P.SendHint(string.Format(hint,"J","K","V","R","L","M","退格","左键"),.65f);
         }
-        public void Dispose(){
+        public void Dispose()=>Release(false);
+        internal void Release(bool defer){
             if(closed)return;closed=true;
             try{
                 if(secured && !P.IsDestroyed){
@@ -435,9 +486,13 @@ internal sealed class AirRun:IDisposable {
                 }
             }catch(Exception ex){Log.Warn("[Fleet] Return "+ex.Message);}
             finally{
-                if(icons!=null)foreach(var k in icons)k?.Dispose();
-                Tornado?.Dispose();fx?.Dispose();plane?.Dispose();Sky?.Dispose();anchor?.Dispose();
+                if(defer)retiring.Enqueue(this);
+                else ReleaseMeshes();
             }
+        }
+        internal void ReleaseMeshes(){
+            if(icons!=null)foreach(var k in icons)k?.Dispose();
+            Tornado?.Dispose();fx?.Dispose();plane?.Dispose();Sky?.Dispose();anchor?.Dispose();
         }
     }
 }

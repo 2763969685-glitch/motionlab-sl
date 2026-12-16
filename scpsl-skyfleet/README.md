@@ -1,17 +1,23 @@
-# SkyFleet 3.8.1 · 07 号转运站
+# SkyFleet 3.9.0 · 07 号转运站
 
 SCP:SL 独立多人空战插件。两支编队在 90 秒内争夺空域。八架专机分为战斗、侦察、防护和支援四类，支持单人练习和多人自动分队。参赛者投票选择晴昼或雨夜。
 
 | 专服版本 | 安装包 | 依赖与说明 |
 | --- | --- | --- |
-| 14.2.9 | [下载 14.2.9 插件和大厅地图](release/SkyFleet_3.8.1_SL_14.2.9.zip) | LabAPI 1.1.7、ProjectMER 2026.7.6.1、Harmony · [操作与配置](SLFleet/README.md) |
-| 15.0.0 Public Beta 1 | [下载 15.0 Beta 插件](release/SkyFleet_3.8.1_SL_15.0-Beta.zip) | LabAPI 2.0.0，大厅内嵌 · [操作与配置](SkyFleet15/README.md) |
+| 14.2.9 | [下载 14.2.9 插件和大厅地图](release/SkyFleet_3.9.0_SL_14.2.9.zip) | LabAPI 1.1.7、ProjectMER 2026.7.6.1、Harmony · [操作与配置](SLFleet/README.md) |
+| 15.0.0 Public Beta 1 | [下载 15.0 Beta 插件](release/SkyFleet_3.9.0_SL_15.0-Beta.zip) | LabAPI 2.0.0，大厅内嵌 · [操作与配置](SkyFleet15/README.md) |
 
 [安装包 SHA-256](release/SHA256SUMS.txt) · [八架专机效果图](SLFleet/Preview/) · [选机和仪表演示](SLFleet/Pilots.html) · [试飞回放](SLFleet/Flight.html)
 
 网页演示可下载 HTML 后在本地打开。游戏内使用原版客户端的场景图元和提示系统。
 
 ![GOC 游隼机型展示](SLFleet/Preview/SkyG01_hero.png)
+
+## 3.9.0 多人同步
+
+16 个模拟机位在晴昼和雨夜各飞行 8 秒，场景数据每席平均从 11.18 降到 5.16 KiB/s。超过 8 名玩家时，巡航画面按 12 Hz 更新，跟踪、加速和脉冲反馈按 15 Hz 更新。对局判定保持 60 Hz。机位分批加载，正常结算时先归还角色控制，再分帧回收模型。
+
+[测试方法、原始数据与校验脚本](QA/Network390/) · [场景和 HUD 分项](QA/Network390/comparison.csv) · [八架机型的网格估算](QA/Network390/meshes.csv)
 
 ## 首次部署
 

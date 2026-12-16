@@ -7,21 +7,33 @@ namespace SkyDuel;
 // away from the eye as a unit. The screen-space air fragments stay at the eye.
 internal sealed class FlightFx:IDisposable {
     Kit target,pointer,flanks,flame,motes,shear,spray,wake,pulse,launch,impact,inbound;
-    readonly Vector3 nozzle,tip;
     static readonly Vector3[] Tips={
         new(6.05f,1.05f,4.36f),new(5.25f,1.36f,-2.54f),new(6.1f,.02f,1.46f),new(6.5f,1.66f,1.63f),
         new(7.5f,1.29f,.77f),new(4.46f,.68f,4.09f),new(6.53f,.08f,.78f),new(5.88f,-.04f,1.5f)
     };
     internal static Vector3 ChaseOffset(Pilot p,Quaternion r)=>r*new Vector3(0,-.405f,2.12f)*(float)p.Pull;
     internal static Vector3 Hull(Vector3 origin,Quaternion r)=>origin+r*new Vector3(0,-.94f,4.28f);
-    internal FlightFx(Vector3 at,SeatStream stream,int model){
-        Kit Rig(byte smooth=55)=>new Kit(at,false,smooth,stream);
+    internal FlightFx(Vector3 at,SeatStream stream,int model,Kit plane){
+        Kit Rig(byte smooth=55)=>new Kit(at,false,smooth,stream,grouped:true);
+        // The hull is turned around and scaled to fit the chase view. Mount
+        // fixed offsets once, then only length/colour can dirty an attachment.
+        Kit Mount(Vector3 offset){
+            var flip=Quaternion.Euler(0,180,0);
+            var local=flip*offset/AirSpace.PlaneScale;
+            var kit=new Kit(local,false,0,stream,parent:plane,grouped:true);
+            kit.Set(local,flip);
+            return kit;
+        }
         try{
-            target=Rig(0);pointer=Rig(0);BuildLock();flanks=Rig();flame=Rig(42);wake=Rig(42);
+            var ports=Airframe.Nozzles(model);
+            var tip=Tips[model]*AirSpace.PlaneScale;
+            target=Rig(0);pointer=Rig(0);BuildLock();
+            flanks=Mount(Vector3.zero);
+            flame=Mount(new Vector3(0,ports[0].y,-ports[0].z)*AirSpace.PlaneScale);
+            wake=Mount(new Vector3(0,tip.y,-tip.z));
             motes=Rig(42);shear=Rig(42);spray=Rig(42);
-            pulse=Rig(28);launch=Rig(32);impact=Rig(32);inbound=Rig(30);
+            pulse=Rig(28);launch=Mount(Vector3.forward*.46f);impact=Rig(32);inbound=Rig(30);
             bool ice=model>=4;
-            tip=Tips[model]*.19f;
             foreach(int d in new[]{-1,1}){
                 foreach(int y in new[]{-1,1}){
                     flanks.Beam(new Vector3(d*1.12f,0,0),new Vector3(d*.99f,y*.26f,0),.028f,.028f,"A4EEFF");
@@ -36,33 +48,30 @@ internal sealed class FlightFx:IDisposable {
 
                 // Split pulse, white central filaments and coloured trailing sparks.
                 float x=d*.62f;
-                launch.Ball(new Vector3(x,0,.04f),new Vector3(.24f,.135f,.38f),"F3FFFF");
+                launch.Oval(new Vector3(x,0,.04f),new Vector3(.21f,.17f,.125f),"F3FFFF",Quaternion.Euler(90,0,0));
                 launch.Box(new Vector3(x,0,0),new Vector3(.62f,.021f,.035f),"98F6FF",new Vector3(0,0,18*d));
                 launch.Box(new Vector3(x,0,0),new Vector3(.023f,.31f,.027f),"E0FEFF",new Vector3(0,0,18*d));
-                pulse.Ball(new Vector3(x,0,0),new Vector3(.16f,.155f,.56f),"E8FFFF");
+                pulse.Box(new Vector3(x,0,0),new Vector3(.115f,.115f,.56f),"E8FFFF",new Vector3(0,0,45));
                 pulse.Box(new Vector3(x,0,-1.18f),new Vector3(.064f,.054f,2.46f),"E6FFFF");
                 pulse.Box(new Vector3(x,.051f,-1.64f),new Vector3(.041f,.035f,3.18f),"4CCAFF");
-                pulse.Box(new Vector3(x,-.038f,-.92f),new Vector3(.034f,.024f,1.9f),"93FFEA");
                 inbound.Box(new Vector3(d*.052f,0,-.87f),new Vector3(.043f,.046f,1.78f),"FFB36B");
             }
-            inbound.Ball(Vector3.zero,new Vector3(.16f,.16f,.54f),"FFF2C6");
-            for(int k=0;k<11;k++){
+            inbound.Box(Vector3.zero,new Vector3(.115f,.115f,.54f),"FFF2C6",new Vector3(0,0,45));
+            for(int k=0;k<shards;k++){
                 float a=k*137.51f;
                 var q=Quaternion.Euler(0,0,a);
                 impact.Plate(q*new Vector3(0,.43f+k%5*.19f,(k%3-1)*.25f),
                     new Vector3(.044f+k%2*.028f,.35f+(k*7%6)*.13f,.046f),"A6FFE2",q);
             }
             impact.Box(Vector3.zero,new Vector3(1.32f,.05f,.07f),"F1FFFF",new Vector3(0,0,11));
-            impact.Ball(Vector3.zero,new Vector3(.39f,.39f,.23f),"FFFFFF");
-            var ports=Airframe.Nozzles(model);
-            nozzle=new Vector3(0,ports[0].y,-ports[0].z)*.19f;
+            impact.Oval(Vector3.zero,new Vector3(.39f,.105f,.39f),"FFFFFF",Quaternion.Euler(90,0,0));
             float width=(model==4||model==6)?.213f:model==2?.18f:.145f;
             foreach(var port in ports){
-                float x=-port.x*.19f;
+                float x=-port.x*AirSpace.PlaneScale;
                 flame.Ball(new Vector3(x,0,-.097f),new Vector3(width,width,.29f),ice?"F0FEFF":"FFF7CC");
                 flame.Ball(new Vector3(x,0,-.303f),new Vector3(width*.86f,width*.86f,.41f),ice?"68F3FF":"FFD16A");
                 flame.Ball(new Vector3(x,0,-.575f),new Vector3(width*.52f,width*.52f,.51f),ice?"209FFF":"FF8829");
-                flame.Ball(new Vector3(x,0,-.803f),new Vector3(width*.22f,width*.22f,.39f),ice?"89DBFF":"FFB245");
+                flame.Box(new Vector3(x,0,-.803f),new Vector3(width*.155f,width*.155f,.39f),ice?"89DBFF":"FFB245",new Vector3(0,0,45));
             }
             BuildAir();
         }catch{Dispose();throw;}
@@ -79,9 +88,10 @@ internal sealed class FlightFx:IDisposable {
             var a=new Vector3(x,y,z);
             var b=a+new Vector3(.024f,-.015f,-length*.47f);
             var c=a+new Vector3(-.012f,.008f,-length);
+            if(!split){kit.Beam(a,c,.011f,.012f,"C3EEFC");return;}
             kit.Beam(a,b,.009f,.011f,"97D9ED");
             kit.Beam(b,c,.013f,.013f,"E5FBFF");
-            if(split)kit.Beam(b+new Vector3(.043f,.019f,-.05f),c+new Vector3(.079f,.031f,-.19f),.007f,.008f,"A7D8EA");
+            kit.Beam(b+new Vector3(.043f,.019f,-.05f),c+new Vector3(.079f,.031f,-.19f),.007f,.008f,"A7D8EA");
         }
         Rip(shear,-2.16f,1.25f,.02f,1.53f,true);
         Rip(shear,2.34f,.36f,.28f,1.85f,true);
@@ -94,6 +104,7 @@ internal sealed class FlightFx:IDisposable {
         Rip(spray,-1.63f,-1.25f,.26f,1.55f,true);
         Rip(spray,-.67f,1.48f,-.12f,1.32f,false);
     }
+    const int shards=8;
     const string Amber="FFAE32",Acquiring="4CE4FF",Ready="42FF84",Shadow="102536";
     bool pointing;
     float turnSide=1;
@@ -130,7 +141,8 @@ internal sealed class FlightFx:IDisposable {
         if(inFront){
             const float depth=2.55f;
             target.Set(eye+relative*(depth/v.z),camera);
-            target.Scale(Vector3.one*(depth*Mathf.Max(.069f,1.12f/v.z)));
+            // Keep the centre exact. Quantise the border size only.
+            target.Scale(Vector3.one*(Mathf.Round(depth*Mathf.Max(.069f,1.12f/v.z)*160)/160));
             target.Tint(ink,0,8);
             int lit=p.Charged?5:Math.Min(4,(int)(p.Progress*5));
             target.Tint(p.Charged?Ready:Acquiring,16,lit);
@@ -168,9 +180,10 @@ internal sealed class FlightFx:IDisposable {
         float time=g.Frame/60f,pull=(float)p.Pull;
         flame.Visible(!down);motes.Visible(!down);
         if(!down){
-            flame.Set(hull+r*nozzle,r);
             float length=Mathf.Clamp(.53f+((float)p.Speed-91)*.007f,.26f,.58f)+1.58f*pull;
-            flame.Scale(new Vector3(1,1,length*(1+.049f*Mathf.Sin(time*31)+.021f*Mathf.Sin(time*17))));
+            // A few discrete nozzle lengths avoid resending imperceptible jitter.
+            float extent=length*(1+.049f*Mathf.Sin(time*31)+.021f*Mathf.Sin(time*17));
+            flame.Scale(new Vector3(1,1,Mathf.Round(extent*24)/24)/AirSpace.PlaneScale);
             motes.Set(eye+q*Vector3.forward*(3.57f-1.09f*Mathf.Repeat(time*.83f,1)),q);
         }
         bool fast=!down&&pull>.055f;
@@ -184,8 +197,7 @@ internal sealed class FlightFx:IDisposable {
             spray.Set(eye+axis*(4.52f-2.52f*Mathf.Repeat(t+.51f,1)),q);
             var size=new Vector3(1,1,.31f+pull*.86f);
             shear.Scale(size);spray.Scale(size);
-            wake.Set(hull+r*new Vector3(0,tip.y,-tip.z),r);
-            wake.Scale(new Vector3(1,1,.32f+pull*.91f));
+            wake.Scale(new Vector3(1,1,.32f+pull*.91f)/AirSpace.PlaneScale);
         }
         Pulse(g,i,eye,hull+r*Vector3.forward*.46f,r);
         int lost=g.LastLost[i],heal=g.Healed[i],dodge=g.LastEvade[i],skill=g.LastSkill[i];
@@ -194,8 +206,7 @@ internal sealed class FlightFx:IDisposable {
         bool active=!down&&(fade<1||g.Guarded(i));
         flanks.Visible(active);
         if(active){
-            flanks.Set(hull,r);
-            flanks.Scale(Vector3.one*(fade>=1?1.27f:1.09f+fade*.56f));
+            flanks.Scale(Vector3.one*(fade>=1?1.27f:1.09f+fade*.56f)/AirSpace.PlaneScale);
             flanks.Tint(fade>=1?"A3DFFF":ev==lost?"FFAC83":ev==heal?"8DF3C9":ev==dodge?"F3FAFF":"80DCFF");
         }
     }
@@ -211,9 +222,8 @@ internal sealed class FlightFx:IDisposable {
         if(recent){
             Vector3 to=eye+AirSpace.Project(g.PulseTo[i]-g.PulseFrom[i],p.Pull);
             if(age<8){
-                launch.Set(from,r);
                 float flash=1.35f-age*.14f;
-                launch.Scale(new Vector3(1,flash,flash));
+                launch.Scale(new Vector3(1,flash,flash)/AirSpace.PlaneScale);
             }
             if(age<flight){
                 float u=(age+1)/(float)flight;
@@ -224,7 +234,7 @@ internal sealed class FlightFx:IDisposable {
                 float t=(age-flight)/24f;
                 impact.Set(to,((to-eye).sqrMagnitude>.0001f?Quaternion.LookRotation(to-eye):Quaternion.identity)*Quaternion.Euler(0,0,16*t));
                 impact.Scale(Vector3.one*(.4f+1.21f*Mathf.Sqrt(t)));
-                impact.Tint(p.PulseHit?"97FFE5":"FFD08A",0,11);
+                impact.Tint(p.PulseHit?"97FFE5":"FFD08A",0,shards);
             }
         }
         int last=-1;

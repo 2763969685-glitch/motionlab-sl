@@ -9,6 +9,7 @@ using Log=LabApi.Features.Console.Logger;
 public sealed partial class FleetPreview {
     float allAt;
     void GameStep(float now){
+        AirRun.Drain();
         Welcome(now);
         Showcase(now);
         if(now>=nextCheck){
@@ -116,9 +117,9 @@ public sealed partial class FleetPreview {
         nextCreate=nextHud=0;
         Log.Info($"[Fleet] Locked match {matchId} humans={n} size={size} rain={rain}");
     }
-    void ShutdownFlight(){
+    void ShutdownFlight(bool completed=false){
         var session=air;air=null;
-        try{session?.Dispose();}finally{if(night)SetWeather(false);}
+        try{if(completed)session?.Retire();else session?.Dispose();}finally{if(night)SetWeather(false);}
         pending.Clear();
     }
     void CancelStart(string reason,bool regroup=false){
@@ -157,7 +158,7 @@ public sealed partial class FleetPreview {
                 $"<size=18>{PilotRoster.Names[c.FlightType]}　{labels[c.FlightType]}　个人 {g.Jets[i].Points} 分　防护 {g.Dodged[i]}　技能 {g.Uses[i]} 次</size>"+
                 (last==""?"":"\n<size=18>"+last+"</size>");
         }
-        ShutdownFlight();phase=State.Results;deadline=now+7;nextHud=0;
+        ShutdownFlight(true);phase=State.Results;deadline=now+7;nextHud=0;
         foreach(var c in crew.Values)if(c.Result.Length>0)PlaceBehind(c,true);
         Log.Info($"[Fleet] Results match={matchId} winner={g.Winner} frame={g.Frame}");
     }

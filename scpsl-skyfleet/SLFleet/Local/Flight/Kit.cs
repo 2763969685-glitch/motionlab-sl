@@ -25,6 +25,8 @@ internal sealed class Kit : IDisposable
     private readonly List<(LightSourceToy lamp, float daylight)> lights = new();
     private readonly SeatStream? stream;
     private bool visible,simple,positioned;
+    private readonly bool grouped;
+
     // Only rescale scenery meshes. The original light positions and radii stay intact.
     internal float GeometryScale=1;
     private Vector3 lastPosition,lastScale=Vector3.one;
@@ -36,16 +38,25 @@ internal sealed class Kit : IDisposable
     public int Count => parts.Count;
     internal bool Synced => parts.TrueForAll(t=>!t.IsDestroyed && t.Base.netId!=0);
 
-    internal Kit(Vector3 eye, bool initiallyVisible = true, byte smoothing = 80, SeatStream? stream=null, bool stationary=false, bool simple=false)
+    internal Kit(Vector3 eye, bool initiallyVisible = true, byte smoothing = 80, SeatStream? stream=null, bool stationary=false, bool simple=false, Kit? parent=null, bool grouped=false)
     {
+        // A private FX group toggles a single transform. Meshes stay static
+        // and visible in local space. Never do this to lights or public rigs.
+        this.grouped=grouped && !simple && stream!=null;
         visible = initiallyVisible;
+        if(parent!=null && parent.stream!=stream)throw new InvalidOperationException("Cross-seat mount");
         this.stream=stream;
         this.simple=simple;
-        root = PrimitiveObjectToy.Create(eye, Quaternion.identity, Vector3.one, null, false)
+        root = PrimitiveObjectToy.Create(eye, Quaternion.identity, Vector3.one, parent?.root.Transform, false)
             ?? throw new InvalidOperationException("Cannot construct flight rig");
         try
         {
             parts.Add(root);
+            if(parent!=null){
+                root.Transform.SetLocalPositionAndRotation(eye,Quaternion.identity);
+                root.Transform.localScale=Vector3.one;
+            }
+            if(this.grouped && !visible)root.Transform.localScale=Vector3.zero;
             root.Flags = simple&&visible?PrimitiveFlags.Visible:PrimitiveFlags.None;
             root.Type = PrimitiveType.Cube;
             root.IsStatic = stationary;
@@ -68,19 +79,20 @@ internal sealed class Kit : IDisposable
         return toy;
     }
 
-    internal void Set(Vector3 p, Quaternion r)
+    internal void Set(Vector3 p, Quaternion r,float tolerance=.004f,float rotationDot=.9999996f)
     {
-        if(!positioned || (p-lastPosition).sqrMagnitude>.000016f){
-            root.Position=p;lastPosition=p;
+        if(!positioned || (p-lastPosition).sqrMagnitude>tolerance*tolerance){
+            root.Transform.localPosition=p;lastPosition=p;
         }
-        if(!positioned || Mathf.Abs(Quaternion.Dot(r,lastRotation))<.9999996f){
-            root.Rotation=r;lastRotation=r;
+        if(!positioned || Mathf.Abs(Quaternion.Dot(r,lastRotation))<rotationDot){
+            root.Transform.localRotation=r;lastRotation=r;
         }
         positioned=true;
     }
     internal void Scale(Vector3 size){
         if((size-lastScale).sqrMagnitude<.000001f)return;
-        root.Scale=size;lastScale=size;
+        if(!grouped||visible)root.Transform.localScale=size;
+        lastScale=size;
     }
 
     private static bool Fits(Vector3 point)
@@ -113,6 +125,7 @@ internal sealed class Kit : IDisposable
     {
         if (visible == on) return;
         visible = on;
+        if(grouped){root.Transform.localScale=on?lastScale:Vector3.zero;return;}
         if(simple){root.Flags=on?PrimitiveFlags.Visible:PrimitiveFlags.None;return;}
         for (int i=1; i<parts.Count; i++)
             if (parts[i] is PrimitiveObjectToy t)
@@ -144,12 +157,12 @@ internal sealed class Kit : IDisposable
         string rgb, Quaternion q)
     {
         var toy = Own(PrimitiveObjectToy.Create(p*GeometryScale, q, size*GeometryScale, root.Transform, false), rgb);
-#if SL15
-        // LabAPI 2 Create assigns world coordinates even with a parent.
+        // Some LabAPI versions apply world space in Create. These parts
+        // can also be built while their parent is hidden at zero scale.
         toy.Transform.SetLocalPositionAndRotation(p*GeometryScale,q);
-#endif
+        toy.Transform.localScale=size*GeometryScale;
         toy.Type = shape;
-        toy.Flags = visible ? PrimitiveFlags.Visible : PrimitiveFlags.None;
+        toy.Flags = (grouped || visible) ? PrimitiveFlags.Visible : PrimitiveFlags.None;
         toy.Color = Ink(rgb);
         Publish(toy);
         return toy;
