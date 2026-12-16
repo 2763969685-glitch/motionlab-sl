@@ -1,0 +1,44 @@
+# 绝对保密 / SITE-02 CLASSIFIED (SCP:SL 14.2.9 + LabAPI 1.1.7)
+# 默认关闭自动触发以便与 Daybreak / EchoEntry / FogHarbor 安全共存；管理员可用 .classified 试映。
+
+# 九尾狐整波与小波增援自动触发入场（同服仅开启一个入场插件的 auto_play）
+auto_play: false
+
+# 网格/几何体 LOD 档位：Standard (233件) | Lite (186件，推荐默认) | UltraLite (120件，40人+高负载服)
+lod_preset: Lite
+
+# 启用 3 段空间-时间渐进分段同步（Seg0 气密门预热 -> Seg1 门后流式加载 -> Seg2 收容舱预热 + 门后提前回收）
+segmented_streaming: true
+
+# 启用自适应发包降频 + 客户端平滑插值（平稳推镜 12-15Hz，第三拍加速推镜自动升至 24Hz）
+adaptive_send_rate: true
+
+# 启用错峰发包（将异常体/门扇/灯光同步错开到不同帧，削平单帧峰值带宽）
+staggered_sync: true
+
+# 动画采样上限帧率（12 到 30）
+target_fps: 30
+
+# 单客户端持续带宽整形上限（KB/s；0 = 按 LOD 自动匹配：Std=9.6 / Lite=7.6 / Ultra=5.2）
+max_k_bps_per_client: 0
+
+# 单帧（Update）Mirror 突发字节预算上限（0 = 自动匹配 480-780B，控制在单 UDP MTU 内防分片）
+max_bytes_per_tick: 0
+
+# 每帧最多新建 AdminToy 数量上限（2 到 32）
+max_spawns_per_tick: 8
+
+# 退场分帧回收速率（每帧销毁上限，4 到 64）
+teardown_per_frame: 12
+
+# 灯光强度量化死区比例（0.02 到 0.25，避免灯光平稳期发无效 SyncVar 包）
+light_step_threshold: 0.06
+
+# 播放 9 秒四拍内嵌配乐与拟音（仅对观演玩家定向发送）
+sound_enabled: true
+
+# 音量（0.05 到 1.0）
+volume: 0.45
+
+# 显示四拍短提示与个人跳过提示
+hints_enabled: true

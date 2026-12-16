@@ -1,0 +1,106 @@
+{
+  "schema": "scp_sl_containment_room_blueprint/v2",
+  "meta": {
+    "title": "SCP:SL 风格收容室 3D 场景空间蓝图（已与建模代码同步）",
+    "reference": "《绝对保密》概念参考图 (二十九-Zhai, 4096x1755)",
+    "units": "meter",
+    "targetAspectRatio": 2.3333,
+    "origin": [0, 0, 0],
+    "originNote": "中央收容舱底座地面中心；主视角位于 +Z 朝 -Z 看；气密门墙位于 z=13.4，门外走廊延伸至 z=17.2"
+  },
+  "roomBounds": {
+    "widthX": 18.0,
+    "heightY": 7.4,
+    "zBackWall": -2.4,
+    "zAirlockWall": 13.4,
+    "depthZ": 15.8,
+    "exteriorVestibule": { "widthX": 4.6, "heightY": 4.5, "zMin": 13.4, "zMax": 17.2 }
+  },
+  "materials": {
+    "M_WallPanel_ColdWhite": { "color": "#c2cad3", "metalness": 0.24, "roughness": 0.56 },
+    "M_WallInset_Grey": { "color": "#6b7480", "metalness": 0.42, "roughness": 0.48 },
+    "M_WallDark_Recess": { "color": "#1e2228", "metalness": 0.55, "roughness": 0.54 },
+    "M_FloorTile_MatteLab": { "color": "#58606a", "metalness": 0.16, "roughness": 0.72 },
+    "M_FloorChannel_DarkMetal": { "color": "#111419", "metalness": 0.86, "roughness": 0.14 },
+    "M_ChamberBase_TitaniumDark": { "color": "#565e68", "metalness": 0.48, "roughness": 0.42 },
+    "M_ChamberGlass_Tempered": { "color": "#b80e16", "metalness": 0.15, "roughness": 0.08, "opacity": 0.30, "alphaMode": "BLEND" },
+    "M_Crown_HeavySteel": { "color": "#9aa4ae", "metalness": 0.50, "roughness": 0.38 },
+    "M_Frame_Gunmetal": { "color": "#1f242b", "metalness": 0.74, "roughness": 0.32 },
+    "M_Conduit_WhiteCorrugated": { "color": "#d9e0e8", "metalness": 0.22, "roughness": 0.44 },
+    "M_Conduit_DarkCorrugated": { "color": "#202329", "metalness": 0.36, "roughness": 0.56 },
+    "M_Anomaly_ObsidianOrganic": { "color": "#0b0406", "metalness": 0.58, "roughness": 0.20 },
+    "M_Anomaly_FleshCrimson": { "color": "#180507", "metalness": 0.42, "roughness": 0.26, "emissive": "#3b0409" },
+    "M_Suit_HazmatWhite": { "color": "#cfd6de", "metalness": 0.04, "roughness": 0.82 },
+    "M_Visor_Polycarbonate": { "color": "#0c1016", "metalness": 0.88, "roughness": 0.10 },
+    "M_Glove_Butyl": { "color": "#14171c", "metalness": 0.10, "roughness": 0.62 },
+    "M_Accent_RedHandle": { "color": "#b91c1c", "metalness": 0.25, "roughness": 0.36 }
+  },
+  "groups": {
+    "Room_Shell": {
+      "floorY": 0,
+      "ceilingY": 7.4,
+      "leftWallX": -9.0,
+      "rightWallX": 9.0,
+      "backWallZ": -2.4,
+      "airlockWallZ": 13.4,
+      "airlockOpening": { "width": 3.44, "height": 3.85, "doorLeafWidth": 1.72, "slideTravelX": 1.69 }
+    },
+    "Containment_Chamber": {
+      "center": [0, 0, 0],
+      "basePlinth": { "width": 5.15, "height": 0.86, "depth": 3.92 },
+      "glassBox": { "width": 4.24, "height": 3.06, "depth": 3.12, "yMin": 0.86, "yMax": 3.92 },
+      "hoodCollar": { "width": 5.2, "height": 0.69, "depth": 3.88, "yMin": 3.92, "yMax": 4.61 },
+      "manifoldHub": { "radius": 1.75, "height": 2.54, "yMin": 4.61, "yMax": 7.15 }
+    },
+    "Anomaly_Core": {
+      "center": [0, 2.46, 0],
+      "radius": 0.78,
+      "tendrilCount": 16,
+      "particleCount": 340
+    },
+    "Wall_Sensor_Pods": {
+      "pods": [
+        { "id": "Pod_L_Outer", "pos": [-3.6, 3.18, -2.18] },
+        { "id": "Pod_L_Inner", "pos": [-2.74, 3.18, -2.18] },
+        { "id": "Pod_R_Inner", "pos": [2.74, 3.18, -2.18] },
+        { "id": "Pod_R_Outer", "pos": [3.6, 3.18, -2.18] }
+      ]
+    },
+    "Lab_Equipment": {
+      "microscopeBenchL": { "pos": [-5.75, 0, 5.15], "size": [1.9, 0.96, 1.04] },
+      "laptopBenchL": { "pos": [-5.05, 0, 2.45], "size": [2.2, 0.84, 0.92] },
+      "cameraRigR": { "pos": [5.35, 0, 5.2] },
+      "workBenchR": { "pos": [4.75, 0, 1.83], "size": [2.2, 0.86, 0.9] },
+      "consoleWallR": { "pos": [8.22, 0, 4.45], "size": [1.24, 0.96, 3.05] }
+    },
+    "Hazmat_Personnel": [
+      { "id": "Hazmat_01_MicroscopeL", "pos": [-7.12, 0, 5.15], "yawDeg": 86, "pose": "microscope" },
+      { "id": "Hazmat_02_LaptopL", "pos": [-4.95, 0, 1.62], "yawDeg": 14, "pose": "terminal" },
+      { "id": "Hazmat_03_InnerL", "pos": [-2.95, 0, 2.02], "yawDeg": 64, "pose": "raise_hand" },
+      { "id": "Hazmat_04_HeroForeR", "pos": [1.46, 0, 3.92], "yawDeg": -168, "pose": "observe_raise_right" },
+      { "id": "Hazmat_05_InnerR", "pos": [3.15, 0, 1.85], "yawDeg": -16, "pose": "stand_watch" },
+      { "id": "Hazmat_06_BenchR", "pos": [4.95, 0, 2.58], "yawDeg": -162, "pose": "lean_bench" },
+      { "id": "Hazmat_07_ConsoleR", "pos": [7.26, 0, 4.42], "yawDeg": 88, "pose": "console" }
+    ]
+  },
+  "cameraPresets": {
+    "hero_reference": { "label": "原图主视角 (21:9)", "pos": [0.0, 1.96, 12.15], "target": [0.0, 2.75, 0.0], "fov": 51 },
+    "airlock_entry": { "label": "气密门入场起点", "pos": [0.0, 1.72, 16.05], "target": [0.0, 2.25, 0.0], "fov": 50 },
+    "containment_closeup": { "label": "猩红收容舱特写", "pos": [-0.22, 2.45, 4.55], "target": [0.0, 2.42, 0.0], "fov": 38 },
+    "overview_iso": { "label": "全室轴测检查", "pos": [-7.4, 5.85, 10.6], "target": [0.0, 2.15, 1.4], "fov": 50 },
+    "equipment_right": { "label": "右侧监测与防化区", "pos": [0.95, 2.1, 8.6], "target": [5.3, 1.75, 3.6], "fov": 44 }
+  },
+  "animationRigHooks": {
+    "Airlock_Door_Left": { "property": "position.x", "closed": -0.86, "open": -2.55 },
+    "Airlock_Door_Right": { "property": "position.x", "closed": 0.86, "open": 2.55 },
+    "Containment_Red_Rig": { "method": "rig.setCrimsonIntensity(t)", "standby": 0.2, "active": 1.0 },
+    "Ceiling_White_Rig": { "method": "rig.setWhiteLightIntensity(t)", "bright": 1.0, "dimmed": 0.42 },
+    "Anomaly_Core": { "method": "rig.updateIdle(elapsedSec)", "rotationSpeedY": 0.22, "hoverAmpY": 0.055 },
+    "Camera_Rail_Points": [
+      [0.0, 1.72, 16.05],
+      [0.0, 1.96, 12.15],
+      [0.0, 2.08, 7.6],
+      [0.0, 2.42, 4.35]
+    ]
+  }
+}

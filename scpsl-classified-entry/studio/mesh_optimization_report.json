@@ -1,0 +1,19 @@
+{
+  "before": {
+    "meshes": 426,
+    "triangles": 67140,
+    "vertices": 48454,
+    "glbBytes": 2386748
+  },
+  "after": {
+    "meshes": 35,
+    "triangles": 35444,
+    "vertices": 25835,
+    "glbBytes": 869720
+  },
+  "reduction": {
+    "drawCallsPct": 91.8,
+    "trianglesPct": 47.2,
+    "glbSizePct": 63.6
+  }
+}
