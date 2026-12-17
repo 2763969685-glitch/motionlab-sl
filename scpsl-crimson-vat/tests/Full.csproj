@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/*.cs" />
+    <Compile Include="Network.cs" />
+    <Compile Include="Doubles.cs" />
+    <Compile Include="Program.cs" />
+    <EmbeddedResource Include="../src/crimsonvat.bin" LogicalName="CrimsonVat.scene" />
+    <EmbeddedResource Include="../src/score.pcm" LogicalName="CrimsonVat.pcm" />
+  </ItemGroup>
+</Project>

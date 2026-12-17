@@ -1,0 +1,81 @@
+{
+  "schema": "scpsl_crimson_vat_blueprint/v1",
+  "meta": {
+    "title": "SCP:SL 猩红培养舱 · BIO-VAT SECTOR 09 三维场景与入场蓝图",
+    "reference": "Dongjun_art 原概念图 + TZ Blender 渲染/实体/线框四图",
+    "units": "meter",
+    "aspectRatio": 1.9048,
+    "durationSec": 9.0,
+    "fps": 30,
+    "frames": 270,
+    "origin": [0, 0, 0],
+    "originNote": "巨型圆柱收容深井底层中央培养舱中心；Three.js 右手系 (Y-up)，Unity 插件编译时映射 z_unity = -z_three"
+  },
+  "chamber": {
+    "cylinderRadius": 13.8,
+    "heightY": 16.0,
+    "trussColumns": 12,
+    "ringDecksY": [2.6, 8.6, 12.8],
+    "entryTunnel": {
+      "origin": [-9.6, 2.65, 13.8],
+      "yawDeg": -28.0,
+      "width": 3.4,
+      "height": 3.5,
+      "length": 4.2,
+      "shutterTravelY": 3.45
+    }
+  },
+  "heroAssets": {
+    "centralVat": {
+      "center": [0, 0, 0],
+      "baseRadius": 4.6,
+      "baseHeight": 3.4,
+      "glassYMin": 3.45,
+      "glassYMax": 9.75,
+      "glassRadiusBottom": 1.48,
+      "glassRadiusShoulder": 2.65,
+      "glassRadiusTop": 1.88,
+      "pumpCount": 4,
+      "canisterCount": 6
+    },
+    "suspendedSubject": {
+      "rootId": 3,
+      "center": [0.0, 6.55, 0.0],
+      "height": 3.25
+    },
+    "catwalkBridge": {
+      "start": [-10.2, 2.65, 12.2],
+      "end": [0.8, 2.65, 4.4],
+      "width": 1.75
+    },
+    "cloakedWatcher": {
+      "pos": [-5.25, 2.68, 8.55],
+      "yawDeg": 136.0,
+      "height": 1.82
+    },
+    "drones": [
+      { "id": "Drone_Left_Hero", "rootId": 1, "basePos": [-3.85, 7.35, 4.65], "yawDeg": 24 },
+      { "id": "Drone_Right_Hero", "rootId": 2, "basePos": [6.35, 5.15, 3.55], "yawDeg": -42 },
+      { "id": "Drone_Upper_Mid", "rootId": 0, "basePos": [3.55, 8.25, 1.35], "yawDeg": -26 }
+    ]
+  },
+  "roots": [
+    { "id": 0, "name": "World_Static", "normalHz": 15, "rushHz": 24, "staggerSlot": 0 },
+    { "id": 1, "name": "Drone_Left_Hero", "normalHz": 12, "rushHz": 20, "staggerSlot": 1 },
+    { "id": 2, "name": "Drone_Right_Hero", "normalHz": 12, "rushHz": 20, "staggerSlot": 2 },
+    { "id": 3, "name": "Vat_Subject_Core", "normalHz": 10, "rushHz": 16, "staggerSlot": 3 },
+    { "id": 4, "name": "Entry_Blast_Shutter", "normalHz": 15, "rushHz": 15, "staggerSlot": 1 }
+  ],
+  "segments": [
+    { "id": 0, "name": "Seg0_AccessTunnel_Shutter_CoreShell", "startStreamSec": -1.0, "mustCompleteSec": 0.0, "retireSec": 3.35 },
+    { "id": 1, "name": "Seg1_TrussHall_Catwalk_Pumps_Watcher", "startStreamSec": 0.05, "mustCompleteSec": 1.85, "retireSec": -1.0 },
+    { "id": 2, "name": "Seg2_Canisters_Drones_CrimsonVat_Subject", "startStreamSec": 1.75, "mustCompleteSec": 4.05, "retireSec": -1.0 }
+  ],
+  "cameraKeyframesRH": [
+    { "t": 0.0, "pos": [-10.35, 4.18, 15.25], "target": [-2.2, 5.25, 3.8], "fov": 52 },
+    { "t": 2.0, "pos": [-8.95, 4.10, 13.65], "target": [-0.5, 5.65, 1.8], "fov": 50 },
+    { "t": 4.6, "pos": [-6.85, 3.92, 11.95], "target": [0.45, 6.10, 0.2], "fov": 49 },
+    { "t": 7.4, "pos": [-5.25, 3.95, 10.45], "target": [0.50, 6.45, 0.0], "fov": 46 },
+    { "t": 9.0, "pos": [-4.72, 4.16, 9.75], "target": [0.40, 6.68, 0.0], "fov": 45 }
+  ]
+}

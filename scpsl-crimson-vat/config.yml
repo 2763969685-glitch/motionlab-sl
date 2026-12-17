@@ -1,0 +1,44 @@
+# CrimsonVat (BIO-VAT SECTOR 09 · 猩红培养舱) 配置文件
+# 兼容 SCP:SL 14.2.9 / LabAPI 1.1.7，可与 ClassifiedEntry / Daybreak 等插件同服共存
+
+# 九尾狐整波与小波增援自动播放入场（同服多套入场插件请仅开启其中一个）
+auto_play: false
+
+# 网格与几何体优化档位：Standard (282件) / Lite (232件，推荐) / UltraLite (137件，40人+服)
+lod_preset: Lite
+
+# 启用三段渐进式分段同步与通道闸门提前回收，削平开场发包尖峰
+segmented_streaming: true
+
+# 启用自适应发包降频与客户端 MovementSmoothing 匹配（平稳段 10-15Hz，第三拍推镜 24Hz）
+adaptive_send_rate: true
+
+# 启用错峰发包调度，避免多个动态根节点和流式生成落在同一服务器帧
+staggered_sync: true
+
+# 动画调度上限帧率 (12..30)
+target_fps: 30
+
+# 单客户端持续带宽整形上限 (KB/s，<=0 时自动匹配：Std=11.0 / Lite=8.8 / Ultra=5.6)
+max_k_bps_per_client: 0
+
+# 单帧 Mirror 突发字节预算上限 (字节，<=0 自动匹配 520-840B 控制在单 UDP MTU 内)
+max_bytes_per_tick: 0
+
+# 单帧最多生成的新 AdminToy 数量上限 (2..32)
+max_spawns_per_tick: 8
+
+# 正常结束时每帧分批销毁的物件上限 (4..64)
+teardown_per_frame: 12
+
+# 动态灯光强度变化量化死区比例 (0.02..0.25)
+light_step_threshold: 0.06
+
+# 对观众播放内嵌 48 kHz 配乐与深井拟音
+sound_enabled: true
+
+# 配乐音量 (0.05..1.0)
+volume: 0.45
+
+# 显示四拍章节提示与个人跳过命令
+hints_enabled: true

@@ -12,6 +12,8 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 [**SCP-049 夜巡医师 v1.12.1**](scpsl-049-nightwatch/) · [窄肩风衣与动态披风预览](scpsl-049-nightwatch/refs/skin-fit-v121.png) · [下载独立外观插件](scpsl-049-nightwatch/release/Scp049Skin.dll)
 
+[**猩红培养舱 BIO-VAT SECTOR 09 CrimsonVat v1.0.0**](scpsl-crimson-vat/)（环形桁架深井 + 六棱猩红人形培养舱 + 机械无人机，三段流式同步 + 双令牌桶 MTU 整形，24 人服峰值 1.87 Mbps）· [离线 3D 入场与带宽查看器](scpsl-crimson-vat/release/CrimsonVat.html) · [优化合并 GLB](scpsl-crimson-vat/release/crimson_vat_opt.glb) · [下载插件 DLL](scpsl-crimson-vat/release/CrimsonVat.dll)
+
 [**绝对保密 SITE-02 ClassifiedEntry v1.0.0**](scpsl-classified-entry/)（三段流式同步 + 双令牌桶 MTU 发包整形 + 网格 LOD 压缩，24 人服峰值 1.54 Mbps）· [离线 3D 入场与带宽查看器](scpsl-classified-entry/release/ClassifiedEntry.html) · [优化合并 GLB](scpsl-classified-entry/release/scp_sl_containment_room_opt.glb) · [下载插件 DLL](scpsl-classified-entry/release/ClassifiedEntry.dll)
 
 [**破晓航线 Daybreak v1.1.0**](scpsl-daybreak/) · [交互式 3D 查看器](scpsl-daybreak/release/Daybreak.html) · [高清成片 MP4](scpsl-daybreak/release/Daybreak.mp4) · [下载插件 DLL](scpsl-daybreak/release/Daybreak.dll)
@@ -22,7 +24,7 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 其他 SL 14.2.9 适配入场插件：[**回响 07 v3.0.1**](scpsl-echo-entry/)（[EchoEntry.dll](scpsl-echo-entry/release/EchoEntry.dll)）· [**雾港 v1.2.1**](scpsl-fog-harbor/)（[TandemEntry.dll](scpsl-fog-harbor/release/TandemEntry.dll)）
 
-> **共存提示**：`ClassifiedEntry`、`Daybreak`、`EchoEntry`、`FogHarbor` 均面向九尾狐增援，同服部署时请仅开启其中一个的 `auto_play: true`。
+> **共存提示**：`CrimsonVat`、`ClassifiedEntry`、`Daybreak`、`EchoEntry`、`FogHarbor` 均面向九尾狐增援，同服部署时请仅开启其中一个的 `auto_play: true`。
 
 [SCP 能力与异常道具预览](b-end/sl-scp-hud.html) · [48 秒演示视频](b-end/sl-scp-hud.mp4)
 
