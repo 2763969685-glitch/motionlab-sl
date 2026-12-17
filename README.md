@@ -4,6 +4,8 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
+[**收容协议 · SCP 离线互动档案**](games/scp-containment-protocol/) · [下载单文件网页](https://github.com/2763969685-glitch/motionlab-sl/raw/refs/heads/main/games/scp-containment-protocol/SCP-Archive.html) · [1080p 开场动画](games/scp-containment-protocol/SCP-Opening.mp4) · [下载源码包](https://github.com/2763969685-glitch/motionlab-sl/raw/refs/heads/main/games/scp-containment-protocol/SCP-Source.zip)
+
 [**SkyFleet 3.9.0 · 07 号转运站多人空战**](scpsl-skyfleet/) · [SL 14.2.9 安装包](scpsl-skyfleet/release/SkyFleet_3.9.0_SL_14.2.9.zip) · [SL 15.0 Beta 安装包](scpsl-skyfleet/release/SkyFleet_3.9.0_SL_15.0-Beta.zip)
 
 [**云上交锋 · 自由之鸟 × 女武神**](scpsl-skyduel/) · [SL 14.2.9 安装包](scpsl-skyduel/release/SkyDuel_SL_14.2.9.zip) · [SL 15.0 Beta 安装包](scpsl-skyduel/release/SkyDuel_SL_15.0-Beta.zip)

@@ -1,0 +1,117 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>收容协议 · SCP 基金会</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="field.css">
+  <link rel="stylesheet" href="map.css">
+  <link rel="stylesheet" href="comms.css">
+  <link rel="stylesheet" href="station.css">
+</head>
+<body>
+<div id="station"></div>
+<div id="terminal" hidden>
+  <header>
+    <div class="brand">
+      <button id="archive-back" title="返回控制室" aria-label="返回控制室"><i data-icon="left"></i></button>
+      <svg class="seal" viewBox="-54 -54 108 108" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.4">
+        <path d="M-12-43.35V-50H12V-43.35A45 45 0 0 1 43.54 11.28L49.3 14.61 37.3 35.39 31.54 32.07A45 45 0 0 1-31.54 32.07L-37.3 35.39-49.3 14.61-43.54 11.28A45 45 0 0 1-12-43.35Z"/>
+        <circle r="33.1" stroke-width="3.8"/>
+        <g fill="currentColor" stroke="none">
+          <path id="prong" d="M-3.2-41H3.2V-22H11L0-5-11-22H-3.2Z"/>
+          <use href="#prong" transform="rotate(120)"/><use href="#prong" transform="rotate(240)"/>
+        </g>
+      </svg>
+      <div><strong>SCP 基金会</strong><small>SCP FOUNDATION</small></div>
+    </div>
+    <nav aria-label="主菜单">
+      <button data-action="home" class="current cut" aria-current="page"><i data-icon="folder"></i>收容档案</button>
+      <button data-action="library"><i data-icon="grid"></i>项目索引</button>
+      <button data-action="favorites"><i data-icon="bookmark"></i>我的收藏</button>
+    </nav>
+    <div class="utilities">
+      <button data-action="search" title="搜索项目 ( / )" aria-label="搜索项目"><i data-icon="search"></i></button>
+      <button data-action="sound" title="关闭音效" aria-label="关闭音效"><i data-icon="loud"></i></button>
+      <button data-action="fullscreen" title="全屏 (F)" aria-label="全屏"><i data-icon="expand"></i></button>
+    </div>
+    <div class="rule mast-rule" aria-hidden="true"></div>
+  </header>
+  <main>
+    <aside>
+      <div class="sections" aria-label="档案分栏" role="group">
+        <button data-section="0" aria-pressed="true"><i data-icon="overview"></i>项目概览</button>
+        <button data-section="1"><i data-icon="box"></i>收容措施</button>
+        <button data-section="2"><i data-icon="finger"></i>异常特性</button>
+        <button data-section="3"><i data-icon="file"></i>附录记录</button>
+      </div>
+      <div class="audio">
+        <button id="play" data-action="play" title="播放语音简报 (空格)"><i data-icon="play"></i><span>语音简报</span></button>
+        <div class="wave">
+          <svg id="waves" viewBox="0 0 160 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <input id="seek" type="range" min="0" max="1000" value="0" aria-label="语音简报进度">
+        </div>
+        <div class="duration"><output id="elapsed">00:00</output><span id="duration">00:37</span></div>
+        <audio preload="metadata" id="voice"></audio>
+      </div>
+    </aside>
+    <section class="exhibit" aria-label="项目插图">
+      <div class="viewfinder">
+        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+        <span id="fig" class="figure-no"></span>
+        <div class="dial" aria-hidden="true"><svg viewBox="-300 -300 600 600" id="dial"></svg></div>
+        <button id="art" data-action="zoom" title="放大查看"><img alt="" id="portrait" draggable="false"></button>
+        <div class="measure" aria-hidden="true"></div>
+        <button data-action="zoom" class="magnify" title="放大查看 (Z)" aria-label="放大查看"><i data-icon="zoom"></i></button>
+      </div>
+    </section>
+    <article class="details" aria-live="polite">
+      <div id="identity"></div>
+      <div id="content"></div>
+      <div class="actions">
+        <button class="primary cut" data-action="read"><i data-icon="file"></i>查阅完整档案<i data-icon="arrow"></i></button>
+        <button data-action="save" class="save" aria-label="收藏项目" title="收藏项目"><i data-icon="bookmark"></i></button>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="rule"></div>
+    <div class="folio"><strong>项目列表</strong><div><b id="position">01</b><span>/</span><small>06</small></div></div>
+    <section class="shelf" aria-label="切换收容项目">
+      <button class="step" data-action="prev" title="上一项 (←)" aria-label="上一项"><i data-icon="left"></i></button>
+      <div id="thumbs"></div>
+      <button class="step" data-action="next" title="下一项 (→)" aria-label="下一项"><i data-icon="right"></i></button>
+    </section>
+    <div class="clearance">
+      <button data-action="about" title="终端信息与资料来源" aria-label="终端信息与资料来源">
+        <span><i data-icon="lock"></i>权限等级 <b>LEVEL 4</b></span>
+        <svg id="barcode" viewBox="0 0 190 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <small id="serial"></small>
+      </button>
+    </div>
+  </footer>
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <div role="status" id="toast"></div>
+  <svg class="fx" aria-hidden="true" width="0" height="0">
+    <filter id="rubber" x="-8%" y="-12%" width="116%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency=".44" numOctaves="3" seed="14" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" result="distorted"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 7 -2.24"/>
+      <feComposite in="distorted" operator="in"/>
+    </filter>
+  </svg>
+</div>
+<dialog id="overlay"></dialog>
+<div id="notice" role="status"></div>
+<script src="dossiers.js"></script>
+<script src="archive.js"></script>
+<script src="field.js"></script>
+<script src="map.js"></script>
+<script src="comms.js"></script>
+<script src="reel.js"></script>
+<script src="station.js"></script>
+</body>
+</html>
+
