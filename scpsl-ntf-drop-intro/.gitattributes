@@ -1,0 +1,7 @@
+* -text
+*.jpg binary
+*.stage binary
+*.pcm binary
+*.wav binary
+*.mp4 binary
+*.zip binary

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九尾狐 · 机头逼近逐帧对照</title>
+<style>
+:root{color-scheme:light dark;--fg:var(--foreground,CanvasText);--mutedText:var(--muted-foreground,GrayText);--line:var(--border,#8b969b55);--tint:var(--secondary,#9ca5b022);--sh:var(--chart-1,#1ba2c6);--sl:var(--chart-3,#c0873c);--r:var(--radius,9px);font:14px/1.5 var(--font-sans,system-ui), "Microsoft YaHei", sans-serif;color:var(--fg)}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1080px}
+button,input{color:inherit;font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:calc(.66 * var(--r));background:transparent;padding:6px 10px}
+button:focus-visible, input:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:2px}
+button:hover{background:var(--tint)}button:disabled{opacity:.4;cursor:default}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end}
+figure{min-width:0;margin:0}.shot{display:block;width:100%;aspect-ratio:16/9;background:#10171e;border-radius:var(--r);object-fit:contain}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:6px;font-size:13px}
+figcaption strong{font-weight:600}figcaption span{display:inline-block;color:var(--mutedText);font-variant-numeric:tabular-nums}
+figcaption strong:before{content:"";display:inline-block;margin:0 7px 2px 0;width:14px;border-top:3px solid var(--sh)}
+figure:nth-child(2) strong:before{border-color:var(--sl)}
+.toolbar{display:flex;align-items:center;gap:6px;margin:10px 0 2px}
+.focus{font-size:14px;font-weight:600}
+output{margin-left:6px;white-space:nowrap;font:12px var(--font-mono,monospace);color:var(--mutedText)}
+#prev{margin-left:auto}.toolbar button{font-size:13px;padding:3px 10px}
+.graph{display:block;width:100%;height:92px;overflow:visible;cursor:crosshair;touch-action:manipulation}
+.graph text{font-size:10px;fill:var(--mutedText);font-variant-numeric:tabular-nums}
+#keys{display:grid;gap:5px;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px}
+#keys button{font-weight:500;line-height:1.45;font-size:12px;padding:4px 0}
+#keys button small{display:block;font:11px/1.5 var(--font-mono,monospace);opacity:.7}
+#keys button[aria-pressed=true]{background:var(--fg);color:var(--background,Canvas);border-color:var(--fg)}
+.note{color:var(--mutedText);font-size:11px;margin:7px 0 0;line-height:1.55}
+#editions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:13px}
+#editions button{font-size:12px}#editions button[aria-pressed=true]{background:var(--fg);color:var(--background,Canvas)}
+#movies{margin-top:22px}#movies .toolbar{flex-wrap:wrap}#movies input{width:100%;margin:9px 0 0}#movies video{width:100%;border-radius:var(--r);background:#10171e}
+[hidden]{display:none!important}
+@media(max-width:460px){.pair{gap:5px}figcaption{font-size:11px}figcaption strong:before{width:9px;margin-right:4px}.focus{font-size:13px}.toolbar{gap:4px}.toolbar button{font-size:12px;padding:3px 6px}output{font-size:11px}#keys{gap:3px}#keys button{font-size:11px}}
+</style>
+<main>
+<div class="pair">
+  <figure><figcaption><strong>QZ 原片</strong><span id="value0"></span></figcaption><img class="shot" id="im0" alt="参考片的飞机镜头"></figure>
+  <figure><figcaption><strong>SL 离线预演</strong><span id="value1"></span></figcaption><img class="shot" id="im1" alt="SL 同一时刻的机头取景"></figure>
+</div>
+<div class="toolbar"><span class="focus" id="cue"></span><output id="clock"></output>
+<button id="prev" aria-label="上一关键帧">上一处</button><button id="next" aria-label="下一关键帧">下一处</button></div>
+<svg class="graph" role="img" aria-label="开场暗部面积变化，横坐标为时间，纵坐标为暗部面积百分比" id="curves"></svg>
+<div id="keys" aria-label="选择关键帧"></div>
+<p class="note">按 60 帧/秒取样，从第 0 帧起算。曲线统计去除角标区后亮度低于 140 / 255 的面积，包含云影、护航机与主机。点击曲线或时间点切换。</p>
+<section id="movies" hidden>
+  <div id="editions" aria-label="选择右侧影片"><strong>右侧影片</strong></div>
+  <div class="pair"><video id="ref" muted playsinline preload="metadata" aria-label="QZ 原片"></video><video id="made" playsinline preload="metadata" aria-label="SL 完整版"></video></div>
+  <input id="seek" type="range" min="0" max="1322" step="1" value="0" aria-label="两条影片同步定位">
+  <div class="toolbar"><button id="play">同步播放</button><button id="zero">回到开头</button><button id="frameBack">退 1 帧</button><button id="frameNext">进 1 帧</button><button id="sound">声音来自 SL</button><output id="pts">0.000 s</output></div>
+  <p class="note" id="help">切换右侧影片时保留当前帧。空格播放或暂停，方向键逐帧查看。上方曲线始终对应原片和首个版本。两个模型版为简化光照的离线模拟。</p>
+</section>
+</main>
+<script>
+const footage=/* SHOT_DATA */null;
+const byID=id=>document.getElementById(id);
+const {keys,shots,files}=footage;
+let cursor=keys.findIndex(pair=>pair[0]===174);
+let follow=null;
+const graph=byID("curves");
+function redraw(){
+ const w=Math.max(235,graph.clientWidth),left=31,right=w-9;
+ const x=i=>left+(right-left)*i/189, y=n=>71-.61*n;
+ const fg="var(--fg)",muted="var(--line)";
+ const texts=(xx,yy,anchor,s)=>'<text x="'+xx+'" y="'+yy+'" text-anchor="'+anchor+'">'+s+'</text>';
+ const line=(x1,y1,x2,y2,c)=>'<path stroke="'+c+'" stroke-width="1" d="M'+x1+' '+y1+'L'+x2+' '+y2+'"/>';
+ let drawing="";
+ for(const value of [0,50,100])drawing+=line(left,y(value),right,y(value),muted)+texts(left-5,y(value)+3,"end",value+"%");
+ for(const t of [0,1,2.05,3.15]) drawing+=texts(x(60*t),87,t===0?"start":t===3.15?"end":"middle",t.toFixed(2)+" s");
+ const key=keys[cursor][0];drawing+=line(x(key),4,x(key),73,fg);
+ shots.forEach((item,j)=>{
+   const color=j?"var(--sl)":"var(--sh)";
+   const series=item.coverage.map((v,i)=>(i===0?"M":"L")+x(i).toFixed(1)+","+y(v).toFixed(1)).join("");
+   drawing+='<path d="'+series+'" stroke="'+color+'" stroke-linejoin="round" stroke-width="1.8" fill="none"/>';
+   drawing+='<circle cx="'+x(key)+'" cy="'+y(item.coverage[key])+'" r="3.9" stroke="var(--background,Canvas)" stroke-width="1.1" fill="'+color+'"/>';
+ });
+ graph.innerHTML=drawing;
+}
+function choose(i){
+ cursor=Math.max(0,Math.min(keys.length-1,i));
+ const [f,label]=keys[cursor];
+ byID("cue").textContent=label;
+ byID("clock").textContent=(f/60).toFixed(3)+" s  /  F"+String(f).padStart(3,"0");
+ shots.forEach((s,j)=>{byID("im"+j).src=s.stills[cursor];byID("value"+j).textContent="暗部 "+s.coverage[f].toFixed(1)+"%"});
+ byID("prev").disabled=cursor===0;
+ byID("next").disabled=cursor===keys.length-1;
+ Array.from(byID("keys").children).forEach((button,j)=>button.setAttribute("aria-pressed",String(cursor===j)));
+ redraw();
+ if(follow)follow(f);
+}
+keys.forEach(([f,label],i)=>{
+ const b=document.createElement("button");
+ b.innerHTML=label+"<small>"+(f/60).toFixed(2)+" s</small>";
+ b.onclick=()=>choose(i);byID("keys").appendChild(b);
+});
+graph.onclick=e=>{
+ const k=189*(e.clientX-graph.getBoundingClientRect().left-31)/(graph.clientWidth-40);
+ choose(keys.reduce((a,b,j)=>Math.abs(b[0]-k)<Math.abs(keys[a][0]-k)?j:a,0));
+};
+byID("prev").onclick=()=>choose(cursor-1);
+byID("next").onclick=()=>choose(cursor+1);
+window.addEventListener("resize",redraw);
+choose(cursor);
+if (location.protocol==="file:" && window.top===window.self){
+ const a=byID("ref"),b=byID("made"),seek=byID("seek");
+ let playing=false,anim=0,revision=0;
+ byID("movies").hidden=false;
+ function timer(t){
+   const k=Math.min(1322,Math.floor(60*t+.00001));
+   seek.value=k;byID("pts").textContent=(k/60).toFixed(3)+" s  /  F"+k;
+ }
+ function pause(){
+   revision++;playing=false;cancelAnimationFrame(anim);
+   a.pause();b.pause();byID("play").textContent="同步播放";
+ }
+ function jump(index){
+   pause();
+   const f=Math.max(0,Math.min(1322,index));
+   const t=f===0?0:(f+.12)/60;
+   a.currentTime=b.currentTime=t;timer(t);
+ }
+ function loop(){
+   if(!playing)return;
+   if(b.ended || b.currentTime>=22.04){pause();return}
+   timer(b.currentTime);
+   if(!a.seeking && Math.abs(a.currentTime-b.currentTime)>.045)a.currentTime=b.currentTime;
+   anim=requestAnimationFrame(loop);
+ }
+ async function toggle(){
+   if(playing){pause();return}
+   if(b.ended||b.currentTime>22.)jump(0);
+   a.currentTime=b.currentTime;
+   const operation=++revision;
+   try{
+    await Promise.all([a.play(),b.play()]);
+    if(operation!==revision)return;
+    playing=true;byID("play").textContent="暂停";loop();
+   } catch {if(operation!==revision)return;pause();byID("help").textContent="请确认原片还在工程上一级，完整版还在当前目录。上方的关键帧比较不依赖视频文件。"}
+ }
+ byID("play").onclick=toggle;
+ byID("zero").onclick=()=>jump(0);
+ byID("frameBack").onclick=()=>jump(+seek.value-1);
+ byID("frameNext").onclick=()=>jump(+seek.value+1);
+ byID("sound").onclick=()=>{a.muted=!a.muted;b.muted=!a.muted;byID("sound").textContent=a.muted?"声音来自 SL":"声音来自原片"};
+ seek.oninput=()=>jump(+seek.value);
+ window.addEventListener("keydown",e=>{
+   if(e.target.matches("input,button"))return;
+   if(e.code==="Space"){e.preventDefault();toggle()}
+   if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();jump(+seek.value+(e.key==="ArrowLeft"?-1:1))}
+ });
+ const mediaError=()=>{byID("help").textContent="浏览器没能读取本地视频。请保留原片和成片的相对路径，或使用上方独立关键帧对照。"};
+ const baseHelp=byID("help").textContent;
+ const versions=[];
+ let active=0;
+ footage.editions.forEach(([label,url],i)=>{
+   const opt=document.createElement("button");
+   opt.textContent=label;opt.type="button";
+   opt.setAttribute("aria-pressed",String(i===0));
+   opt.onclick=()=>{
+     if(i===active)return;
+     const frame=+seek.value;
+     pause();active=i;
+     versions.forEach((el,j)=>el.setAttribute("aria-pressed",String(i===j)));
+     byID("help").textContent=baseHelp;
+     b.poster="";
+     b.onloadedmetadata=()=>{
+       b.onloadedmetadata=null;
+       if(i===active && !playing)jump(+seek.value);
+     };
+     b.src=url;
+     b.load();
+     jump(frame);
+   };
+   versions.push(opt);byID("editions").appendChild(opt);
+ });
+ a.onerror=b.onerror=mediaError;
+ a.src=files[0];b.src=files[1];
+ a.poster=shots[0].stills[0];b.poster=shots[1].stills[0];
+ follow=jump;
+}
+</script>
+</html>

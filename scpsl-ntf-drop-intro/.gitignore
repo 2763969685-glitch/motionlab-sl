@@ -1,0 +1,18 @@
+# Build outputs, local dependencies and processed review material
+/.deps/
+/bin/
+/obj/
+/release/
+/preview/*.mp4
+/preview/NtfDrop_Compare.html
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.ruff_cache/
+.vs/
+*.user
+.env
+.env.*
+Thumbs.db
+.DS_Store

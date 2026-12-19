@@ -1,0 +1,6 @@
+# Offline authoring and OpenGL preview. The server only receives the DLL.
+numpy>=1.24
+scipy>=1.11
+Pillow>=10
+moderngl>=5.10
+glcontext>=2.5
