@@ -1,0 +1,5 @@
+﻿run,seat,viewWrites,hintWrites
+before,1,2147,174
+before,2,2147,174
+after,1,2011,161
+after,2,2011,161

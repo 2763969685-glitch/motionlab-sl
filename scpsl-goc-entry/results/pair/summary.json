@@ -1,0 +1,769 @@
+{
+  "before": {
+    "sentBytes": 3610852.8094286826,
+    "sentPackets": 9484.929976461885,
+    "KiB_s": 76.65703145016735,
+    "pps": 206.19412992308446,
+    "peak_KiB_s": 167.38506968797728,
+    "peak_pps": 301.95023802637223,
+    "peak_second": 37,
+    "peak_packet_second": 12,
+    "stage": {
+      "战术沙盘": {
+        "sentBytes": 127014.36581752673,
+        "sentPackets": 367.3053294563901,
+        "KiB_s": 62.018733309339225,
+        "pps": 183.65266472819505
+      },
+      "平面徽标": {
+        "sentBytes": 540689.4777497504,
+        "sentPackets": 1948.1505448086643,
+        "KiB_s": 52.801706811499066,
+        "pps": 194.81505448086642
+      },
+      "高速飞行": {
+        "sentBytes": 1802000.4057890677,
+        "sentPackets": 3915.233319923966,
+        "KiB_s": 109.98537632989915,
+        "pps": 244.70208249524788
+      },
+      "驾驶舱": {
+        "sentBytes": 162602.3564001167,
+        "sentPackets": 754.3949484031427,
+        "KiB_s": 41.568419809421194,
+        "pps": 197.48558858721012
+      },
+      "机外投放": {
+        "sentBytes": 446210.53209064243,
+        "sentPackets": 1048.7003152483464,
+        "KiB_s": 81.75468531796773,
+        "pps": 196.75428053439896
+      },
+      "俯降地图": {
+        "sentBytes": 325056.709343511,
+        "sentPackets": 589.4039248010384,
+        "KiB_s": 97.67329006716075,
+        "pps": 181.3550537849349
+      },
+      "A 桥着陆": {
+        "sentBytes": 207278.96223806756,
+        "sentPackets": 861.7415938203366,
+        "KiB_s": 36.146582421538014,
+        "pps": 153.88242746791724
+      }
+    },
+    "estimated_bytes": 3610852.8094286826,
+    "estimated_packets": 9484.929976461885,
+    "client_count": 2,
+    "mean_client": {
+      "sentBytes": 1805426.4047143413,
+      "sentPackets": 4742.464988230942,
+      "KiB_s": 38.328515725083676,
+      "pps": 103.09706496154223
+    },
+    "clients": [
+      {
+        "client": 1,
+        "sentBytes": 1805140.9194063141,
+        "sentPackets": 4885.633060499431,
+        "KiB_s": 38.32245498060279,
+        "pps": 106.20941435868329,
+        "peak_KiB_s": 83.69431532220747,
+        "peak_pps": 158.04202129686354,
+        "peak_second": 37,
+        "peak_packet_second": 12,
+        "stage": {
+          "战术沙盘": {
+            "sentBytes": 63493.848303839215,
+            "sentPackets": 190.31993293068692,
+            "KiB_s": 31.00285561710899,
+            "pps": 95.15996646534346
+          },
+          "平面徽标": {
+            "sentBytes": 270261.08062378585,
+            "sentPackets": 1015.7604922349558,
+            "KiB_s": 26.392683654666588,
+            "pps": 101.57604922349557
+          },
+          "高速飞行": {
+            "sentBytes": 900752.9348854749,
+            "sentPackets": 2081.051663621163,
+            "KiB_s": 54.97759612338103,
+            "pps": 130.06572897632267
+          },
+          "驾驶舱": {
+            "sentBytes": 81285.85260252486,
+            "sentPackets": 385.1013718241779,
+            "KiB_s": 20.78029199794586,
+            "pps": 100.81187744088426
+          },
+          "机外投放": {
+            "sentBytes": 223175.57910357605,
+            "sentPackets": 494.9059487707921,
+            "KiB_s": 40.89022541619812,
+            "pps": 92.85289845605857
+          },
+          "俯降地图": {
+            "sentBytes": 162530.67416026295,
+            "sentPackets": 289.1228542074874,
+            "KiB_s": 48.837341995271316,
+            "pps": 88.96087821768845
+          },
+          "A 桥着陆": {
+            "sentBytes": 103640.94972685026,
+            "sentPackets": 429.3707969101683,
+            "KiB_s": 18.073547315647716,
+            "pps": 76.67335659110148
+          }
+        }
+      },
+      {
+        "client": 2,
+        "sentBytes": 1805711.8900223686,
+        "sentPackets": 4599.296915962454,
+        "KiB_s": 38.33457646956455,
+        "pps": 99.98471556440117,
+        "peak_KiB_s": 83.6907543657698,
+        "peak_pps": 143.90821672950867,
+        "peak_second": 37,
+        "peak_packet_second": 12,
+        "stage": {
+          "战术沙盘": {
+            "sentBytes": 63520.517513687526,
+            "sentPackets": 176.98539652570318,
+            "KiB_s": 31.015877692230237,
+            "pps": 88.49269826285159
+          },
+          "平面徽标": {
+            "sentBytes": 270428.3971259646,
+            "sentPackets": 932.3900525737084,
+            "KiB_s": 26.409023156832475,
+            "pps": 93.23900525737085
+          },
+          "高速飞行": {
+            "sentBytes": 901247.470903593,
+            "sentPackets": 1834.1816563028035,
+            "KiB_s": 55.00778020651813,
+            "pps": 114.63635351892522
+          },
+          "驾驶舱": {
+            "sentBytes": 81316.50379759182,
+            "sentPackets": 369.2935765789648,
+            "KiB_s": 20.78812781147533,
+            "pps": 96.67371114632587
+          },
+          "机外投放": {
+            "sentBytes": 223034.95298706638,
+            "sentPackets": 553.7943664775543,
+            "KiB_s": 40.86445990176961,
+            "pps": 103.90138207834039
+          },
+          "俯降地图": {
+            "sentBytes": 162526.03518324802,
+            "sentPackets": 300.281070593551,
+            "KiB_s": 48.835948071889426,
+            "pps": 92.39417556724646
+          },
+          "A 桥着陆": {
+            "sentBytes": 103638.01251121731,
+            "sentPackets": 432.3707969101683,
+            "KiB_s": 18.073035105890295,
+            "pps": 77.20907087681577
+          }
+        }
+      }
+    ],
+    "records": {
+      "lines": 103,
+      "retained_lines": 48,
+      "excluded_lines": 55,
+      "client_records": 169,
+      "retained_client_records": 96,
+      "excluded_client_records": 73,
+      "excluded_lines_by_reason": {
+        "before-window": 52,
+        "after-window": 3
+      },
+      "excluded_client_records_by_reason": {
+        "before-window": 67,
+        "after-window": 6
+      },
+      "max_gap_s": 1.0176811
+    },
+    "objects": {
+      "stage": {
+        "战术沙盘": {
+          "cubes": 265,
+          "spheres": 1,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 266,
+          "total": 270
+        },
+        "平面徽标": {
+          "cubes": 120,
+          "spheres": 0,
+          "cylinders": 125,
+          "lights": 1,
+          "blocks": 245,
+          "total": 246
+        },
+        "高速飞行": {
+          "cubes": 352,
+          "spheres": 23,
+          "cylinders": 10,
+          "lights": 6,
+          "blocks": 385,
+          "total": 391
+        },
+        "驾驶舱": {
+          "cubes": 313,
+          "spheres": 0,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 313,
+          "total": 317
+        },
+        "机外投放": {
+          "cubes": 349,
+          "spheres": 24,
+          "cylinders": 10,
+          "lights": 6,
+          "blocks": 383,
+          "total": 389
+        },
+        "俯降地图": {
+          "cubes": 295,
+          "spheres": 0,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 295,
+          "total": 299
+        },
+        "A 桥着陆": {
+          "cubes": 76,
+          "spheres": 0,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 76,
+          "total": 80
+        }
+      },
+      "cubes": 1770,
+      "spheres": 48,
+      "cylinders": 145,
+      "lights": 29,
+      "blocks": 1963,
+      "total": 1992
+    },
+    "timed_steps": 2758,
+    "show": {
+      "frames": 2758,
+      "peak": 391,
+      "created": 1992,
+      "live": 0,
+      "viewers": 2
+    },
+    "seat_counts_checked": true,
+    "server_work": {
+      "viewWrites": 4294,
+      "hintWrites": 348,
+      "sceneSteps": 1104,
+      "showWorkMs": 346.87
+    }
+  },
+  "after": {
+    "sentBytes": 2921727.0407581874,
+    "sentPackets": 9052.68941850621,
+    "KiB_s": 62.027153548704725,
+    "pps": 196.79759605448285,
+    "peak_KiB_s": 124.30771772771364,
+    "peak_pps": 243.17797188072765,
+    "peak_second": 2,
+    "peak_packet_second": 31,
+    "stage": {
+      "战术沙盘": {
+        "sentBytes": 94020.52176905716,
+        "sentPackets": 355.3827533770805,
+        "KiB_s": 45.90845789504744,
+        "pps": 177.69137668854026
+      },
+      "平面徽标": {
+        "sentBytes": 549488.5384051802,
+        "sentPackets": 1877.6120868003966,
+        "KiB_s": 53.66099007863088,
+        "pps": 187.76120868003966
+      },
+      "高速飞行": {
+        "sentBytes": 1334345.7608413368,
+        "sentPackets": 3316.910335720318,
+        "KiB_s": 81.44200200447612,
+        "pps": 207.30689598251988
+      },
+      "驾驶舱": {
+        "sentBytes": 167172.86047725307,
+        "sentPackets": 756.1767757223188,
+        "KiB_s": 42.73684464916687,
+        "pps": 197.95203552940282
+      },
+      "机外投放": {
+        "sentBytes": 412845.8127950658,
+        "sentPackets": 1073.6993512410181,
+        "KiB_s": 75.64160207461191,
+        "pps": 201.44453118968443
+      },
+      "俯降地图": {
+        "sentBytes": 179583.23801582595,
+        "sentPackets": 609.6656830546324,
+        "KiB_s": 53.9613094999477,
+        "pps": 187.5894409398869
+      },
+      "A 桥着陆": {
+        "sentBytes": 184270.30845446812,
+        "sentPackets": 1063.2424325904467,
+        "KiB_s": 32.13419162501188,
+        "pps": 189.86472010543693
+      }
+    },
+    "estimated_bytes": 2921727.0407581874,
+    "estimated_packets": 9052.68941850621,
+    "client_count": 2,
+    "mean_client": {
+      "sentBytes": 1460863.5203790937,
+      "sentPackets": 4526.344709253105,
+      "KiB_s": 31.013576774352362,
+      "pps": 98.39879802724143
+    },
+    "clients": [
+      {
+        "client": 1,
+        "sentBytes": 1460549.4687225153,
+        "sentPackets": 4686.78525834798,
+        "KiB_s": 31.006909577159377,
+        "pps": 101.88663605104304,
+        "peak_KiB_s": 62.13051229312805,
+        "peak_pps": 126.96992631584443,
+        "peak_second": 2,
+        "peak_packet_second": 11,
+        "stage": {
+          "战术沙盘": {
+            "sentBytes": 46979.14042742894,
+            "sentPackets": 193.23988853050432,
+            "KiB_s": 22.939033411830536,
+            "pps": 96.61994426525216
+          },
+          "平面徽标": {
+            "sentBytes": 274546.3925243707,
+            "sentPackets": 1034.6781138988124,
+            "KiB_s": 26.811171144958074,
+            "pps": 103.46781138988123
+          },
+          "高速飞行": {
+            "sentBytes": 667220.3848783341,
+            "sentPackets": 1641.5119000224527,
+            "KiB_s": 40.72390044423426,
+            "pps": 102.59449375140329
+          },
+          "驾驶舱": {
+            "sentBytes": 83588.90622664268,
+            "sentPackets": 373.9759304373672,
+            "KiB_s": 21.369055297632393,
+            "pps": 97.89945822967728
+          },
+          "机外投放": {
+            "sentBytes": 206369.7393038324,
+            "sentPackets": 566.7835103774532,
+            "KiB_s": 37.811059763395654,
+            "pps": 106.33836967682049
+          },
+          "俯降地图": {
+            "sentBytes": 89764.21485901558,
+            "sentPackets": 318.5356415127063,
+            "KiB_s": 26.97242033023305,
+            "pps": 98.01096661929425
+          },
+          "A 桥着陆": {
+            "sentBytes": 92080.69050289091,
+            "sentPackets": 558.0602735686839,
+            "KiB_s": 16.057598092719537,
+            "pps": 99.65362028012213
+          }
+        }
+      },
+      {
+        "client": 2,
+        "sentBytes": 1461177.572035672,
+        "sentPackets": 4365.904160158231,
+        "KiB_s": 31.020243971545344,
+        "pps": 94.91096000343981,
+        "peak_KiB_s": 62.17720543458558,
+        "peak_pps": 119.35608006461095,
+        "peak_second": 2,
+        "peak_packet_second": 31,
+        "stage": {
+          "战术沙盘": {
+            "sentBytes": 47041.38134162822,
+            "sentPackets": 162.14286484657623,
+            "KiB_s": 22.969424483216905,
+            "pps": 81.07143242328812
+          },
+          "平面徽标": {
+            "sentBytes": 274942.1458808096,
+            "sentPackets": 842.9339729015842,
+            "KiB_s": 26.849818933672807,
+            "pps": 84.29339729015842
+          },
+          "高速飞行": {
+            "sentBytes": 667125.3759630028,
+            "sentPackets": 1675.3984356978654,
+            "KiB_s": 40.71810156024187,
+            "pps": 104.71240223111658
+          },
+          "驾驶舱": {
+            "sentBytes": 83583.95425061039,
+            "sentPackets": 382.2008452849515,
+            "KiB_s": 21.367789351534476,
+            "pps": 100.05257729972553
+          },
+          "机外投放": {
+            "sentBytes": 206476.07349123343,
+            "sentPackets": 506.9158408635648,
+            "KiB_s": 37.830542311216256,
+            "pps": 95.10616151286393
+          },
+          "俯降地图": {
+            "sentBytes": 89819.02315681036,
+            "sentPackets": 291.1300415419261,
+            "KiB_s": 26.98888916971465,
+            "pps": 89.57847432059266
+          },
+          "A 桥着陆": {
+            "sentBytes": 92189.61795157722,
+            "sentPackets": 505.18215902176286,
+            "KiB_s": 16.076593532292343,
+            "pps": 90.2110998253148
+          }
+        }
+      }
+    ],
+    "records": {
+      "lines": 104,
+      "retained_lines": 48,
+      "excluded_lines": 56,
+      "client_records": 171,
+      "retained_client_records": 96,
+      "excluded_client_records": 75,
+      "excluded_lines_by_reason": {
+        "before-window": 52,
+        "after-window": 4
+      },
+      "excluded_client_records_by_reason": {
+        "before-window": 67,
+        "after-window": 8
+      },
+      "max_gap_s": 1.0176503
+    },
+    "objects": {
+      "stage": {
+        "战术沙盘": {
+          "cubes": 265,
+          "spheres": 1,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 266,
+          "total": 270
+        },
+        "平面徽标": {
+          "cubes": 120,
+          "spheres": 0,
+          "cylinders": 125,
+          "lights": 1,
+          "blocks": 245,
+          "total": 246
+        },
+        "高速飞行": {
+          "cubes": 352,
+          "spheres": 23,
+          "cylinders": 10,
+          "lights": 6,
+          "blocks": 385,
+          "total": 391
+        },
+        "驾驶舱": {
+          "cubes": 313,
+          "spheres": 0,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 313,
+          "total": 317
+        },
+        "机外投放": {
+          "cubes": 349,
+          "spheres": 24,
+          "cylinders": 10,
+          "lights": 6,
+          "blocks": 383,
+          "total": 389
+        },
+        "俯降地图": {
+          "cubes": 295,
+          "spheres": 0,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 295,
+          "total": 299
+        },
+        "A 桥着陆": {
+          "cubes": 76,
+          "spheres": 0,
+          "cylinders": 0,
+          "lights": 4,
+          "blocks": 76,
+          "total": 80
+        }
+      },
+      "cubes": 1770,
+      "spheres": 48,
+      "cylinders": 145,
+      "lights": 29,
+      "blocks": 1963,
+      "total": 1992
+    },
+    "timed_steps": 2711,
+    "show": {
+      "frames": 2711,
+      "peak": 391,
+      "created": 1992,
+      "live": 0,
+      "viewers": 2
+    },
+    "seat_counts_checked": true,
+    "server_work": {
+      "viewWrites": 4022,
+      "hintWrites": 322,
+      "sceneSteps": 992,
+      "showWorkMs": 407.58
+    }
+  },
+  "client_count": 2,
+  "duration_s": 46,
+  "changes": [
+    {
+      "scope": "network",
+      "group": "full",
+      "metric": "sentBytes",
+      "before": 3610852.8094286826,
+      "after": 2921727.0407581874,
+      "difference": -689125.7686704951,
+      "pct": -19.084847958106888
+    },
+    {
+      "scope": "network",
+      "group": "full",
+      "metric": "sentPackets",
+      "before": 9484.929976461885,
+      "after": 9052.68941850621,
+      "difference": -432.2405579556744,
+      "pct": -4.557129668098097
+    },
+    {
+      "scope": "network",
+      "group": "full",
+      "metric": "KiB_s",
+      "before": 76.65703145016735,
+      "after": 62.027153548704725,
+      "difference": -14.629877901462628,
+      "pct": -19.0848479581069
+    },
+    {
+      "scope": "network",
+      "group": "full",
+      "metric": "pps",
+      "before": 206.19412992308446,
+      "after": 196.79759605448285,
+      "difference": -9.396533868601608,
+      "pct": -4.557129668098092
+    },
+    {
+      "scope": "network",
+      "group": "full",
+      "metric": "peak_KiB_s",
+      "before": 167.38506968797728,
+      "after": 124.30771772771364,
+      "difference": -43.07735196026364,
+      "pct": -25.735480494505385
+    },
+    {
+      "scope": "network",
+      "group": "full",
+      "metric": "peak_pps",
+      "before": 301.95023802637223,
+      "after": 243.17797188072765,
+      "difference": -58.77226614564458,
+      "pct": -19.464222492353667
+    },
+    {
+      "scope": "mean_client",
+      "group": "full",
+      "metric": "sentBytes",
+      "before": 1805426.4047143413,
+      "after": 1460863.5203790937,
+      "difference": -344562.88433524757,
+      "pct": -19.084847958106888
+    },
+    {
+      "scope": "mean_client",
+      "group": "full",
+      "metric": "sentPackets",
+      "before": 4742.464988230942,
+      "after": 4526.344709253105,
+      "difference": -216.1202789778372,
+      "pct": -4.557129668098097
+    },
+    {
+      "scope": "mean_client",
+      "group": "full",
+      "metric": "KiB_s",
+      "before": 38.328515725083676,
+      "after": 31.013576774352362,
+      "difference": -7.314938950731314,
+      "pct": -19.0848479581069
+    },
+    {
+      "scope": "mean_client",
+      "group": "full",
+      "metric": "pps",
+      "before": 103.09706496154223,
+      "after": 98.39879802724143,
+      "difference": -4.698266934300804,
+      "pct": -4.557129668098092
+    },
+    {
+      "scope": "show",
+      "group": "full",
+      "metric": "frames",
+      "before": 2758,
+      "after": 2711,
+      "difference": -47,
+      "pct": -1.704133430021755
+    },
+    {
+      "scope": "show",
+      "group": "full",
+      "metric": "peak",
+      "before": 391,
+      "after": 391,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "show",
+      "group": "full",
+      "metric": "created",
+      "before": 1992,
+      "after": 1992,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "show",
+      "group": "full",
+      "metric": "live",
+      "before": 0,
+      "after": 0,
+      "difference": 0,
+      "pct": null
+    },
+    {
+      "scope": "server_work",
+      "group": "full",
+      "metric": "viewWrites",
+      "before": 4294,
+      "after": 4022,
+      "difference": -272,
+      "pct": -6.334420121099209
+    },
+    {
+      "scope": "server_work",
+      "group": "full",
+      "metric": "hintWrites",
+      "before": 348,
+      "after": 322,
+      "difference": -26,
+      "pct": -7.471264367816092
+    },
+    {
+      "scope": "server_work",
+      "group": "full",
+      "metric": "sceneSteps",
+      "before": 1104,
+      "after": 992,
+      "difference": -112,
+      "pct": -10.144927536231885
+    },
+    {
+      "scope": "server_work",
+      "group": "full",
+      "metric": "showWorkMs",
+      "before": 346.87,
+      "after": 407.58,
+      "difference": 60.70999999999998,
+      "pct": 17.50223426643987
+    },
+    {
+      "scope": "objects",
+      "group": "full",
+      "metric": "cubes",
+      "before": 1770,
+      "after": 1770,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "objects",
+      "group": "full",
+      "metric": "spheres",
+      "before": 48,
+      "after": 48,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "objects",
+      "group": "full",
+      "metric": "cylinders",
+      "before": 145,
+      "after": 145,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "objects",
+      "group": "full",
+      "metric": "lights",
+      "before": 29,
+      "after": 29,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "objects",
+      "group": "full",
+      "metric": "blocks",
+      "before": 1963,
+      "after": 1963,
+      "difference": 0,
+      "pct": 0.0
+    },
+    {
+      "scope": "objects",
+      "group": "full",
+      "metric": "total",
+      "before": 1992,
+      "after": 1992,
+      "difference": 0,
+      "pct": 0.0
+    }
+  ],
+  "checked": true
+}
