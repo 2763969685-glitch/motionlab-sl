@@ -28,6 +28,24 @@ try {
     [Mirror.Writer[string]]::write=[Action[Mirror.NetworkWriter,string]]{param($w,$s) [Mirror.NetworkWriterExtensions]::WriteString($w,$s)}
     [Mirror.Reader[string]]::read=[Func[Mirror.NetworkReader,string]]{param($r) return [Mirror.NetworkReaderExtensions]::ReadString($r)}
     $adv=[VioletGate.PortalPattern].Assembly.GetType("VioletGate.Gate").GetMethod("Advance",[Reflection.BindingFlags]"Static,NonPublic")
+    $gateType=$adv.DeclaringType
+    $clock=$gateType.GetMethod("NextDeadline",[Reflection.BindingFlags]"Static,NonPublic")
+    $interval=$gateType.GetField("AdmissionInterval",[Reflection.BindingFlags]"Static,NonPublic").GetRawConstantValue()
+    foreach($fps in 15,30,60,144) {
+        $clockNow=0.0
+        $next=$interval
+        $count=1
+        for ($frame=1;$frame -le 10*$fps -and $count -lt 40;$frame++) {
+            $clockNow+=1.0/$fps
+            if ($frame -eq $fps) { $clockNow+=0.75 }
+            if ($clockNow+0.001 -lt $next) {continue}
+            $next=$clock.Invoke($null,@($next,$clockNow,$interval))
+            if ($next -lt $clockNow+$interval*0.749) {throw 'Admission backlog was not discarded'}
+            $count++
+        }
+        if ($count -ne 40) {throw 'Admissions stalled'}
+    }
+    Write-Host 'Verified admission deadlines after a simulated 750 ms stall.'
     $writer=[Mirror.NetworkWriter]::new()
     $slots=[Mirror.SyncList[string]]::new()
     $peer=[Mirror.SyncList[string]]::new()
@@ -39,6 +57,8 @@ try {
     $slots.OnSerializeAll($writer)
     $peer.OnDeserializeAll([Mirror.NetworkReader]::new($writer.ToArraySegment()))
 
+    # A newly admitted observer can join while older observers have unsent changes.
+    # Mirror must let the new observer skip the prefix already in the full snapshot.
     $legacy=[Mirror.SyncList[string]]::new()
     $legacy.IsWritable=$slots.IsWritable
     $legacy.IsRecording=$slots.IsRecording
@@ -49,6 +69,13 @@ try {
         $newBytes=0
         for ($i=1;$i -le 48;$i++){
             $adv.Invoke($null,(,$slots))
+            if (($i-1) % $batch -eq 0) {
+                $late=[Mirror.SyncList[string]]::new()
+                $late.IsRecording=[Func[bool]]{return $false}
+                $writer.Reset()
+                $slots.OnSerializeAll($writer)
+                $late.OnDeserializeAll([Mirror.NetworkReader]::new($writer.ToArraySegment()))
+            }
             for ($k=0;$k -lt $steps;$k++) {
                 $legacy[$k]=[VioletGate.PortalPattern]::ColorTag($k,$i)
             }
@@ -60,9 +87,10 @@ try {
             $slots.OnSerializeDelta($writer)
             $newBytes+=$writer.Position
             $peer.OnDeserializeDelta([Mirror.NetworkReader]::new($writer.ToArraySegment()))
-            if ($peer.Count -ne $steps) {throw 'Palette length drift'}
+            $late.OnDeserializeDelta([Mirror.NetworkReader]::new($writer.ToArraySegment()))
+            if ($peer.Count -ne $steps -or $late.Count -ne $steps) {throw 'Palette length drift'}
             for ($k=0;$k -lt $steps;$k++){
-                if ($peer[$k] -cne $legacy[$k]) {throw "Desync at step $i, slot $k"}
+                if ($peer[$k] -cne $legacy[$k] -or $late[$k] -cne $legacy[$k]) {throw "Desync at step $i, slot $k"}
             }
             $legacy.ClearChanges()
             $slots.ClearChanges()

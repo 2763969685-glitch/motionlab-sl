@@ -4,7 +4,7 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
-[**紫色旋涡门 VioletGate 1.1.0**](scpsl-violet-gate/) · [SL 14.2.9 插件](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.1.0/VioletGate.dll) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.1.0/VioletGate-SL.mp4) · [40 人离线压测](scpsl-violet-gate/Load-40.md)
+[**紫色旋涡门 VioletGate 1.2.0**](scpsl-violet-gate/) · [SL 14.2.9 插件](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate.dll) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate-SL.mp4) · [40 人离线压测](scpsl-violet-gate/Load-40.md)
 
 [**九尾狐增援入场 NtfDropIntro v3.0.0**](scpsl-ntf-drop-intro/) · [4K 开场短片](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDrop_Impact_4K.mp4) · [SL 15.0 测试服插件](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDropIntro-3.0.0-test.zip) · [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDropIntro-3.0.0-complete.zip) · [全部下载与说明](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/ntf-drop-intro-v3.0.0)
 

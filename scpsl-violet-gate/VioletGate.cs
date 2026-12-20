@@ -17,7 +17,7 @@ namespace VioletGate
         public override string Name { get { return "VioletGate"; } }
         public override string Author { get { return "Codex"; } }
         public override string Description { get { return "Animated violet portal surface for LabAPI."; } }
-        public override Version Version { get { return new Version(1, 1, 0); } }
+        public override Version Version { get { return new Version(1, 2, 0); } }
         public override Version RequiredApiVersion { get { return new Version(1, 1, 7); } }
 
         public override void Enable()
@@ -84,7 +84,7 @@ namespace VioletGate
             var center = player.Position + rotation * Vector3.forward * 3f + Vector3.up * 0.4f;
             try
             {
-                Gate.Show(center, rotation, mode != "panel");
+                Gate.Show(center, rotation, mode != "panel", player);
                 response = "已在前方 3 米生成紫色门面，仅视觉效果。用 vportal off 移除。";
                 return true;
             }
@@ -121,6 +121,8 @@ namespace VioletGate
     internal static class Gate
     {
         const float EnterRange = 28f, LeaveRange = 36f;
+        // Each new observer receives a full text grid. Pace only that first snapshot.
+        const double AdmissionInterval = 1.0 / 16.0;
         static readonly List<AdminToy> Toys = new List<AdminToy>(11);
         static CoroutineHandle? animation;
         static string frontTemplate;
@@ -136,8 +138,28 @@ namespace VioletGate
             toy.Spawn();
         }
 
-        static void RefreshAudience(GateAudience audience, Vector3 center, NetworkIdentity face)
+        static void SetGateVisible(GateAudience audience, NetworkConnectionToClient connection, bool show)
         {
+            foreach (var toy in Toys)
+                if (!ReferenceEquals(toy, negativeCover) && !ReferenceEquals(toy, positiveCover))
+                    audience.SetVisible(connection, toy, show);
+        }
+
+        static void SetCover(GateAudience audience, NetworkConnectionToClient connection, float side)
+        {
+            // Leave the crossing clear, even for players approaching from the back.
+            audience.SetVisible(connection, negativeCover, side > 1.15f);
+            audience.SetVisible(connection, positiveCover, side < -1.15f);
+        }
+
+        static bool RefreshAudience(GateAudience audience, Vector3 center, NetworkIdentity face,
+                                    Player opener = null)
+        {
+            // Re-select from live connections, so a pending player can move away, switch
+            // spectated targets or disconnect without leaving a stale queue entry.
+            NetworkConnectionToClient next = null;
+            float best = float.PositiveInfinity, nextSide = 0f;
+            int waiting = 0;
             // Use the concrete collection so its enumerator stays on the stack.
             foreach (var player in Player.Dictionary.Values)
             {
@@ -149,20 +171,34 @@ namespace VioletGate
                 float range = visible ? LeaveRange : EnterRange;
                 bool fpc = viewer.RoleBase is IFpcRole;
                 var offset = fpc ? viewer.Position - center : Vector3.zero;
-                bool near = fpc && offset.sqrMagnitude <= range * range;
-                if (!near && !visible) continue;
-                if (near != visible)
+                float distance = offset.sqrMagnitude;
+                if (!fpc || distance > range * range)
                 {
-                    foreach (var toy in Toys)
-                        if (!ReferenceEquals(toy, negativeCover) && !ReferenceEquals(toy, positiveCover))
-                            audience.SetVisible(connection, toy, near);
+                    if (visible)
+                    {
+                        SetGateVisible(audience, connection, false);
+                        SetCover(audience, connection, 0f);
+                    }
+                    continue;
                 }
-                // Put a plain opaque surface behind the text only. Close to the
-                // crossing, remove both so a fast player never walks into a blank wall.
-                float side = Vector3.Dot(offset, planeNormal);
-                audience.SetVisible(connection, negativeCover, near && side > 1.15f);
-                audience.SetVisible(connection, positiveCover, near && side < -1.15f);
+                if (visible)
+                {
+                    SetCover(audience, connection, Vector3.Dot(offset, planeNormal));
+                    continue;
+                }
+                waiting++;
+                float rank = ReferenceEquals(player, opener) ? -1f : distance;
+                if (rank >= best) continue;
+                best = rank;
+                next = connection;
+                nextSide = Vector3.Dot(offset, planeNormal);
             }
+            if (next != null)
+            {
+                SetGateVisible(audience, next, true);
+                SetCover(audience, next, nextSide);
+            }
+            return waiting > 1;
         }
 
         public static void Clear()
@@ -215,7 +251,7 @@ namespace VioletGate
             return face;
         }
 
-        public static void Show(Vector3 center, Quaternion rotation, bool frame)
+        public static void Show(Vector3 center, Quaternion rotation, bool frame, Player opener)
         {
             Clear();
             var normal = rotation * Vector3.forward;
@@ -251,8 +287,8 @@ namespace VioletGate
             }
             var audience = front.GameObject.AddComponent<GateAudience>();
             if (audience == null) throw new InvalidOperationException("Missing gate observer component.");
-            RefreshAudience(audience, center, front.Base.netIdentity);
-            animation = Timing.RunCoroutine(Animate(front, audience, center));
+            bool pending = RefreshAudience(audience, center, front.Base.netIdentity, opener);
+            animation = Timing.RunCoroutine(Animate(front, audience, center, pending));
         }
 
         static void Advance(SyncList<string> slots)
@@ -263,28 +299,42 @@ namespace VioletGate
             slots.Add(first);
         }
 
-        static IEnumerator<float> Animate(TextToy front,
-                                          GateAudience audience, Vector3 center)
+        // Drift by at most one frame under normal load. A hitch never releases a
+        // backlog at once, and a long idle period never earns extra admissions.
+        static double NextDeadline(double previous, double now, double interval)
         {
-            int ticks = 0;
+            return Math.Max(previous + interval, now + interval * 0.75);
+        }
+
+        static IEnumerator<float> Animate(TextToy front, GateAudience audience, Vector3 center, bool pending)
+        {
             var identity = front.Base.netIdentity;
+            double now = Time.realtimeSinceStartupAsDouble;
+            double scan = now + (pending ? AdmissionInterval : 0.2);
+            double paint = now + PortalPattern.FrameSeconds;
             while (true)
             {
                 bool idle = identity.observers.Count == 0;
-                yield return Timing.WaitForSeconds(idle ? 0.5f : PortalPattern.FrameSeconds);
+                double due = idle ? scan : Math.Min(scan, paint);
+                yield return pending ? 0f : Timing.WaitForSeconds((float)Math.Max(0, due - now - 0.001));
                 if (front.IsDestroyed || audience == null)
                 {
                     animation = null;
                     Clear();
                     yield break;
                 }
-                if (idle || ++ticks == 2)
+                now = Time.realtimeSinceStartupAsDouble;
+                if (now + 0.001 >= scan)
                 {
-                    ticks = 0;
-                    RefreshAudience(audience, center, identity);
+                    pending = RefreshAudience(audience, center, identity);
+                    scan = pending ? NextDeadline(scan, now, AdmissionInterval)
+                                   : now + (identity.observers.Count == 0 ? 0.5 : 0.2);
                 }
-                if (identity.observers.Count == 0) continue;
-                Advance(front.Arguments);
+                if (identity.observers.Count != 0 && now + 0.001 >= paint)
+                {
+                    Advance(front.Arguments);
+                    paint = NextDeadline(paint, now, PortalPattern.FrameSeconds);
+                }
             }
         }
     }
