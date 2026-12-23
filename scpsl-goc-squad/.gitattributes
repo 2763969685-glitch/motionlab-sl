@@ -1,0 +1,7 @@
+*.dll binary
+*.zip binary
+*.cs text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.py text eol=lf

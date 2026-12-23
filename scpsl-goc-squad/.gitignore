@@ -1,0 +1,6 @@
+suite-build/
+*.opuspack
+*.flac
+*.wav
+*.mp4
+*.ogg
