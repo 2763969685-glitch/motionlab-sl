@@ -1,0 +1,72 @@
+21:10:14.101 LabAPI ready. mode=Lab private=True
+21:10:20.421 READY at local port 9208
+21:11:35.804 Interior staged count=251
+21:11:35.832 ACCESS ready pieces=154
+21:11:35.833 Stage 4 t=0.000 network=248
+21:11:39.217 Projection airframe net=696
+21:11:39.569 Viewers ready=4 pieces=1126 private=True
+21:11:39.570 BLACK begin seconds=2
+21:11:39.572 SCORE frames=5850 handoff=4997
+21:11:41.582 PACE bypass mixed audience
+21:11:41.583 SHOW begin
+21:11:41.585 ACCESS phase=0 at=0.012
+21:11:41.918 ACCESS phase=1 at=0.349
+21:11:43.114 ACCESS phase=2 at=1.545
+21:11:44.313 ACCESS phase=3 at=2.745
+21:11:44.580 ACCESS phase=4 at=3.011
+21:11:45.914 ACCESS phase=5 at=4.345
+21:11:46.649 MAP at=5.079 linkParts=154
+21:11:51.144 Table retained=207
+21:11:51.145 Staged scene=5 shapes=260 roots=9 late=0
+21:11:51.158 Stage 5 t=4.507 network=509
+21:11:54.951 SEAL lock at=13.3817
+21:11:55.020 Tracking reserve=25
+21:11:56.145 TITLE complete at=9.508 zh=7 en=13
+21:11:56.571 Shared airframe net=696
+21:11:56.571 CHASE at=9.935 staged=414 combinedPeak=1417
+21:11:56.574 at 0.021 shot=0 subtitle=0 live=414
+21:11:56.804 at 0.254 shot=0 subtitle=1 live=426
+21:11:59.084 at 2.534 shot=0 subtitle=0 live=542
+21:11:59.384 at 2.834 shot=0 subtitle=2 live=558
+21:12:01.412 HULL ready=14.776 shipped=663
+21:12:01.578 at 5.029 shot=0 subtitle=0 live=663
+21:12:02.012 at 5.462 shot=1 subtitle=0 live=666
+21:12:02.111 at 5.562 shot=1 subtitle=3 live=669
+21:12:03.645 at 7.095 shot=2 subtitle=3 live=712
+21:12:04.738 at 8.188 shot=2 subtitle=0 live=743
+21:12:05.739 at 9.189 shot=2 subtitle=0 live=772
+21:12:06.549 VECTOR at=19.913 net=696
+21:12:06.552 Chart projection=207 painted=358
+21:12:06.553 Stage 6 t=16.012 network=30
+21:12:08.937 GOLD at=7.901 covered=358/358
+21:12:10.549 CABIN loaded=14.013
+21:12:12.549 Chart archived=207 pending paint=0
+21:12:14.038 CABIN at=17.500 ready=251
+21:12:14.039 CABIN VO page=0 at=0.000
+21:12:15.137 CABIN VO page=1 at=1.100
+21:12:16.771 CABIN VO page=2 at=2.734
+21:12:18.140 TAIL at=31.504 net=696 pod=2429
+21:12:18.141 at 10.004 shot=3 subtitle=0 live=981
+21:12:18.974 at 10.837 shot=4 subtitle=4 live=1014
+21:12:20.615 at 12.480 shot=5 subtitle=4 live=1079
+21:12:20.616 EJECT at=33.980 pod=2429
+21:12:21.284 at 13.147 shot=5 subtitle=0 live=1105
+21:12:21.383 INTRO complete created=1203 peak=1007 live=0 deferred=0
+21:12:22.704 at 14.568 shot=6 subtitle=0 live=1126
+21:12:23.706 at 15.570 shot=6 subtitle=5 live=919
+21:12:26.005 at 17.870 shot=7 subtitle=5 live=463
+21:12:26.876 at 18.741 shot=7 subtitle=6 live=463
+21:12:28.170 at 20.034 shot=7 subtitle=0 live=463
+21:12:30.147 at 22.011 shot=8 subtitle=0 live=463
+21:12:31.561 PRIORITY required=1683 delivered=1683 deferred=324
+21:12:31.561 GRID shipped=1126 opening=414 flight=663 pod=981 pending=0 batch=3 aircraftTick=146 podTick=630 immediate=1683 background=117 skipped=324 pressuredTicks=0 simulatedTicks=0
+21:12:31.587 Seat 1 present=True writes=994 hints=54
+21:12:31.587 Seat 2 present=True writes=995 hints=54
+21:12:31.587 Seat 3 present=True writes=994 hints=54
+21:12:31.587 Seat 4 present=True writes=995 hints=54
+21:12:31.604 MUSIC free-play frame=4999
+21:12:32.354 PRIVATE spawns=2330 observerAdds=9320 detaches=0 budgetOverruns=20 prepMaxFrameSpawns=4 showMaxFrameSpawns=19 totalOwned=2330
+21:12:32.354 AFTER handoff objects=276 remaining=0
+21:12:32.356 SHOW complete frames=1500 peak=1126 created=1126 live=0 viewers=4
+21:12:40.361 AUDIO intervals=880 largest=8 gapMs=85.89 atFrame=953
+21:12:40.361 MUSIC complete frames=5850 skipped=0 deliveries=23400 freePlay=3412

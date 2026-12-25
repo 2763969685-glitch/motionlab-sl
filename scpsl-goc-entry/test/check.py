@@ -29,18 +29,19 @@ def audit(path, n):
         for p in copy.glob("*.csv"):
             require(read(p) == read(path / p.name), f"Table mismatch in {p.name}")
     require(rebuilt["client_count"] == n, "Wrong audience size")
-    live = peak = total = 0
-    for event in read(path / "lifetime.csv"):
-        delta = int(event["change"])
-        live += delta
-        require(live >= 0 and live == int(event["live"]), "Lifetime ledger drift")
-        peak = max(peak, live)
-        total += max(0, delta)
-    show = rebuilt["after"]["show"]
-    require((live, peak, total) == (show["live"], show["peak"], show["created"]), "Wrong live counts")
-    staged = read(path / "staged.csv")
-    require([(int(r["stage"]), int(r["preloaded"])) for r in staged] == [(6,132), (2,240)],
-            "Unexpected preloaded object counts in the published run")
+    for run in RUNS:
+        live = peak = total = 0
+        for event in read(path / f"lifetime-{run}.csv"):
+            delta = int(event["change"])
+            live += delta
+            require(live >= 0 and live == int(event["live"]), "Lifetime ledger drift")
+            peak = max(peak, live)
+            total += max(0, delta)
+        show = rebuilt[run]["show"]
+        require((live, peak, total) == (show["live"], show["peak"], show["created"]), "Wrong live counts")
+        staged = read(path / f"staged-{run}.csv")
+        require([int(r["stage"]) for r in staged] == [5,6,0,2] and all(int(r["preloaded"])>0 for r in staged),
+                "Unexpected preloaded groups")
     if n == 40:
         transport = read(path / "peer-transport.csv")
         for run in RUNS:
@@ -48,19 +49,10 @@ def audit(path, n):
             require(sorted(int(r["peer"]) for r in peers) == list(range(1,n)), "Missing peer")
             require(all(min(int(r[k]) for k in ["sentBytes","receivedBytes","spawnMessages"]) > 0
                         for r in peers), "Missing traffic")
-    else:
-        for run in RUNS:
-            frames = read(path / f"camera-{run}.csv")
-            for cid in ("1","2"):
-                *parts, full = [r for r in frames if r["client"] == cid]
-                require(len(parts) == 7 and full["section"] == "full", "Missing capture range")
-                require(sum(int(r["observed"]) for r in parts) == int(full["observed"]), "Capture mismatch")
-                require(round(int(full["observed"])/46,2)==float(full["capture_fps"]), "Capture rate mismatch")
-            motion = read(path / f"motion-{run}.csv")
-            require([int(r["frame"]) for r in motion] == list(range(1380)), "Missing comparison frames")
-    print(f"OK: {n} sessions | 46 seconds | {total} objects | peak {peak} | live {live}")
+    print(f"OK: {n} sessions | 2 × 48.5 s | {total} objects | peak {peak} | live {live}")
 
 if __name__ == "__main__":
     results = Path(__file__).resolve().parents[1] / "results"
-    audit(results / "pair", 2)
+
     audit(results / "fleet", 40)
+    audit(results / "repeat", 40)

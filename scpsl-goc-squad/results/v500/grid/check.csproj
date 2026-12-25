@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\source\src\Stream.cs" Link="Stream.cs" />
+    <Compile Include="..\..\source\src\ContactGait.cs" Link="ContactGait.cs" />
+    <Compile Include="..\..\source\wear\ArmorConfig.cs" Link="ArmorConfig.cs" />
+  </ItemGroup>
+</Project>

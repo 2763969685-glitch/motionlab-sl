@@ -1,0 +1,32 @@
+{
+  "clean": true,
+  "failed": 0,
+  "passed": [
+    "kit1",
+    "kit2",
+    "kit3",
+    "kit4",
+    "fleet40-rigs-ready",
+    "fleet40-close-all-407",
+    "fleet40-mid-tier-112",
+    "fleet40-scp079-tier-112",
+    "fleet40-far-initial",
+    "fleet40-four-jumping",
+    "fleet40-arrive8-mid-core",
+    "fleet40-arrive8-all-407",
+    "fleet40-arrive8-localgrip",
+    "fleet40-downgrade8-to-112",
+    "fleet40-depart8-zero",
+    "fleet40-overwatch-407",
+    "fleet40-dead-spec-0",
+    "fleet40-scp079-still-112"
+  ],
+  "farSeen": 0,
+  "farProps": 0,
+  "arrive8MidSec": 0.37,
+  "arrive8CloseSec": 0.787,
+  "arrive8SpawnMsgs": 9440,
+  "arrive8SpawnBytes": 1257152,
+  "depart8RemainingParts": 0,
+  "depart8RemainingProps": 0
+}

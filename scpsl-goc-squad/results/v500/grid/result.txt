@@ -1,0 +1,126 @@
+PASS local crowd only
+PASS negative grid edge and vertical isolation
+PASS short hold after leaving
+PASS cool after dispersion
+PASS middle ring
+PASS enter near
+PASS no jitter at near edge
+PASS exit near
+PASS no jitter at middle edge
+PASS exit middle
+PASS transport burst with two adjacent suits
+PASS clear transport pressure
+PASS long frame
+PASS recover frame
+PASS dense reentry
+PASS primary 10, running contacts 6, small rotations 5 per second
+PASS takeoff priority
+PASS aim priority
+PASS suppress tiny changes
+PASS accumulated drift flush
+PASS four distinct slots
+PASS reuse hole without retiming
+PASS compact quartet shares a regular batch
+PASS grouped compact sampling at 10 Hz
+PASS all four keep 10 Hz compact updates and 6 stride edges
+PASS simultaneous jump without queue
+PASS steady compact flight has no repeated knee updates
+PASS simultaneous touchdown without queue
+PASS no replay of skipped updates after hitch
+PASS no nearby viewer
+PASS sleep skips cosmetic steps
+PASS self view does not wake legs
+PASS viewer immediately wakes current pose
+PASS hysteresis after viewer leaves grid
+PASS far viewer sleeps
+PASS viewer at indoor threshold
+PASS suppress small local jitter
+PASS publish real root compression
+PASS stride survives 20 Hz, lane 0
+PASS stride survives 20 Hz, lane 1
+PASS stride survives 20 Hz, lane 2
+PASS stride survives 20 Hz, lane 3
+PASS stride survives 30 Hz, lane 0
+PASS stride survives 30 Hz, lane 1
+PASS stride survives 30 Hz, lane 2
+PASS stride survives 30 Hz, lane 3
+PASS stride survives 40 Hz, lane 0
+PASS stride survives 40 Hz, lane 1
+PASS stride survives 40 Hz, lane 2
+PASS stride survives 40 Hz, lane 3
+PASS stride survives 50 Hz, lane 0
+PASS stride survives 50 Hz, lane 1
+PASS stride survives 50 Hz, lane 2
+PASS stride survives 50 Hz, lane 3
+PASS stride survives 60 Hz, lane 0
+PASS stride survives 60 Hz, lane 1
+PASS stride survives 60 Hz, lane 2
+PASS stride survives 60 Hz, lane 3
+PASS Pale Horse contacts 3 m/s at 20 fps, 60 s, 332 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 6 m/s at 20 fps, 60 s, 1020 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 3 m/s at 30 fps, 60 s, 332 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 6 m/s at 30 fps, 60 s, 1020 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 3 m/s at 60 fps, 60 s, 332 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 6 m/s at 60 fps, 60 s, 1020 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 3 m/s at 120 fps, 60 s, 332 rotations/person
+PASS payload within one step of reference
+PASS Pale Horse contacts 6 m/s at 120 fps, 60 s, 1020 rotations/person
+PASS payload within one step of reference
+PASS fractional distance carried to next contact
+PASS constant walk bend
+PASS alternating sprint bend
+PASS walk: identical knees never resent
+PASS sprint: folded knee updates
+PASS crouch goes to two-link solver
+PASS jump suppresses ground gait
+PASS close single observer retains airborne IK
+PASS adapt to dense jump
+PASS dense steps remain time based 3m/s cap=2.75 20 fps
+PASS dense steps remain time based 5.65m/s cap=2.75 20 fps
+PASS dense steps remain time based 7.73m/s cap=3 20 fps
+PASS dense steps remain time based 7.73m/s cap=2.5 20 fps
+PASS dense steps remain time based 3m/s cap=2.75 30 fps
+PASS dense steps remain time based 5.65m/s cap=2.75 30 fps
+PASS dense steps remain time based 7.73m/s cap=3 30 fps
+PASS dense steps remain time based 7.73m/s cap=2.5 30 fps
+PASS dense steps remain time based 3m/s cap=2.75 60 fps
+PASS dense steps remain time based 5.65m/s cap=2.75 60 fps
+PASS dense steps remain time based 7.73m/s cap=3 60 fps
+PASS dense steps remain time based 7.73m/s cap=2.5 60 fps
+PASS dense steps remain time based 3m/s cap=2.75 120 fps
+PASS dense steps remain time based 5.65m/s cap=2.75 120 fps
+PASS dense steps remain time based 7.73m/s cap=3 120 fps
+PASS dense steps remain time based 7.73m/s cap=2.5 120 fps
+PASS phase survives density change
+PASS return to detailed stride immediately
+PASS 10 shared body refresh slots per second
+PASS larger groups retain phased updates
+PASS precision uses original lane
+PASS shared clock and intact contacts at 20 Hz
+PASS shared clock and intact contacts at 30 Hz
+PASS shared clock and intact contacts at 50 Hz
+PASS shared clock and intact contacts at 60 Hz
+PASS shared clock and intact contacts at 120 Hz
+PASS five suits spread regular sends across four slots
+PASS jump during group resize
+PASS remove stale references
+PASS 40-player normal traffic does not trigger transport congestion
+PASS 40-player real surge triggers transport congestion
+PASS ArmorStreamSettings NaN & hysteresis bounds
+PASS ArmorStreamSettings budget and hop clamps
+PASS ArmorStreamSettings cross-field ordering
+PASS FacilityZone.Surface recognized regardless of y
+PASS Indoor zone never misclassified as Surface
+PASS Offline y=335 test floor treated as indoor
+PASS Unzoned y=990 treated as surface
+PASS zero recipients puts suit to sleep
+PASS ZeroRecipientSleep skips all toy writes when zero remote observers
+PASS far Core recipient keeps suit legs awake
+PASS remote recipient immediately resumes toy writes
+PASS ProtectCloseMotion prevents band=2 downgrade with close viewer

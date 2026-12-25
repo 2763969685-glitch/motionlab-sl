@@ -1,0 +1,118 @@
+21:12:58.703 LabAPI ready. mode=Lab private=True
+21:13:06.412 READY at local port 9209
+21:14:21.358 Sampling at 1x
+21:14:21.978 Viewers ready=40 private=True
+21:14:22.037 Stage 4 t=0.000 network=249
+21:14:23.609 PACE start old=5 ms=40 peers=40
+21:14:23.610 SHOW begin
+21:14:23.622 t=0.010 eye=-17.500,346.000,-66.000 objects=249 ticks=1 viewers=40
+21:14:24.601 t=1.002 eye=-15.036,347.699,-64.252 objects=309 ticks=33 viewers=40
+21:14:25.601 t=2.004 eye=-9.366,350.394,-60.229 objects=374 ticks=67 viewers=40
+21:14:26.607 t=3.009 eye=-3.043,349.847,-55.743 objects=441 ticks=98 viewers=40
+21:14:27.623 t=4.024 eye=1.342,346.658,-52.631 objects=511 ticks=131 viewers=40
+21:14:28.122 Table retained=149
+21:14:28.123 Staged scene=5 shapes=260 roots=9 late=0
+21:14:28.129 Stage 5 t=4.520 network=280
+21:14:28.615 t=5.018 eye=128.000,355.640,-32.800 objects=538 ticks=162 viewers=40
+21:14:29.609 t=6.011 eye=128.000,355.640,-32.800 objects=589 ticks=198 viewers=40
+21:14:30.615 t=7.017 eye=128.000,355.640,-32.800 objects=702 ticks=231 viewers=40
+21:14:31.604 t=8.005 eye=128.000,355.640,-32.800 objects=799 ticks=265 viewers=40
+21:14:32.599 t=9.001 eye=128.000,355.640,-32.800 objects=878 ticks=300 viewers=40
+21:14:33.609 t=10.011 eye=128.000,355.640,-32.800 objects=928 ticks=334 viewers=40
+21:14:34.105 Staged scene=6 shapes=221 roots=1 late=0
+21:14:34.119 Airframe stage=6 static=246 gate=38 total=284
+21:14:34.128 Chart projection=149 painted=233
+21:14:34.136 Stage 6 t=10.504 network=388
+21:14:34.606 t=11.008 eye=26.636,363.462,22.372 objects=1016 ticks=364 viewers=40
+21:14:35.633 t=12.035 eye=9.200,360.996,1.593 objects=830 ticks=395 viewers=40
+21:14:36.612 t=13.013 eye=2.975,359.053,-6.005 objects=650 ticks=425 viewers=40
+21:14:37.622 t=14.023 eye=-2.464,361.098,-5.066 objects=537 ticks=458 viewers=40
+21:14:38.621 t=15.022 eye=-8.891,366.703,-4.017 objects=537 ticks=489 viewers=40
+21:14:39.625 t=16.027 eye=-13.445,374.877,-6.346 objects=537 ticks=522 viewers=40
+21:14:40.615 t=17.017 eye=-14.557,383.321,-13.494 objects=537 ticks=555 viewers=40
+21:14:41.608 t=18.009 eye=-27.319,389.565,-23.871 objects=537 ticks=587 viewers=40
+21:14:42.625 t=19.027 eye=-27.395,389.622,-31.557 objects=537 ticks=619 viewers=40
+21:14:43.627 t=20.028 eye=-27.854,386.023,-39.706 objects=537 ticks=652 viewers=40
+21:14:44.601 t=21.003 eye=-25.305,377.939,-46.209 objects=537 ticks=685 viewers=40
+21:14:45.607 t=22.008 eye=-19.864,350.295,-46.617 objects=549 ticks=717 viewers=40
+21:14:46.437 Chart archived=149 pending paint=0
+21:14:46.601 t=23.002 eye=-11.281,351.297,-46.934 objects=618 ticks=747 viewers=40
+21:14:47.606 t=24.007 eye=-5.027,357.239,-45.149 objects=684 ticks=778 viewers=40
+21:14:48.621 t=25.023 eye=-0.519,358.921,-43.405 objects=750 ticks=810 viewers=40
+21:14:49.601 t=26.003 eye=3.240,356.990,-35.077 objects=816 ticks=841 viewers=40
+21:14:50.629 t=27.030 eye=4.061,355.841,-28.450 objects=888 ticks=873 viewers=40
+21:14:51.106 Staged scene=0 shapes=351 roots=6 late=0
+21:14:51.119 Stage 0 t=27.503 network=444
+21:14:51.609 t=28.011 eye=3.993,355.831,-27.820 objects=877 ticks=903 viewers=40
+21:14:52.617 t=29.018 eye=3.587,356.085,-26.203 objects=877 ticks=935 viewers=40
+21:14:53.612 t=30.013 eye=3.549,356.240,-21.671 objects=877 ticks=967 viewers=40
+21:14:54.631 t=31.032 eye=4.197,356.270,-20.795 objects=877 ticks=1000 viewers=40
+21:14:55.600 t=32.001 eye=4.500,356.229,-22.008 objects=877 ticks=1030 viewers=40
+21:14:56.628 t=33.029 eye=4.265,356.081,-26.332 objects=877 ticks=1062 viewers=40
+21:14:57.608 t=34.011 eye=4.001,355.800,-27.820 objects=877 ticks=1092 viewers=40
+21:14:57.930 Reused stage=1 static=284
+21:14:57.932 Airframe stage=1 static=246 gate=38 total=284
+21:14:57.938 Stage 1 t=34.329 network=332
+21:14:58.629 t=35.031 eye=4.000,356.091,-31.722 objects=700 ticks=1125 viewers=40
+21:14:59.606 t=36.007 eye=5.173,357.100,-36.335 objects=531 ticks=1156 viewers=40
+21:15:00.623 t=37.024 eye=10.596,360.680,-46.939 objects=528 ticks=1188 viewers=40
+21:15:01.611 t=38.012 eye=8.998,364.700,-46.449 objects=553 ticks=1220 viewers=40
+21:15:02.627 t=39.028 eye=4.575,367.419,-45.932 objects=442 ticks=1252 viewers=40
+21:15:03.277 Reused stage=2 static=149
+21:15:03.278 Staged scene=2 shapes=95 roots=1 late=0
+21:15:03.280 Stage 2 t=39.677 network=262
+21:15:03.604 t=40.006 eye=2.132,362.878,-46.109 objects=270 ticks=1281 viewers=40
+21:15:04.615 t=41.016 eye=1.551,359.111,-46.417 objects=270 ticks=1315 viewers=40
+21:15:05.617 t=42.019 eye=0.663,353.388,-46.887 objects=270 ticks=1349 viewers=40
+21:15:06.526 Stage 3 t=42.919 network=74
+21:15:06.622 t=43.023 eye=0.444,349.863,-47.041 objects=336 ticks=1382 viewers=40
+21:15:07.627 t=44.029 eye=0.099,334.056,-49.447 objects=132 ticks=1416 viewers=40
+21:15:08.627 t=45.029 eye=-0.404,321.128,-52.135 objects=82 ticks=1451 viewers=40
+21:15:09.619 t=46.021 eye=-0.531,311.040,-49.361 objects=82 ticks=1483 viewers=40
+21:15:10.606 t=47.008 eye=-0.076,303.711,-42.856 objects=82 ticks=1516 viewers=40
+21:15:11.598 t=48.000 eye=0.000,301.646,-42.000 objects=82 ticks=1553 viewers=40
+21:15:12.116 Seat 1 present=True writes=1251 hints=155
+21:15:12.116 Seat 2 present=True writes=1251 hints=155
+21:15:12.117 Seat 3 present=True writes=1251 hints=155
+21:15:12.117 Seat 4 present=True writes=1251 hints=155
+21:15:12.117 Seat 5 present=True writes=1251 hints=155
+21:15:12.118 Seat 6 present=True writes=1251 hints=155
+21:15:12.118 Seat 7 present=True writes=1251 hints=155
+21:15:12.119 Seat 8 present=True writes=1251 hints=155
+21:15:12.119 Seat 9 present=True writes=1251 hints=155
+21:15:12.119 Seat 10 present=True writes=1251 hints=155
+21:15:12.120 Seat 11 present=True writes=1251 hints=155
+21:15:12.120 Seat 12 present=True writes=1251 hints=155
+21:15:12.121 Seat 13 present=True writes=1251 hints=155
+21:15:12.121 Seat 14 present=True writes=1251 hints=155
+21:15:12.121 Seat 15 present=True writes=1251 hints=155
+21:15:12.122 Seat 16 present=True writes=1251 hints=155
+21:15:12.122 Seat 17 present=True writes=1251 hints=155
+21:15:12.122 Seat 18 present=True writes=1251 hints=155
+21:15:12.123 Seat 19 present=True writes=1251 hints=155
+21:15:12.123 Seat 20 present=True writes=1251 hints=155
+21:15:12.124 Seat 21 present=True writes=1251 hints=155
+21:15:12.124 Seat 22 present=True writes=1251 hints=155
+21:15:12.124 Seat 23 present=True writes=1251 hints=155
+21:15:12.125 Seat 24 present=True writes=1251 hints=155
+21:15:12.125 Seat 25 present=True writes=1251 hints=155
+21:15:12.125 Seat 26 present=True writes=1251 hints=155
+21:15:12.126 Seat 27 present=True writes=1251 hints=155
+21:15:12.127 Seat 28 present=True writes=1251 hints=155
+21:15:12.127 Seat 29 present=True writes=1251 hints=155
+21:15:12.128 Seat 30 present=True writes=1251 hints=155
+21:15:12.128 Seat 31 present=True writes=1251 hints=155
+21:15:12.128 Seat 32 present=True writes=1251 hints=155
+21:15:12.129 Seat 33 present=True writes=1251 hints=155
+21:15:12.129 Seat 34 present=True writes=1251 hints=155
+21:15:12.129 Seat 35 present=True writes=1251 hints=155
+21:15:12.130 Seat 36 present=True writes=1251 hints=155
+21:15:12.130 Seat 37 present=True writes=1251 hints=155
+21:15:12.130 Seat 38 present=True writes=1251 hints=155
+21:15:12.131 Seat 39 present=True writes=1251 hints=155
+21:15:12.131 Seat 40 present=True writes=1251 hints=155
+21:15:12.132 PACE stop reason=finish ms=5 duration=48.522 pulses=1492
+21:15:12.136 Sync viewWrites=50040 hintWrites=6200 sceneSteps=1252 showWorkMs=1830.67
+21:15:12.136 PRIVATE spawns=1919 observerAdds=76760 detaches=0
+21:15:12.137 Grid adaptive high=1552 deferred=0 hudBytesPerSeat=199362
+21:15:12.141 SHOW complete frames=1576 peak=1100 created=1919 live=0 viewers=40

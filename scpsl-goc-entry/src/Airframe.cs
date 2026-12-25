@@ -1,7 +1,7 @@
 // Local metres, +Z forward. Both exterior shots use the same stations.
 using UnityEngine;
 public sealed partial class GocLive {
- const int HullCount=337;
+ int hullCount;
  void Plane(){
    const int joint=0x162a40, carbon=0x0b192c, cobalt=0x205487, alloy=0x819ab0, white=0xc3deeb;
    void Part(Vector3 origin,Quaternion axes,Vector3 p,Vector3 size,int color,
@@ -12,86 +12,60 @@ public sealed partial class GocLive {
      Scenery(ship+P(0,y,z),P(w,h,d),color,Quaternion.Euler(pitch,yaw,0));
    }
 
-   // Recessed bay. Leave the centre of the last 4 m clear for the lens
-   // and the four departure tracks. The sill is below the launch line.
-   Body(-.02f,.71f,3.82f,2.47f,2.35f,0x233952);
-   Body(.04f,-.49f,3.19f,2.28f,.09f,0x061327);
-   Body(-1.23f,-1.29f,3.77f,.27f,6.18f,0x344962);
-   Body(-1.12f,-2.43f,3.12f,.09f,3.91f,0x172b40);
-   Body(-1.24f,-4.39f,3.47f,.18f,.08f,0x607c95);
-   Body(1.35f,-1.08f,3.47f,.41f,6.47f,0x47617d,-4.2f);
-   Body(1.08f,-4.31f,3.54f,.41f,.19f,0x2e4661);
-   Body(1.11f,-4.42f,2.97f,.123f,.065f,carbon);
-   Body(1.11f,-4.46f,2.39f,.049f,.036f,ice);
-   Body(1.564f,-1.07f,.95f,.103f,6.28f,0x637f99,-4.2f);
-   Body(1.62f,-1.07f,.125f,.037f,6.24f,0x2c425d,-4.2f);
-   for(int n=0;n<4;n+=2){
-     Body(1.47f+.044f*n,-3.31f+.6f*n,.657f,.045f,.22f,0x2d425b,-4.2f);
-   }
+   // Narrow keel, sloping launch deck and raised dorsal spine. The sloped
+   // panels on either side carry these lines out to the two nozzle lips.
+   Body(-.02f,.71f,2.56f,2.29f,2.35f,0x233952);
+   Body(-.06f,-.49f,2.71f,2.04f,.09f,0x061327);
+   Body(-1.259f,-1.10f,1.91f,.177f,6.14f,0x344962,-2.4f);
+   Body(-1.202f,-2.28f,1.79f,.048f,3.66f,0x172b40,-2.4f);
+   Body(-1.37f,-4.172f,1.95f,.213f,.227f,0x607c95);
+   Body(1.247f,-1.03f,2.041f,.314f,6.46f,0x47617d,-6.4f);
+   Body(.854f,-4.198f,1.929f,.255f,.231f,0x47637e);
+   Body(.864f,-4.319f,1.723f,.107f,.047f,carbon);
+   Body(.869f,-4.348f,1.28f,.034f,.021f,ice);
+   Body(1.435f,-1.07f,.69f,.092f,6.28f,0x637f99,-6.4f);
 
-   // The two tilted diamonds form the upper and lower facets of the beak.
-   var nose=Quaternion.Euler(8,0,0);
-   var keel=Quaternion.Euler(-10,0,0);
-   Part(P(0,.365f,4.48f),nose,P(0,0,0),P(6.38f,.5f,6.38f),0x5c7893,0,45);
-   Part(P(0,-.49f,4.38f),keel,P(0,0,0),P(6.25f,.48f,6.25f),0x334a65,0,45);
-   Body(-.09f,3.65f,4.68f,.73f,4.02f,0x405875);
-   Body(-.93f,3.44f,3.61f,.41f,3.63f,0x2a415b,-13);
-   Body(.88f,3.79f,1.91f,.65f,4.42f,0x3a536d,18);
-   Part(P(0,.365f,4.48f),nose,P(0,.243f,2.84f),P(2.25f,.046f,2.25f),0x405972,0,45);
-   Part(P(0,.365f,4.48f),nose,P(0,.271f,3.12f),P(.054f,.018f,1.93f),alloy);
-   Part(P(0,-.49f,4.38f),keel,P(0,-.252f,2.49f),P(.54f,.072f,1.23f),joint);
-   Part(P(0,-.49f,4.38f),keel,P(0,-.299f,2.89f),P(.29f,.034f,.21f),0x64a7c6);
-   Body(1.17f,4.25f,.122f,.125f,4.61f,alloy,17);
-
+   // The forward shoulder buries the returns of the pointed radome.
+   // The oblique windscreen is embedded into the shoulder below its widest line.
+   void Lens(float x,float y,float z,float w,float h,float len,int color,float rake=0,float toe=0,float bank=0) =>
+     Scenery(ship+P(x,y,z),P(w,h,len),color,Quaternion.Euler(rake,toe,bank),ball:true);
+   Lens(0,-.028f,2.366f,6.36f,2.177f,10.39f,0x4e6884,1.45f);
+   Lens(0,.334f,2.732f,4.91f,2.246f,8.66f,0x4a6480,8.1f);
+   Lens(0,.623f,3.375f,3.47f,2.05f,6.83f,0x10243a,11.35f);
+   Lens(0,.68f,3.39f,3.214f,2.024f,6.58f,0x082f48,11.48f);
+   // The narrow back edge is entirely within the canopy footprint.
+   Lens(0,1.48f,2.335f,2.53f,.503f,.109f,0x345169,10);
    for(int s=-1;s<=1;s+=2){
      void Side(float x,float y,float z,float w,float h,float d,int color,
                float pitch=0,float yaw=0,float bank=0){
        Scenery(ship+P(s*x,y,z),P(w,h,d),color,Quaternion.Euler(pitch,s*yaw,s*bank));
      }
 
-     // Aft collar, folded lower chines and ribs visible through the open ramp.
-     Side(1.75f,-.05f,-1.05f,.39f,2.45f,6.57f,0x354c67);
-     Side(1.6f,.01f,-2.37f,.152f,2.12f,3.81f,0x10223a);
-     Side(1.642f,-.032f,-4.337f,.277f,2.28f,.157f,0x68849e);
-     Side(1.648f,-.049f,-4.43f,.126f,1.81f,.049f,joint);
-     Side(1.648f,.212f,-4.46f,.06f,1.13f,.026f,0x89b6cf);
-     Side(1.17f,-1.075f,-2.44f,.045f,.019f,3.88f,0x9cbdca);
-     Side(1.38f,-.069f,-.548f,.049f,1.72f,.054f,0x3887a4);
-     for(int i=0;i<3;i++){
-       Side(1.51f,-.015f,-3.64f+i*1.23f,.124f,2.15f,.115f,0x34526b);
-       Side(1.444f,.48f,-3.64f+i*1.23f,.031f,.66f,.095f,0x97c4df);
-       Side(1.14f-.242f*i,-1.24f,-4.44f,.083f,.136f,.032f,0xe5ab61,0,0,-22);
+     // The opening is an octagonal throat. Four broad chines fair the short
+     // vertical jambs into the engine shoulders and the underside of the wing.
+     Side(1.527f,.852f,-1.008f,1.654f,.328f,6.47f,0x5a7692,-6.4f,0,-24);
+     Side(2.115f,-.611f,-.987f,2.566f,.248f,6.43f,0x354e68,-2.4f,0,27);
+     Side(1.765f,-.157f,-1.007f,.532f,1.089f,6.43f,0x344e68);
+     Side(1.247f,.543f,-4.192f,1.033f,.253f,.221f,0x69839a,0,0,-45);
+     Side(1.564f,-.243f,-4.193f,.272f,.992f,.248f,0x526e89);
+     Side(1.237f,-1.018f,-4.178f,.997f,.254f,.228f,0x607c95,0,0,45);
+     Side(1.246f,.544f,-4.315f,.872f,.092f,.046f,joint,0,0,-45);
+     Side(1.568f,-.24f,-4.329f,.093f,.889f,.049f,joint);
+     Side(1.24f,-1.015f,-4.303f,.881f,.089f,.045f,joint,0,0,45);
+     Side(1.206f,.584f,-4.345f,.517f,.032f,.021f,0x91c7dc,0,0,-45);
+     Side(1.227f,-1.028f,-4.335f,.366f,.034f,.021f,amber,0,0,45);
+     // Inset dark returns and two progressively recessed illuminated hoops.
+     Side(1.293f,.545f,-2.27f,.981f,.156f,3.723f,0x243b53,0,0,-45);
+     Side(1.277f,-1.046f,-2.237f,1.065f,.165f,3.733f,0x172b40,0,0,45);
+     Side(1.519f,-.227f,-2.258f,.149f,1.103f,3.719f,0x10223a);
+     Side(.802f,-1.168f,-2.268f,.043f,.025f,3.562f,0x9cbdca,-2.4f);
+     for(int i=0;i<2;i++){
+       Side(1.424f,-.218f,-2.975f+i*1.626f,.131f,1.132f,.147f,0x34526b);
+       Side(1.35f,-.065f,-2.975f+i*1.626f,.032f,.581f,.102f,0x97c4df);
      }
-     Side(1.99f,-.899f,-.74f,.86f,.32f,7.09f,0x435c78,0,0,49);
-     Side(2.22f,-.59f,2.89f,.97f,.65f,5.26f,0x395570,-8,-13,29);
-     Side(1.57f,1.173f,-1.04f,.84f,.36f,6.32f,0x5a7692,-4.2f,0,-32);
-     Side(1.21f,1.557f,-1.09f,.042f,.029f,6.14f,joint,-4.2f);
-     Side(.85f,1.59f,-.67f,.58f,.036f,.047f,0x324962,-4.2f);
-
-     // The secondary bank is around the windscreen's own raked centreline.
-     // The mullions, reflections and sill all use that same local plane.
-     var glass=Quaternion.Euler(17,0,0)*Quaternion.Euler(0,0,-s*19);
-     var bridge=P(0,1.17f,4.25f);
-     void Pane(float x,float y,float z,float w,float h,float d,int color){
-       Part(bridge,glass,P(s*x,y,z),P(w,h,d),color);
-     }
-     Pane(.871f,-.293f,-.02f,1.779f,.53f,4.52f,0x2b435f);
-     Pane(.834f,-.04f,-.035f,1.68f,.122f,4.38f,0x081927);
-     Pane(.493f,.013f,.047f,.85f,.053f,4.029f,0x0c405e);
-     Pane(1.272f,.015f,-.285f,.629f,.049f,3.34f,0x112e46);
-     Pane(.938f,.048f,-.265f,.066f,.064f,3.85f,alloy);
-     Pane(1.66f,.019f,-.328f,.117f,.106f,3.52f,0x6e8da9);
-     Pane(.84f,.034f,-2.109f,1.72f,.105f,.151f,0x89a3b9);
-     Pane(.475f,.04f,2.103f,.968f,.077f,.092f,alloy);
-     Pane(1.274f,.049f,1.428f,.65f,.094f,.092f,0x7391ad);
-     Pane(.474f,.042f,-1.459f,.826f,.028f,.076f,0x245877);
-     Pane(.156f,.044f,.9f,.062f,.021f,1.83f,0x26799a);
-     Pane(1.474f,.048f,-.723f,.062f,.023f,2.12f,0x21546e);
-     Side(1.61f,.611f,4.087f,.752f,.407f,4.37f,0x516e88,16,-7,-29);
-     Part(P(0,.365f,4.48f),nose,P(1.324f*s,.255f,2.953f),P(.081f,.042f,3.23f),alloy,0,-45*s);
-     Part(P(0,.365f,4.48f),nose,P(.836f*s,.267f,2.083f),P(.074f,.054f,2.24f),joint,0,-45*s);
-     Part(P(0,-.49f,4.38f),keel,P(1.89f*s,-.249f,2.237f),P(.127f,.041f,4.51f),0x59758d,0,-45*s);
-
+     // Join the low chine to the wing root. No raised longitudinal boxes.
+     Lens(s*1.51f,-.184f,2.48f,3.37f,1.31f,7.28f,0x48627e,1,-10*s);
+     Lens(s*1.877f,.257f,2.22f,2.47f,1.13f,7.63f,0x486582,6.2f,-10*s);
      // Sweep is 38 degrees. Projected span is measured along X. Depth
      // runs perpendicular to the leading edge, towards the trailing edge.
      var root=P(0,0,0);
@@ -109,8 +83,8 @@ public sealed partial class GocLive {
      void Wing(float x,float z,float w,float d,float top,float h,int color,float yaw=0){
        Part(root,wing,P(s*x,top-h*.5f,z),P(w,h,d),color,0,s*yaw);
      }
-     Band(1.06f,14.07f,0,.23f,.044f,.109f,.123f,alloy);
-     Band(1.25f,14.04f,.19f,.89f,.087f,.216f,.194f,0x536e8a);
+     Band(.76f,14.07f,0,.23f,.044f,.109f,.123f,alloy);
+     Band(.88f,14.04f,.19f,.89f,.087f,.216f,.194f,0x536e8a);
      Band(1.44f,13.89f,.83f,1.68f,.183f,.259f,.288f,0x435c79);
      Band(2.16f,13.21f,1.59f,2.34f,.227f,.234f,.329f,0x3d5672);
      Band(2.29f,11.12f,1.61f,4.51f,.299f,.299f,.468f,0x486481);
@@ -123,23 +97,19 @@ public sealed partial class GocLive {
      Wing(11.64f,-3.14f,3.71f,1.34f,.148f,.211f,0x47607c);
      Wing(13.61f,-3.25f,1.22f,1.13f,.104f,.152f,0x516984);
      Wing(8.86f,-3.77f,10.29f,.24f,.081f,.182f,joint);
-     for(int j=0;j<4;j++){
-       float x=5.05f+j*2.544f;
-       float flap=j==0||j==3?.64f:.46f;
-       Wing(x,-3.865f-.5f*flap,2.503f,flap+.073f,.069f,.148f,j%2==0?0x435c76:0x374e68);
-       Wing(x,-3.88f-flap,2.484f,.096f,.033f,.077f,0x829aad);
-       Wing(x+.9f,-3.827f,.139f,.399f,.1f,.21f,0x293c53);
+     for(int j=0;j<3;j++){
+       float x=5.47f+j*3.39f;
+       float flap=j==1?.46f:.64f;
+       Wing(x,-3.865f-.5f*flap,3.346f,flap+.073f,.069f,.148f,j%2==0?0x435c76:0x374e68);
+       Wing(x,-3.88f-flap,3.327f,.096f,.033f,.077f,0x829aad);
+       Wing(x+1.27f,-3.827f,.139f,.399f,.1f,.21f,0x293c53);
      }
-     Band(4.28f,13.89f,.254f,.297f,.125f,.132f,.038f,0x263e58);
      Band(4.82f,12.18f,1.04f,1.115f,.224f,.231f,.046f,0x6d8ea7);
-     Band(5.53f,10.95f,1.758f,1.81f,.317f,.317f,.034f,joint);
-     Band(6.54f,10.98f,4.343f,4.395f,.317f,.317f,.042f,joint);
      for(int k=0;k<3;k++){
        float u=10.48f+k*.302f;
        Band(u,u+.125f,.33f,.784f,.14f,.223f,.056f,k==0?white:0x6084a0);
      }
      Band(5.11f,10.96f,2.19f,2.253f,-.153f,-.153f,.051f,0x21364d);
-     Band(6.38f,10.81f,4.075f,4.13f,-.153f,-.153f,.051f,0x6c88a1);
      Band(5.59f,8.89f,4.93f,5.13f,-.197f,-.205f,.071f,0x15273b);
 
      // A folded outer panel puts the position light at the vortex origin.
@@ -151,7 +121,6 @@ public sealed partial class GocLive {
      Part(fold,tip,P(s*1.607f,.005f,.116f),P(.165f,.195f,.72f),joint);
      Part(fold,tip,P(s*1.662f,.014f,.091f),P(.125f,.165f,.583f),s<0?0xee525a:0x41e6bd);
      Part(fold,tip,P(s*1.68f,.032f,-.221f),P(.116f,.11f,.079f),0xe1ffff);
-     Part(fold,tip,P(s*.854f,.071f,.132f),P(.088f,.034f,.635f),white);
 
      // A reduced version of the briefing seal. Inset discs and strokes
      // follow the dihedral, including the central five-pointed star.
@@ -177,25 +146,17 @@ public sealed partial class GocLive {
      }
      Disc(.444f,.074f,white);
 
-     // Twin buried ducts. Leave a lip around the dark intake and recess
-     // the vane roots into the duct. The aft slots match the moving plume.
-     Side(2.81f,.361f,.117f,1.96f,1.309f,7.54f,0x415b76);
-     Side(3.732f,.481f,.35f,.658f,.79f,7.04f,0x506b87,0,0,-39);
+     // Streamlined fairings. Their dark inlets lie on the same swept plane
+     // as the upper wing skin, with a thin accent inside the intake boundary.
+     Lens(2.84f*s,.327f,.27f,2.42f,1.396f,8.77f,0x415c78,2.27f,0,-7*s);
+     Lens(3.47f*s,.196f,.764f,2.36f,.855f,7.84f,0x4b6784,2.7f,-5*s);
+     Lens(2.855f*s,.557f,2.141f,1.844f,.59f,4.74f,0x5d7a92,7.51f,-5*s,-7*s);
+     Lens(2.817f*s,.588f,3.281f,1.572f,.375f,2.21f,0x0a1f33,9.1f,-17*s,-8*s);
+     Lens(2.844f*s,.684f,3.272f,1.44f,.217f,1.347f,0x314c64,10.8f,-25*s,-7*s);
+     Lens(2.885f*s,.818f,.69f,1.364f,.441f,5.88f,0x516c88,2.94f,-1*s,-5*s);
      Side(2.73f,.27f,-3.79f,1.901f,.885f,1.047f,0x283c56);
-     Side(2.806f,.722f,-3.64f,1.796f,.252f,1.456f,0x445e7b,-16);
-     Side(2.796f,1.021f,.603f,1.664f,.13f,6.5f,0x607c96);
-     Side(2.796f,1.075f,-1.49f,1.292f,.081f,1.978f,carbon);
-     for(int j=0;j<5;j+=2){
-       Side(2.796f,1.126f,-2.289f+ .389f*j,1.152f,.065f,.116f,0x7893a9,23);
-     }
-     Side(2.796f,1.087f,1.618f,1.643f,.041f,.044f,0x263f57);
-     Side(2.796f,1.095f,3.383f,.956f,.044f,.11f,white);
-     Side(2.794f,.676f,3.971f,1.888f,.838f,.281f,0x708ca4,12);
-     Side(2.794f,.65f,4.099f,1.624f,.654f,.127f,carbon,12);
-     Side(2.794f,.403f,4.16f,1.484f,.067f,.15f,0x29435b,12);
-     for(int j=0;j<4;j++){
-       Side(2.174f+j*.416f,.667f,4.167f,.048f,.529f,.079f,0x425d74,12,0,-12);
-     }
+     Lens(s*2.76f,.560f,-2.788f,1.951f,.942f,3.07f,0x415976,-8.12f);
+     for(int j=0;j<3;j++)Side(2.76f,.99f-.008f*j,-2.33f+.30f*j,1.06f,.033f,.078f,carbon,-12,-11*s);
      Side(2.73f,.27f,-4.303f,1.94f,.817f,.161f,0x667e96);
      Side(2.73f,.27f,-4.375f,1.767f,.636f,.09f,0x0b1c2d);
      Side(2.73f,.27f,-4.421f,1.581f,.316f,.043f,0x157caa);
@@ -204,8 +165,8 @@ public sealed partial class GocLive {
        Side(2.73f,.27f+v*.293f,-4.404f,1.672f,.104f,.22f,0x3f5870,-v*18);
        Side(2.73f+v*.76f,.27f,-4.437f,.058f,.503f,.12f,alloy);
      }
-     for(int j=0;j<5;j+=2){
-       Side(2.73f+(j-2)*.238f,.27f,-4.451f,.035f,.442f,.046f,0x236887);
+     for(int j=-1;j<=1;j+=2){
+       Side(2.73f+j*.37f,.27f,-4.451f,.035f,.442f,.046f,0x236887);
      }
 
      // Canted stabilisers, with a buried root and a separate trailing rudder.
@@ -220,6 +181,46 @@ public sealed partial class GocLive {
      Part(fin,rake,P(0,.66f,.019f),P(.216f,.559f,.092f),white,0,0);
      Part(fin,rake,P(0,.66f,.019f),P(.227f,.088f,.54f),white);
    }
-   if(!planning)TailGate();
+   if(!planning){
+     // The remaining static group is never split across preloading or retirement.
+     if(skipShapes>0)skipShapes-=2*NoseFaces;
+     else BuildNose();
+     if(skipShapes!=0)throw new System.InvalidOperationException("Incomplete airframe group");
+     int front=items.Count;
+     carry=front;
+     TailGate();
+     // Both calls start with an empty scene or the precached prefix of this
+     // hull. Measure the last door leaf before attaching the exhaust rig.
+     hullCount=items.Count;
+     Note("Airframe stage="+stage+" static="+front+" gate="+(hullCount-front)+" total="+hullCount);
+   }
+ }
+
+ // Each face is a single stretched diamond. Divide the angle between the
+ // two chine vectors in half, then use its sine and cosine as local axes.
+ // The forward corners all meet at the same vertex. The other half of
+ // every diamond is concealed inside the shoulder behind the windscreen.
+ const int NoseFaces=12;
+ void BuildNose(){
+   // Keep the original shoulder at z=6.256, y=-.129. Only the cone
+   // changes length; neither the wing sweep nor the glass is translated.
+   const float shoulder=6.256f, cone=4.394f;
+   var tip=P(0,-.302f,shoulder+cone);
+   Vector3 Ray(int i){
+     float a=(i%NoseFaces)*(2*Mathf.PI/NoseFaces);
+     return P(2.083f*Mathf.Sin(a),.173f+.675f*Mathf.Cos(a),-cone);
+   }
+   for(int i=0;i<NoseFaces;i++){
+     var a=Ray(i);var b=Ray(i+1);
+     float len=Mathf.Max(a.magnitude,b.magnitude);
+     var bisect=(a.normalized+b.normalized)*(.5f*len);
+     var across=(b.normalized-a.normalized)*(.5f*len);
+     var normal=Vector3.Cross(bisect,across).normalized;
+     var rotation=Quaternion.LookRotation(bisect,normal);
+     var frame=Make(tip+bisect,P(across.magnitude*1.012f,1,bisect.magnitude),navy,rotation,parent:hullRoot.Transform,pivot:true);
+     int facet=Mathf.Min(i,NoseFaces-1-i);
+     int shade=facet<1?0x526e8a:facet<2?0x4d6985:facet<3?0x435f7b:facet<4?0x354e69:0x283e57;
+     Make(Vector3.zero,P(1.414214f,.026f,1.414214f),shade,Quaternion.Euler(0,45,0),parent:frame.Transform);
+   }
  }
 }

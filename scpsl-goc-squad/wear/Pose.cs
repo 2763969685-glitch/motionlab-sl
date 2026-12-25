@@ -54,7 +54,7 @@ internal sealed partial class Shell {
         float dt=prevEval>0?Mathf.Clamp(t-prevEval,.001f,awake?.024f:.11f):.022f;
         prevEval=t;
         float speed=player.IsNpc?(stride?moveSpeed:0):Mathf.Sqrt(v.x*v.x+v.z*v.z);
-        Pose=Actions.Evaluate(dt,speed,v.y,!flying,Mathf.Clamp01(drop/.39f),-pitch,DenseGait);
+        Pose=Actions.Evaluate(dt,speed,v.y,!flying,Mathf.Clamp01(drop/.39f),-pitch,DenseGait,sprint);
         return true;
     }
 
@@ -87,7 +87,7 @@ internal sealed partial class Shell {
         Local(Right+1,Quaternion.Euler(q.RightForearmEuler));
 
         if(props==null && q.ActiveProp==HeldPropKind.None)return;
-        props??=new HeldPropRig(player,pivots[Right+1] as WaypointToy);
+        props??=new HeldPropRig(player,pivots[Right+1] as WaypointToy,SyncPropViewers);
         // Use the transmitted joint angles, not the smoothed spectator transforms.
         var yaw=sentAngles[Pelvis];
         var thorax=yaw*sentAngles[Chest];

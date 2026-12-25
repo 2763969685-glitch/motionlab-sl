@@ -1,0 +1,2 @@
+4a02e97ca6d80bf7920c81be5bece26b64601fbc8692cba17cd2d7474b2dc8c6  NightWinter.dll
+2fe60a40b6fe6d70185e1938b2c53d2a0f3c74b5bf14d3e7e8fd09240f95fba9  GOC-NightWinter-V18-Silent.zip

@@ -10,6 +10,7 @@ using Mirror;
 using UnityEngine;
 using Log=LabApi.Features.Console.Logger;
 
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("GocFit")]
 internal sealed partial class Shell {
     public readonly Player player;
     readonly int life;
@@ -89,35 +90,35 @@ internal sealed partial class Shell {
     float lastYaw, lastLegDrop;
     public void Update(float t,int allowance){
         if(Pending>0){
-            if(allowance==0)return;
-            int begin=Count;
-            PublishNext(allowance);
-            for(int i=begin;i<Count;i++)HideFromSelf(parts[i]);
+            if(allowance>0)PublishNext(allowance);
             if(Pending>0)return;
         }
         if(t>=verifyAt){
             MaintainMask();
-            if(linked && pivots[0].MovementSmoothing==0)pivots[0].MovementSmoothing=65;
+            if(linked && pivots[0].MovementSmoothing==0)pivots[0].MovementSmoothing=PelvisSmoothing;
             verifyAt=t+.5f;
             if(!player.IsNpc&&player.Connection is NetworkConnectionToClient owner&&pivots[0].Base.netIdentity.observers.ContainsKey(owner.connectionId))
                 foreach(var part in parts)HideFromSelf(part);
+            ReconcileObservers();
         }
         Vector3 center=player.Position;
         var look=player.LookRotation;
         float yaw=look.y,pitch=look.x;
         var delta=linked?center-lastPosition:Vector3.zero;
         bool npc=player.IsNpc;
-        var velocity=npc?Vector3.zero:player.Velocity;
-        bool grounded=npc||((IFpcRole)player.RoleBase).FpcModule.IsGrounded;
+        var velocity=npc?Vector3.up*testVy:player.Velocity;
+        bool grounded=npc?!testAir:((IFpcRole)player.RoleBase).FpcModule.IsGrounded;
         UpdateFlight(t,grounded,velocity.y);
-        if(delta.sqrMagnitude>.000036f||(!npc&&velocity.sqrMagnitude>.04f))settleUntil=t+.24f;
+        float horizDeltaSq=delta.x*delta.x+delta.z*delta.z;
+        float horizVelSq=velocity.x*velocity.x+velocity.z*velocity.z;
+        if(horizDeltaSq>.000036f||(!npc&&horizVelSq>.04f))settleUntil=t+.24f;
         bool stride=t<settleUntil;
         if(stride||previousStride)Advance(delta,Time.unscaledDeltaTime,yaw);
         lastPosition=center;
         if(Mathf.Abs(pitch-lastPitch)>1.5f||Mathf.Abs(Mathf.DeltaAngle(lastYaw,yaw))>1.5f)lookUntil=t+.14f;
         var anchor=player.ReferenceHub.transform;
         float drop=Mathf.Clamp(.628f-anchor.InverseTransformPoint(player.Camera.position).y,0,.39f);
-        bool run=stride&&(npc ? moveSpeed>5.6f : ((IFpcRole)player.RoleBase).FpcModule.CurrentMovementState==PlayerMovementState.Sprinting);
+        bool run=stride&&(npc ? moveSpeed>5.6f : (horizVelSq>16f||moveSpeed>4f)&&((IFpcRole)player.RoleBase).FpcModule.CurrentMovementState==PlayerMovementState.Sprinting);
         if(run!=sprint || crouched!=(drop>.035f))awake=true;
         crouched=drop>.035f;sprint=run;
         bool poseOn=Animate(t,pitch,drop,stride,velocity);
@@ -132,7 +133,7 @@ internal sealed partial class Shell {
         // compression remain real local displacements.
         if(busy||band==2)bob=0;
         if(EconomyFlight){
-            bob=flying?0f:(t-landAt<.135f?-.087f:0f);
+            bob=flying||band==2?0f:-.087f;
         }else if(FlightActive){
             bob*=1f-legWeight;
             bob-=LandCompression*(.148f-.24f*drop);
@@ -202,13 +203,19 @@ public sealed partial class GocWear {
     bool enabled;
     internal void Enable(){
         StartActions();
-        Live=this;enabled=true;ServerEvents.WaitingForPlayers+=Clear;
+        FacilityVisibility.Enable();
+        Live=this;enabled=true;
+        ServerEvents.WaitingForPlayers+=Clear;
+        ServerEvents.RoundRestarted+=Clear;
         tick=Timing.RunCoroutine(Tick());
     }
     internal void Disable(){
         StopActions();
+        FacilityVisibility.Disable();
         Live=null;enabled=false;Timing.KillCoroutines(tick);
-        ServerEvents.WaitingForPlayers-=Clear;Clear();
+        ServerEvents.WaitingForPlayers-=Clear;
+        ServerEvents.RoundRestarted-=Clear;
+        Clear();
     }
     public static bool EquipKit(Player p,int number){
         if(Live==null||!Live.enabled||p==null||number<0||number>4)return false;
@@ -235,7 +242,33 @@ public sealed partial class GocWear {
         }
     }
     void Remove(int i){var x=active[i];active.RemoveAt(i);x.Dispose();}
-    void Clear(){while(active.Count!=0)Remove(active.Count-1);Shell.ResetGrid();}
+    internal void Clear(){
+        while(active.Count!=0)Remove(active.Count-1);
+        buildCredit=0f;lastBuild=0f;
+        Shell.ResetGrid();
+        FacilityVisibility.Reset();
+    }
+    internal string LodStatus(){
+        var sb=new System.Text.StringBuilder();
+        sb.AppendLine($"GOC 5.0.0 LOD: suits={active.Count} cull={Shell.CanCullObservers} graphNodes={FacilityVisibility.NodeCount}");
+        for(int i=0;i<active.Count;i++){active[i].InspectSummary(sb);sb.AppendLine();}
+        return sb.ToString().TrimEnd();
+    }
+    internal string InspectViewer(Player viewer){
+        var sb=new System.Text.StringBuilder();
+        sb.AppendLine($"Viewer {viewer.Nickname} (id={viewer.PlayerId}, role={viewer.Role}, zone={viewer.Zone}):");
+        for(int i=0;i<active.Count;i++){
+            var s=active[i];
+            int obs=s.ObserverPartCount(viewer);
+            sb.AppendLine($"  kit0{s.Kit}({s.player.Nickname}): observedParts={obs}/{s.Count}");
+        }
+        return sb.ToString().TrimEnd();
+    }
+    internal int RepairViewer(Player viewer){
+        int n=0;
+        for(int i=0;i<active.Count;i++)if(active[i].RepairViewer(viewer))n++;
+        return n;
+    }
     // One FIFO across the squad. Complete one wearable before the next, so
     // the first player does not wait for all 1,628 objects. Preserve the native
     // model until that player's local rig is ready for an atomic handover.
@@ -253,7 +286,8 @@ public sealed partial class GocWear {
     IEnumerator<float> Tick(){
         while(enabled){
             float now=Time.realtimeSinceStartup;
-            Shell.Begin(active,now);
+            try{Shell.Begin(active,now);}
+            catch(Exception e){Log.Error("[GocWear.Begin] "+e);}
             Shell publishing=null;
             for(int k=0;k<active.Count;k++){
                 if(active[k].Pending==0)continue;
@@ -266,6 +300,8 @@ public sealed partial class GocWear {
                 try{a.Update(now,a==publishing?allowance:0);}
                 catch(Exception e){Log.Error(e.ToString());Remove(i);}
             }
+            try{ObserverScheduler.PumpAll(active,Shell.StreamConfig);}
+            catch(Exception e){Log.Error("[GocWear.Pump] "+e);}
             yield return Timing.WaitForOneFrame;
         }
     }

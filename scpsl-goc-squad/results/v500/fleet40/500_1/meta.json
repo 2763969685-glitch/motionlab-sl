@@ -1,0 +1,9 @@
+{
+  "tag": "500_1",
+  "version": "5.0.0",
+  "plugin": "cfeb6191994e9677250e9aa4a6281a355ff8f26f42ad1cff62e9e06a026e1f17",
+  "players": 40,
+  "cull": true,
+  "lod": true,
+  "skippedIntervals": 93
+}

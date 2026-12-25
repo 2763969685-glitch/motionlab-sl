@@ -27,9 +27,7 @@ public sealed partial class GocSkills
     {
         using (var file = typeof(GocSkills).Assembly.GetManifestResourceStream("Daylight.opuspack"))
         {
-            // The public distribution does not embed a soundtrack.
-            if (file == null) { opus = null; return; }
-            if (file.Length != Frames * FrameBytes)
+            if (file == null || file.Length != Frames * FrameBytes)
                 throw new InvalidDataException("Expected 9000 Daylight frames");
             using (var reader = new BinaryReader(file)) opus = reader.ReadBytes(Frames * FrameBytes);
         }
@@ -37,7 +35,7 @@ public sealed partial class GocSkills
 
     void PrepareSound()
     {
-        if (opus == null || (audio != null && !audio.IsDestroyed)) return;
+        if (audio != null && !audio.IsDestroyed) return;
         int channel = 250;
         while (channel > 0)
         {

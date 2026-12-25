@@ -5,12 +5,20 @@ internal sealed partial class Shell {
     internal float FlightBlend {get;private set;}
     internal float LandCompression {get;private set;}
     internal int JumpEvents {get;private set;}
-    bool flying,recovering;
+    bool flying,recovering,testAir;
     bool FlightActive=>flying||recovering;
-    float launchUntil=-1,missingGround=-1,launchAt,landAt,impactSpeed;
+    float testVy,launchUntil=-1,missingGround=-1,launchAt,landAt,impactSpeed;
     float tuck,legWeight;
     int leadSide=-1;
 
+    // The fixture supplies only contact and vertical speed. Position still comes
+    // from the owner, just as it does for a network player.
+    internal void TestFlight(bool airborne,float vy){
+        if(!player.IsNpc)return;
+        if(airborne&&!testAir){Wake();Jump();}
+        testAir=airborne;
+        testVy=airborne?vy:0f;
+    }
     internal void Jump(){
         JumpEvents++;
         // Jumped can be delivered just before the motor clears its ground flag.
@@ -27,7 +35,7 @@ internal sealed partial class Shell {
         // Ignore momentary losses of contact on stairs. A confirmed jump
         // bypasses this filter, while walking off a ledge needs no event.
         bool air=(!grounded&&(flying||Mathf.Abs(vy)>1.65f||t-missingGround>.060f))
-                 || (launched&&!player.IsNpc);
+                 || (launched&&(!player.IsNpc||testAir));
         if(air){
             if(!flying){
                 flying=true;recovering=false;awake=true;
@@ -54,11 +62,12 @@ internal sealed partial class Shell {
         }
         if(!recovering)return;
         float elapsed=t-landAt;
+        float recovery=EconomyFlight?.15f:.30f;
         legWeight=1-Mathf.SmoothStep(0,1,(elapsed-.075f)/.185f);
         float strength=Mathf.Lerp(.48f,1f,Mathf.InverseLerp(1f,4.25f,impactSpeed));
         LandCompression=strength*Mathf.SmoothStep(0,1,elapsed/.082f)
             *(1-Mathf.SmoothStep(0,1,(elapsed-.082f)/.218f));
-        if(elapsed>=.30f){
+        if(elapsed>=recovery){
             recovering=false;awake=true;
             legWeight=LandCompression=0;
         }
@@ -90,17 +99,7 @@ internal sealed partial class Shell {
         sparseStep=stride&&!FlightActive&&!crouched;
         return sparseStep&&strideKey!=appliedKey;
     }
-    // A short counter-rotation carries both shoulders in the close-formation
-    // guard pose. It follows the same contacts as the hips, including reversals.
-    float counterTurn;
-    float ShoulderTurn(){
-        // Carry the same shoulder through takeoff instead of briefly squaring up.
-        if(!DenseGait)return counterTurn=0;
-        if(FlightActive)return counterTurn;
-        if(!sparseStep)return counterTurn=0;
-        if(limbsDue)counterTurn=((appliedKey&1)==0?8f:-8f)*strideVector.y;
-        return counterTurn;
-    }
+    float ShoulderTurn()=>0f;
     void GroundPose(int side,int arm,bool carry){
         bool leading=(side==1)==((strideKey&1)==0);
         var axis=new Vector3(strideVector.y,0,-strideVector.x);
@@ -119,7 +118,6 @@ internal sealed partial class Shell {
         Local(arm+4,R(-10,side*7),true);
         if(!carry){
             if(DenseGait){
-                if(side<0&&!bodyDue)Local(Chest,R(1.4f-Mathf.Clamp(lastPitch*.22f,-16,10),ShoulderTurn()));
                 Local(arm,R(8,-side*8,side*9),true);
             }else Local(arm,R(9-reach*strideVector.y*.83f,-side*8,side*9),true);
             Local(arm+1,R(-51,0,-side*14),true);
@@ -133,11 +131,9 @@ internal sealed partial class Shell {
         bool lead=side==leadSide;
         // The lead leg already reaches about -38 degrees on a full step.
         // Keep that contact through flight and drive the tuck with the
-        // trailing leg. Still plant the lead if jumping from rest or sideways.
-        float hip=lead?-40f:(flying?-11f:-26f);
-        // Hold one fold through contact. The hips and root provide the landing.
-        // Keep the leading shin on its current hinge. The trailing foot tucks
-        // up and the pelvis takes the impact as the leading leg reaches down.
+        // trailing leg. Hold one trailing angle through the short landing dip
+        // so recovery unfolds straight back into the stride in one batch.
+        float hip=lead?-40f:-18f;
         float knee=lead?26f:62f;
         Local(arm+2,R(hip,0,-side*3));
         Local(arm+3,R(knee));
@@ -156,6 +152,6 @@ internal sealed partial class Shell {
         if(d<=.001f)return;
         Vector3 local=Quaternion.Inverse(R(0,yaw))*delta/d;
         strideVector=new Vector2(local.x,local.z);
-        if(!FlightActive)strideKey+=cadence.Advance(d,moveSpeed,DenseGait);
+        if(!FlightActive)strideKey+=cadence.Advance(d,moveSpeed,DenseGait,ContactGait.DenseCap(sprint,band==2));
     }
 }

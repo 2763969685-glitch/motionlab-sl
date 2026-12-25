@@ -38,7 +38,16 @@ public sealed class HeldPropRig : IDisposable
     internal bool Hidden => !Visible || _owner.IsNpc || !(_owner.Connection is NetworkConnectionToClient c)
         || !_activePickup.NetworkIdentity.observers.ContainsKey(c.connectionId);
     internal bool Visible => _activePickup != null && !_activePickup.IsDestroyed;
+    internal bool IsObservedBy(NetworkConnectionToClient? conn)
+    {
+        if (!Visible || conn == null || !conn.isReady) return false;
+        var id = _activePickup!.NetworkIdentity;
+        return id != null && id.netId != 0 &&
+               id.observers.ContainsKey(conn.connectionId) &&
+               conn.observing != null && conn.observing.Contains(id);
+    }
     internal int Writes {get;private set;}
+    internal int Generation {get;private set;}
 
     private Pickup? _activePickup;
     private ItemType _currentItemType = ItemType.None;
@@ -75,8 +84,10 @@ public sealed class HeldPropRig : IDisposable
             if(!WaypointBase.TryGetWaypoint((byte)i,out WaypointBase _) && ++free>=9)return true;
         return false;
     }
-    public HeldPropRig(Player owner,WaypointToy? joint=null){
+    private readonly Action<Pickup>? _syncViewers;
+    public HeldPropRig(Player owner,WaypointToy? joint=null,Action<Pickup>? syncViewers=null){
         _owner=owner;
+        _syncViewers=syncViewers;
         localWriter=WriteLocal;
         if(joint==null)return;
         for(int i=1;i<255;i++){
@@ -86,6 +97,20 @@ public sealed class HeldPropRig : IDisposable
                 break;
             }
         }
+    }
+    internal bool AddViewer(NetworkConnectionToClient conn){
+        if(_activePickup==null||_activePickup.IsDestroyed||conn==null||!conn.isReady)return false;
+        if(_owner!=null&&!_owner.IsNpc&&_owner.ReferenceHub!=null&&conn==_owner.ReferenceHub.connectionToClient)return false;
+        Shell.AddSingle(_activePickup.NetworkIdentity,conn);
+        return true;
+    }
+    internal void RemoveViewer(NetworkConnectionToClient conn){
+        if(_activePickup==null||_activePickup.IsDestroyed||conn==null)return;
+        var id=_activePickup.NetworkIdentity;
+        if(id==null)return;
+        bool remObs=id.observers.Remove(conn.connectionId);
+        bool remConn=conn.observing!=null && conn.observing.Remove(id);
+        if((remObs||remConn)&&conn.isReady&&id.netId!=0)conn.Send(new ObjectHideMessage{netId=id.netId});
     }
     // Native frozen pickup format. Leave the module's sequence continuous
     // across a normal world-space spawn, local motion and any fallback.
@@ -136,10 +161,10 @@ public sealed class HeldPropRig : IDisposable
         ServerSendRpcMethod!.Invoke(mod,rpcArgs);
         sinceSnapshot++;
         Writes++;
-        // A stable local pose uses the reliable pickup channel. Only the
-        // watchdog is slower; observer changes and real pose deltas still
-        // publish immediately, followed by an early check after a join.
-        refresh=now+(changed||!placed?.24f:5f);
+        // Reliable pickup channel: send immediately on attach/observer change,
+        // follow up once after 0.24s for late-registering client waypoints,
+        // then stay silent until observers or the local pose actually change.
+        refresh=changed||!placed?now+.24f:float.PositiveInfinity;
         placed=true;lastLocal=relativePos;lastLocalRot=relativeRot;
     }
 
@@ -239,7 +264,10 @@ public sealed class HeldPropRig : IDisposable
                 }
             }
 
+            if(_syncViewers!=null&&Shell.CanCullObservers)pickup.NetworkIdentity.visible=Visibility.ForceHidden;
             pickup.Spawn();
+            Generation++;
+            _syncViewers?.Invoke(pickup);
             lastSerial=pickup.Serial;
             LockedDecorativeSerials.Add(lastSerial);
 

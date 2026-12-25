@@ -1,0 +1,61 @@
+{
+  "pluginSha": "bbc6bcb3ff42bb019401df4f24d62de64f50e7c04da32930085a5eb7cfe8f043",
+  "nw18_stress40_r7": {
+    "pluginSha": "bbc6bcb3ff42bb019401df4f24d62de64f50e7c04da32930085a5eb7cfe8f043",
+    "show": {
+      "intervals": 48,
+      "seconds": 48.9671,
+      "bytes": 37145957,
+      "packets": 68279,
+      "loss": 0,
+      "kBps": 758.5904,
+      "Mbps": 6.0687,
+      "pps": 1394.3858,
+      "peak_kBps": 1239.8617,
+      "peak_Mbps": 9.9189,
+      "peak_pps": 1947.5323
+    },
+    "black_to_end": {
+      "intervals": 50,
+      "seconds": 50.9877,
+      "bytes": 37371405,
+      "packets": 74426,
+      "loss": 0,
+      "kBps": 732.95,
+      "Mbps": 5.8636,
+      "pps": 1459.6865,
+      "peak_kBps": 1239.8617,
+      "peak_Mbps": 9.9189,
+      "peak_pps": 3330.5567
+    },
+    "peer_avg_rxKB": 1063.84,
+    "peer_spawns": 2330,
+    "private_spawns": 2330,
+    "budget_overruns": 23,
+    "prep_max_frame_spawns": 4,
+    "show_max_frame_spawns": 19,
+    "total_owned": 2330
+  },
+  "nw18_mixed40_r7": {
+    "pluginSha": "bbc6bcb3ff42bb019401df4f24d62de64f50e7c04da32930085a5eb7cfe8f043",
+    "show": {
+      "intervals": 48,
+      "seconds": 48.3032,
+      "bytes": 21991367,
+      "packets": 193485,
+      "loss": 0,
+      "kBps": 455.2777,
+      "Mbps": 3.6422,
+      "pps": 4005.6354,
+      "peak_kBps": 523.0319,
+      "peak_Mbps": 4.1843,
+      "peak_pps": 4177.0819
+    },
+    "viewer3_avg_rxKB": 1136.53,
+    "viewer3_spawns": 2330,
+    "bystander36_avg_rxKB": 524.42,
+    "bystander36_total_spawns": 0,
+    "server_bw_vs_40seat_pct": -39.98,
+    "bystander_rx_vs_viewer_pct": -53.86
+  }
+}

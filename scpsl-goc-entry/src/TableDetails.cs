@@ -3,6 +3,10 @@ using UnityEngine;
 public sealed partial class GocLive {
     // Top elevations are relative to the map so a marking can sit just above its road.
     void Plot(Vector3 origin,float x,float z,float top,float w,float d,float h,int ink,float yaw=0){
+        if(stage==4 && mapCount==0 && !planning){
+            Make(P(x,top-h*.5f,z),P(w,h,d),ink,Quaternion.Euler(0,yaw,0),parent:chartRoot.Transform);
+            return;
+        }
         Scenery(origin+P(x,top-h*.5f,z),P(w,h,d),ink,Quaternion.Euler(0,yaw,0));
     }
 
@@ -72,6 +76,11 @@ public sealed partial class GocLive {
     }
 
     void Lane(Vector3 o,float x,float z,float stepX,float stepZ,int count,float top){
+        // At altitude a pair of short separated strokes resolves to one dash.
+        // Keep both end positions and leave the extra budget for the flight ring.
+        int spaced=(count+1)/2;
+        float pitch=(float)(count-1)/(spaced-1);
+        stepX*=pitch;stepZ*=pitch;count=spaced;
         for(int i=0;i<count;i++)
             Plot(o,x+i*stepX,z+i*stepZ,top,stepX==0?.1f:stepX*.48f,
                  stepZ==0?.1f:stepZ*.48f,.06f,0x99cede);
@@ -103,7 +112,8 @@ public sealed partial class GocLive {
         Facility(table,12,-11,9,5,1.7f,2,true);
         Facility(table,4,-9,4,5,2.9f,0,true);
         Facility(table,21,3,5,8,1.6f,0,true);
-
+        // The blackout precedes this contiguous parent and its children.
+        mapCount=items.Count-1;
         Plot(table,0,-18,.233f,1.96f,7.1f,.22f,0x396887);
         for(int s=-1;s<=1;s+=2){
             Plot(table,s*.885f,-12.63f,.304f,.074f,17.55f,.09f,0x68a5b8);
@@ -124,36 +134,32 @@ public sealed partial class GocLive {
         Ridge(table,-19,-18,18,9,1.4f,-33);
     }
 
+    // Keep the table's geography on approach, matching the animated 4 m reticle.
+    const float AtlasScale=4f/3.4f;
     void SurveyDetails(){
-        TacticalBridge(map,false);
-        Facility(map,0,16,12,6,2.8f,2,false);
-        Facility(map,14,9,8,5,2.2f,1,false);
-        Facility(map,-8,8,7,5,1.7f,0,false);
-        Facility(map,21,-10,6,5,1.58f,1,false);
-        Facility(map,-18,-10,8,5,2.08f,2,false);
-        Facility(map,9,-19,8,5,1.9f,0,false);
-
+        // Place additions in table coordinates, then rescale onto the same chart.
+        void Line(float x,float z,float width,float depth,float y,int c)=>
+            Plot(map,x*AtlasScale,z*AtlasScale,y,width*AtlasScale,depth*AtlasScale,.08f,c);
+        Line(0,-18,1.96f,13.1f,.236f,0x396887);
         for(int s=-1;s<=1;s+=2){
-            Plot(map,s*1.04f,-10.08f,.31f,.1f,11.78f,.08f,0x90c5d2);
-            Plot(map,s*1.04f,8.48f,.315f,.1f,8.62f,.08f,0x90c5d2);
+            Line(s*.885f,-13.5f,.074f,21.5f,.304f,0x68a5b8);
+            Line(s*8,-3.7f,1.2f,.075f,.245f,0x4c89a2);
+            Line(s*11,2.5f,.96f,.09f,.22f,0x4c89a2);
         }
-        Lane(map,0,-15.37f,0,1.54f,8,.337f);
-        Lane(map,0,5.15f,0,1.58f,5,.337f);
-        Lane(map,-13.04f,-10,1.78f,0,7,.318f);
-        Lane(map,1.93f,-10,1.8f,0,9,.318f);
-        Lane(map,-10.4f,5,1.69f,0,6,.318f);
-        Lane(map,5.15f,5,1.65f,0,11,.318f);
-        Lane(map,18,-8,0,1.67f,8,.316f);
-        Lane(map,6,-15.81f,0,1.57f,4,.327f);
-        Lane(map,-13,-1.8f,0,1.82f,8,.334f);
-        ServiceYard(map,-9.2f,-5.8f,1.23f);
-        ServiceYard(map,10.1f,-5.8f,1.23f);
-        ServiceYard(map,-7.47f,-17.91f,1.81f);
-        ServiceYard(map,-19.68f,6.55f,1.51f);
-        Ridge(map,-28,-2,21,9,1.6f,73);
+        Lane(map,0,-26,0,1.62f,12,.33f);
+        Lane(map,0,-8,0,1.44f,4,.334f);
+        Lane(map,-12,-9*AtlasScale,1.52f,0,8,.31f);
+        Lane(map,1.9f,6*AtlasScale,1.64f,0,6,.312f);
+        Lane(map,16*AtlasScale,-8,0,1.62f,10,.32f);
+        Lane(map,-14*AtlasScale,-5,0,1.45f,8,.32f);
+        ServiceYard(map,-7.92f,-6.72f,1.17f);
+        ServiceYard(map,12.24f,-6.12f,1.23f);
+        ServiceYard(map,-9.88f,-15.29f,1.48f);
+        ServiceYard(map,-22.58f,6.55f,1.30f);
+        Ridge(map,-29,-2,21,9,1.6f,73);
         Ridge(map,-17,20,24,10,2.7f,-23);
         Ridge(map,12,25,27,9,3.2f,7);
-        Ridge(map,32,9,24,11,2.1f,59);
+        Ridge(map,35,9,24,11,2.1f,59);
         Ridge(map,31,-15,21,10,2.6f,-53);
         Ridge(map,14,-30,25,11,1.8f,-12);
         Ridge(map,-19,-28,26,11,2.6f,27);

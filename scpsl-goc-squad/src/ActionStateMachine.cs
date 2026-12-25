@@ -163,6 +163,7 @@ public sealed class ActionStateMachine
     private float _gaitPhase;
     private float _smoothedSpeed;
     private float _smoothedCrouch;
+    private float _sprintHold;
     private float _aimBlend;
     private float _airBlend;
     private float _landImpact;
@@ -472,7 +473,7 @@ public sealed class ActionStateMachine
         float verticalVelocity,
         bool isGrounded,
         float crouchPercent,
-        float lookPitchDeg) => Evaluate(dt,horizontalSpeed,verticalVelocity,isGrounded,crouchPercent,lookPitchDeg,false);
+        float lookPitchDeg) => Evaluate(dt,horizontalSpeed,verticalVelocity,isGrounded,crouchPercent,lookPitchDeg,false,null);
 
     internal BonePoseFrame Evaluate(
         float dt,
@@ -481,7 +482,8 @@ public sealed class ActionStateMachine
         bool isGrounded,
         float crouchPercent,
         float lookPitchDeg,
-        bool compact)
+        bool compact,
+        bool? sprinting=null)
     {
         _time += dt;
         LastCycleAnnouncement = null;
@@ -550,7 +552,15 @@ public sealed class ActionStateMachine
         _aimBlend = Mathf.MoveTowards(_aimBlend, aiming ? 1f : 0f, dt * 7.5f);
 
         float moveWeight = Mathf.Clamp01(_smoothedSpeed / 3.2f) * (1f - _airBlend * 0.78f);
-        float sprintWeight = Mathf.Clamp01((_smoothedSpeed - 4.3f) / 2.2f) * (1f - _smoothedCrouch);
+        if (sprinting.HasValue && activeDummy == DummyActionPreset.None)
+        {
+            if (sprinting.Value && _smoothedCrouch < 0.2f) _sprintHold = 0.22f;
+            else if (isGrounded) _sprintHold = Mathf.Max(0f, _sprintHold - dt);
+        }
+        else _sprintHold = 0f;
+        float sprintWeight = sprinting.HasValue && activeDummy == DummyActionPreset.None
+            ? (_sprintHold > 0f && _smoothedCrouch < 0.2f ? 1f : 0f)
+            : Mathf.Clamp01((_smoothedSpeed - 4.3f) / 2.2f) * (1f - _smoothedCrouch);
 
         if (moveWeight > 0.02f)
         {
@@ -563,23 +573,24 @@ public sealed class ActionStateMachine
             _gaitPhase = Mathf.Lerp(_gaitPhase, Mathf.Round(_gaitPhase / Mathf.PI) * Mathf.PI, Mathf.Clamp01(dt * 5f));
         }
 
+        // In compact crowd/far locomotion without active combat actions, hold
+        // armed upper-body joints steady (suppress sub-visible breath/bob/idle
+        // sway and jump torso jolts; landing compression lives on the pelvis).
+        bool steady = compact && prop != HeldPropKind.None && !PrecisionAction;
         float sinG = Mathf.Sin(_gaitPhase);
         float cosG = Mathf.Cos(_gaitPhase);
-        float breath = Mathf.Sin(_time * 1.85f);
-        float weightShift = Mathf.Sin(_time * 0.85f) * (1f - moveWeight);
+        float breath = steady ? 0f : Mathf.Sin(_time * 1.85f);
+        float weightShift = steady ? 0f : Mathf.Sin(_time * 0.85f) * (1f - moveWeight);
         float idleScanYaw = activeDummy == DummyActionPreset.Idle ? Mathf.Sin(_time * 0.65f) * 14f : 0f;
 
         // ========================= 1. 骨盆 & 躯干 & 头部（带自然战斗站姿，不再直挺僵硬） =========================
-        float idleWeight = (1f - moveWeight) * (1f - _smoothedCrouch) * (1f - _airBlend);
+        float idleWeight = steady ? 0f : (1f - moveWeight) * (1f - _smoothedCrouch) * (1f - _airBlend);
+        float gaitSway = steady ? 0f : moveWeight;
         float bobY = (Mathf.Abs(sinG) - 0.5f) * Mathf.Lerp(0.042f, 0.075f, sprintWeight) * moveWeight;
         float crouchDrop = _smoothedCrouch * 0.34f;
         float landDrop = Mathf.Sin(_landImpact * Mathf.PI) * 0.14f;
 
-        // The compact rig already animates landing in the pelvis offset.
-        // Keep a passive rifle braced so that a second cosmetic jolt does
-        // not fan out through both IK chains and the independent grip.
-        bool braced = compact && prop==HeldPropKind.Rifle && !PrecisionAction;
-        float torsoImpact=braced ? _landImpact*.22f : _landImpact;
+        float torsoImpact = steady ? 0f : _landImpact;
         BonePoseFrame target = new()
         {
             ActiveProp = prop,
@@ -592,11 +603,11 @@ public sealed class ActionStateMachine
                 -_smoothedCrouch * 0.05f),
             PelvisEuler = new Vector3(
                 _smoothedCrouch * 10f + torsoImpact * 10f,
-                idleWeight * 10f + sinG * 5.5f * moveWeight + weightShift * 2.5f,
-                cosG * 2.2f * moveWeight + weightShift * 1.4f),
+                idleWeight * 10f + sinG * 5.5f * gaitSway + weightShift * 2.5f,
+                cosG * 2.2f * gaitSway + weightShift * 1.4f),
             TorsoEuler = new Vector3(
                 breath * 1.5f + _smoothedCrouch * 12f - _shootRecoil * 4.5f + torsoImpact * 6f,
-                -idleWeight * 8f - sinG * 6.5f * moveWeight + _aimBlend * 16f,
+                -idleWeight * 8f - sinG * 6.5f * gaitSway + _aimBlend * 16f,
                 -weightShift * 1.2f),
             HeadEuler = new Vector3(
                 Mathf.Clamp(lookPitchDeg, -58f, 58f) - _smoothedCrouch * 11f - _shootRecoil * 2.2f + breath * 0.8f,
@@ -652,11 +663,11 @@ public sealed class ActionStateMachine
         {
             if (sprintWeight > 0.55f && _aimBlend < 0.2f && _shootRecoil < 0.05f)
             {
-                float sprintBob = sinG * (braced ? .007f : .018f);
+                float sprintBob = steady ? 0f : sinG * .018f;
                 ApplyTwoHandWeaponIK(
                     ref target,
                     torsoBladeYaw: 18f,
-                    gunPitch: 10f + cosG * (braced ? 1.2f : 3f),
+                    gunPitch: 10f + (steady ? 0f : cosG * 3f),
                     gunYaw: -46f,
                     rightGripBody: new Vector3(0.17f, 0.21f + sprintBob, 0.33f),
                     foregripGunOffset: new Vector3(0f, 0.035f, 0.24f));
@@ -898,7 +909,7 @@ public sealed class ActionStateMachine
         else if (prop == HeldPropKind.Lantern)
         {
             // 复古提灯：右臂高提灯环前照，行走时随步频产生自然摆动！
-            float sway = sinG * 10f * moveWeight + breath * 1.8f;
+            float sway = steady ? 0f : sinG * 10f * moveWeight + breath * 1.8f;
             float click = _radioButtonTimer > 0f ? Mathf.Sin((_radioButtonTimer / 0.38f) * Mathf.PI) : 0f;
             target.RightUpperArmEuler = new Vector3(-74f + aimPitch * 0.45f + sway * 0.5f - click * 6f, -6f, 16f);
             target.RightForearmEuler = new Vector3(-34f - sway * 0.6f - click * 10f, -8f, 0f);
@@ -1251,12 +1262,12 @@ public sealed class ActionStateMachine
         }
 
         // ========================= 6. 逐关节阻尼平滑（告别僵硬瞬切！） =========================
-        return SmoothBlend(target, dt);
+        return SmoothBlend(target, dt, steady);
     }
 
-    private BonePoseFrame SmoothBlend(BonePoseFrame target, float dt)
+    private BonePoseFrame SmoothBlend(BonePoseFrame target, float dt, bool snapSteady = false)
     {
-        if (!_hasBlendedPose)
+        if (!_hasBlendedPose || snapSteady)
         {
             _hasBlendedPose = true;
             _blended = target;

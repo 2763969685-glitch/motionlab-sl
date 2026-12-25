@@ -27,6 +27,10 @@ public sealed class GocSettings
     public int ArmorPercent { get; set; } = 20;
     public int GuardPercent { get; set; } = 50;
     public int GuardSeconds { get; set; } = 6;
+    public ArmorStreamSettings ArmorStream { get; set; } = new ArmorStreamSettings();
+    public NegotiationSettings Negotiation { get; set; } = new NegotiationSettings();
+    public RaidSettings Raid { get; set; } = new RaidSettings();
+    public RescueSettings Rescue { get; set; } = new RescueSettings();
 
     internal void Normalize()
     {
@@ -36,6 +40,14 @@ public sealed class GocSettings
         ArmorPercent = Mathf.Clamp(ArmorPercent, 0, 50);
         GuardPercent = Mathf.Clamp(GuardPercent, ArmorPercent, 80);
         GuardSeconds = Mathf.Clamp(GuardSeconds, 1, 15);
+        if (ArmorStream == null) ArmorStream = new ArmorStreamSettings();
+        if (Negotiation == null) Negotiation = new NegotiationSettings();
+        if (Raid == null) Raid = new RaidSettings();
+        if (Rescue == null) Rescue = new RescueSettings();
+        ArmorStream.Normalize();
+        Negotiation.Normalize();
+        Raid.Normalize();
+        Rescue.Normalize();
     }
 
     static float Bound(float value, float min, float max, float fallback) =>
@@ -47,8 +59,10 @@ public sealed partial class GocSkills : Plugin<GocSettings>
     public override string Name => "GocSkills";
     public override string Description => "GOC squad, wearable armor and Daylight for LabAPI";
     public override string Author => "Site-02";
-    public override Version Version => new Version(3, 9, 1);
+    public override Version Version => new Version(5, 0, 0);
     public override Version RequiredApiVersion => new Version(1, 1, 7);
+
+    internal static GocSkills LiveInstance => live;
 
     const int SkillCooldown = 120;
     const float RushSeconds = 20f;
@@ -123,6 +137,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
     {
         if (live == this) return;
         Config.Normalize();
+        Shell.StreamConfig = Config.ArmorStream;
         LoadTrack();
         coverMask = LayerMask.GetMask("Default", "Glass", "Door", "CCTV");
         live = this;
@@ -130,6 +145,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
         {
             armor.Enable();
             Subscribe();
+            SyncRoundNegotiatorLockFromAppDomain();
         }
         catch
         {
@@ -148,6 +164,11 @@ public sealed partial class GocSkills : Plugin<GocSettings>
         PlayerEvents.Left += Left;
         PlayerEvents.ChangedRole += Changed;
         PlayerEvents.Hurting += Hurting;
+        PlayerEvents.Hurt += OnCampaignHurt;
+        PlayerEvents.Cuffed += OnCampaignCuffed;
+        PlayerEvents.Uncuffed += OnCampaignUncuffed;
+        PlayerEvents.Escaping += OnCampaignEscaping;
+        PlayerEvents.Escaped += OnCampaignEscaped;
         PlayerEvents.UpdatingEffect += FilterCombination;
         PlayerEvents.UpdatedEffect += EffectChanged;
         WarheadEvents.Detonated += ConfirmDetonation;
@@ -167,6 +188,12 @@ public sealed partial class GocSkills : Plugin<GocSettings>
             armor.Disable();
             DaylightVictory = null;
             DaylightDefeat = null;
+            NegotiationChanged = null;
+            RaidRequested = null;
+            RaidDeployed = null;
+            RescueResolved = null;
+            arrivalProvider = null;
+            arrivalOwner = null;
             opus = null;
         }
     }
@@ -182,13 +209,28 @@ public sealed partial class GocSkills : Plugin<GocSettings>
         PlayerEvents.Left -= Left;
         PlayerEvents.ChangedRole -= Changed;
         PlayerEvents.Hurting -= Hurting;
+        PlayerEvents.Hurt -= OnCampaignHurt;
+        PlayerEvents.Cuffed -= OnCampaignCuffed;
+        PlayerEvents.Uncuffed -= OnCampaignUncuffed;
+        PlayerEvents.Escaping -= OnCampaignEscaping;
+        PlayerEvents.Escaped -= OnCampaignEscaped;
         PlayerEvents.UpdatingEffect -= FilterCombination;
         PlayerEvents.UpdatedEffect -= EffectChanged;
         WarheadEvents.Detonated -= ConfirmDetonation;
         WarheadEvents.Started -= NativeStarted;
         ServerEvents.WaitingForPlayers -= Clear;
         ServerEvents.RoundRestarted -= Clear;
-        Clear();
+        ClearOnUnload();
+    }
+
+    void ClearOnUnload()
+    {
+        ResetCampaign(preserveRoundLock: true);
+        for (int i = 1; i <= 4; i++)
+            if (slots[i] != null) Remove(slots[i], false);
+        cooldowns.Clear();
+        StopSound();
+        ResetMission();
     }
 
     bool Wear(Player p, int number)
@@ -236,6 +278,8 @@ public sealed partial class GocSkills : Plugin<GocSettings>
 
     public static string Status(Player p)
     {
+        var neg = NegotiatorStatus(p);
+        if (neg != null) return neg;
         var s = Current(p);
         if (s == null) return IsLocked(p) ? "受到奇术师定身" : "未分配 GOC 职位";
         if (DaylightFailed && s.Number == 1) return "白昼任务失败 · " + FailureReason;
@@ -253,10 +297,31 @@ public sealed partial class GocSkills : Plugin<GocSettings>
 
     static string Seconds(float until) => Mathf.CeilToInt(Mathf.Max(0, until - Now)) + " 秒";
 
-    public static bool Assign(Player p, int number, out string message)
+    public static bool Assign(Player p, int number, out string message) =>
+        live != null ? live.TryAssignInternal(p, number, AssignmentSource.Manual, 0, out message)
+                     : AssignInactive(out message);
+
+    static bool AssignInactive(out string message) { message = "插件未启用"; return false; }
+
+    internal bool TryAssignInternal(Player p, int number, AssignmentSource source, long raidId, out string message)
     {
         message = "请指定有效玩家，编号 1–4 分配，0 撤销";
         if (live == null || p == null || number < 0 || number > 4) return false;
+        if (source == AssignmentSource.Manual && campaign.Raid == RaidPhase.Cinematic && IsReservedSeat(p))
+        {
+            message = "该玩家正处于自动急袭入场中，请先执行 gocneg abort 取消事务";
+            return false;
+        }
+        if (number != 0 && IsNegotiator(p))
+        {
+            message = "该玩家是本回合 GOC 谈判专家，不能兼任急袭队员";
+            return false;
+        }
+        if (source == AssignmentSource.Manual && number != 0 && IsReservedSlotNumber(number))
+        {
+            message = $"职位 0{number} 已被自动急袭事务预留，请先执行 gocneg abort";
+            return false;
+        }
         var prior = live.Find(p);
         if (number == 0)
         {
@@ -290,6 +355,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
         var s = new Member { Owner = p, Number = number, Role = p.Role, Life = p.LifeId, Ready = times[number] };
         live.slots[number] = s;
         live.Register(s);
+        if (source == AssignmentSource.Manual && !campaign.DeploymentCommitted) campaign.ManualOverride = true;
         if (Round.IsRoundInProgress) live.ScanMap();
         s.Coke = new Grant(coke, 3, Now);
         s.Serum = new Grant(serum, 1, Now);
@@ -298,6 +364,30 @@ public sealed partial class GocSkills : Plugin<GocSettings>
         message = Status(p) + (s.Suited ? " · 已绑定白甲" : " · 技能模式");
         Hint(p, Labels[number] + "   ·   .goc 施放   /   .goc mission 任务", 4f);
         return true;
+    }
+
+    internal void StartCampaignManual(out string response)
+    {
+        if (!Round.IsRoundInProgress) { response = "仅能在回合进行中手动启动谈判"; return; }
+        if (campaign.BreachCommitted || campaign.Negotiation == NegotiationPhase.Agreed)
+        { response = $"本回合谈判已定局（{campaign.Negotiation}）"; return; }
+        if (campaign.AssigningExpert || campaign.ExpertAssignedThisRound || IsCurrentRoundNegotiatorLocked() || ExpertValid())
+        { response = "本回合已分配过唯一的 GOC 谈判专家，每回合严格仅允许 1 名"; return; }
+        campaign.ManualMinPlayersOverride = true;
+        campaign.Negotiation = NegotiationPhase.Waiting;
+        campaign.SelectAt = Now;
+        campaign.SelectDeadline = Now + Config.Negotiation.SelectionGraceSeconds;
+        bool ok = TryAutoSelectExpert(Now);
+        response = ok ? CampaignStatusSummary() : "暂无合格科学家谈判专家，已进入等待选择状态（已临时放宽人数门槛）";
+    }
+
+    internal bool TryBreakAdmin(out string response)
+    {
+        if (!Round.IsRoundInProgress) { response = "仅能在回合进行中触发破裂"; return false; }
+        if (campaign.BreachCommitted) { response = "本回合已触发过谈判破裂"; return false; }
+        bool ok = TryBreak(BreachReason.Administrative, campaign.Generation);
+        response = ok ? CampaignStatusSummary() : "当前状态无法触发破裂";
+        return ok;
     }
 
     void Remove(Member s, bool notify = true)
@@ -342,13 +432,22 @@ public sealed partial class GocSkills : Plugin<GocSettings>
     void Died(PlayerDeathEventArgs e)
     {
         ConfirmKill(e);
-        var wasMember = deployed.TryGetValue(e.Player, out var number);
+        // Process existing GOC member death record BEFORE campaign death so deferred raid recruitment can never collide.
+        bool wasMember = deployed.TryGetValue(e.Player, out var rec) &&
+                         (e.OldRole == rec.Role || Find(e.Player)?.Life == rec.LifeId);
         deployed.Remove(e.Player);
         Forget(e.Player);
-        if (wasMember) Killed(e.Player,number);
+        if (wasMember) Killed(e.Player, rec.Number);
+        OnCampaignDeath(e);
     }
-    void Left(PlayerLeftEventArgs e) { deployed.Remove(e.Player); Forget(e.Player); }
-    void Changed(PlayerChangedRoleEventArgs e) => Forget(e.Player);
+    void Left(PlayerLeftEventArgs e) { OnCampaignLeft(e); deployed.Remove(e.Player); Forget(e.Player); }
+    void Changed(PlayerChangedRoleEventArgs e)
+    {
+        // Clear non-death role changes from deployed immediately so a later death in a new life never triggers Killed().
+        if (e.ChangeReason != RoleChangeReason.Died) deployed.Remove(e.Player);
+        OnCampaignRoleChanged(e);
+        Forget(e.Player);
+    }
     static void Maintain(Member s, float now)
     {
         s.CheckAt = now + .5f;
@@ -381,6 +480,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
 
     void Clear()
     {
+        ResetCampaign(preserveRoundLock: false);
         for (int i = 1; i <= 4; i++)
             if (slots[i] != null) Remove(slots[i], false);
         cooldowns.Clear();
@@ -392,6 +492,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
 
     public static bool Use(Player p, out string message)
     {
+        if (live != null && live.IsNegotiator(p)) return live.TryStartChannel(p, out message);
         var s = Current(p);
         if (s == null) { message = "未分配有效的 GOC 职位"; return false; }
         float now = Now;
@@ -440,6 +541,8 @@ public sealed partial class GocSkills : Plugin<GocSettings>
 
     public static bool Cancel(Player p, out string message)
     {
+        if (live != null && live.IsNegotiator(p) && live.campaign.Negotiation == NegotiationPhase.Channeling)
+            return live.TryCancelChannel(p, out message);
         var s = Current(p);
         message = "没有可中止的技能";
         if (s == null || !(s.AuthorizeAt > 0 || s.SpecialUntil > 0 || s.GuardUntil > Now || s.FuryUntil > Now || (s.Number == 4 && s.ShieldUntil > Now) || s.OwnsLock)) return false;
@@ -527,7 +630,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
             ResetSilo();
             s.SpecialUntil = Now + HoldSeconds;
             frame = 0;
-            if (opus != null) playback = Timing.RunCoroutine(StreamMusic(s));
+            playback = Timing.RunCoroutine(StreamMusic(s));
             s.LastHint = 0;
             Announce($"白昼弹头授权成功 · 守核 {HoldSeconds} 秒");
         }
@@ -687,6 +790,7 @@ public sealed partial class GocSkills : Plugin<GocSettings>
         {
             ResolveTimeout();
             CheckOutcome();
+            try { TickCampaign(Now); } catch (Exception ex) { Log.Error("[GocSkills] Campaign tick: " + ex); }
             for (int i = 1; i <= 4; i++)
             {
                 var s = slots[i];
@@ -737,7 +841,7 @@ public sealed class GocCommand : ICommand
 {
     public string Command => "goc";
     public string[] Aliases => Array.Empty<string>();
-    public string Description => ".goc [status | mission | cancel]";
+    public string Description => ".goc [status | mission | talk | break | rescue | cancel | help]";
     public bool Execute(ArraySegment<string> args, ICommandSender sender, out string response)
     {
         response = Description;
@@ -749,7 +853,15 @@ public sealed class GocCommand : ICommand
         {
             case "status": response = GocSkills.Status(p); return true;
             case "mission": response = GocSkills.Mission(p); return true;
+            case "talk":
+            case "negotiate":
+                return GocSkills.LiveInstance != null && GocSkills.LiveInstance.TryStartChannel(p, out response);
+            case "break":
+            case "distress":
+                return GocSkills.LiveInstance != null && GocSkills.LiveInstance.TryManualBreak(p, out response);
+            case "rescue": response = GocSkills.RescueStatus(p); return true;
             case "cancel": return GocSkills.Cancel(p, out response);
+            case "help": response = GocSkills.HelpFor(p); return true;
             default: return false;
         }
     }

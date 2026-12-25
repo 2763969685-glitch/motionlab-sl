@@ -4,10 +4,16 @@ using UnityEngine;
 using LabApi.Features.Wrappers;
 using P=LabApi.Features.Wrappers.PrimitiveObjectToy;
 
+internal enum VisualTier : byte { Hidden = 0, Core = 1, Full = 2 }
+internal enum PartClass : byte { Joint = 0, Silhouette = 1, Armor = 2, Detail = 3 }
+
 // Local dimensions are millimetres. +Z faces forward. Only the joint carriers move.
 internal sealed partial class Shell : IDisposable {
     // The original bridge suit is one static shell on thirteen animation pivots.
     public const int Budget=407;
+    public const int JointCount=13;
+    public const int FirstCount=32;
+    public const int CoreCount=112;
     const int white=0xe5edf1, pearl=0xbdcbd3, bevel=0x8297a7, titanium=0x4b6174;
     const int rubber=0x101722, weave=0x202c39, seal=0x070e17, navy=0x12355c, blue=0x0869b1;
     const int trace=0x00bfff;
@@ -28,6 +34,8 @@ internal sealed partial class Shell : IDisposable {
     readonly List<AdminToy> parts=new List<AdminToy>(Budget);
     readonly Dictionary<string,AdminToy> joints=new Dictionary<string,AdminToy>(13);
     readonly List<Action> plan=new List<Action>(Budget);
+    readonly List<PartClass> planClass=new List<PartClass>(Budget);
+    readonly PartClass[] partClass=new PartClass[Budget];
     public int Cubes,Cylinders,Capsules,Spheres,TextCount;
     public int Count=>parts.Count;
     public int Pending=>plan.Count-cursor;
@@ -41,15 +49,21 @@ internal sealed partial class Shell : IDisposable {
     // Configure just the four hinges once at spawn. No recurring SyncVar write.
     const byte LegClientRate=32;
     const byte LegSmoothing=256-LegClientRate;
+    const byte CoreSmoothing=256-56;
+    const byte PelvisSmoothing=256-48;
     void Add(AdminToy x,bool moving=false,bool leg=false){
+        int index=parts.Count;
         parts.Add(x);
         x.IsStatic=!moving;
         x.SyncInterval=moving?0f:1f;
-        x.MovementSmoothing=(byte)(!moving||Drivers==1?0:Drivers<=3?80:leg?LegSmoothing:116);
+        x.MovementSmoothing=(byte)(!moving||Drivers==1?0:Drivers<=3?CoreSmoothing:leg?LegSmoothing:116);
+        if(CanCullObservers)x.Base.netIdentity.visible=Mirror.Visibility.ForceHidden;
         x.Spawn();
         if(x.Base.netId==0)throw new InvalidOperationException("Unregistered piece");
+        ExposeNewPart(x,index);
     }
     void Joint(string name,string parent,Vector3 offset){
+        planClass.Add(PartClass.Joint);
         plan.Add(()=>{
             AdminToy x;
             // A movable waypoint can carry the stock pickup in the observer's local space.
@@ -72,10 +86,11 @@ internal sealed partial class Shell : IDisposable {
         });
     }
     void Bone(string name){bone=name;}
-    void Shape(PrimitiveType type,int c,float x,float y,float z,float a,float b,float d,float rx,float ry,float rz){
+    void Shape(PrimitiveType type,int c,float x,float y,float z,float a,float b,float d,float rx,float ry,float rz,PartClass lod=PartClass.Detail){
         // Move the head pivot inside the helmet without changing its resting outline.
         if(bone=="head")y-=111f;
         string anchor=bone;
+        planClass.Add(lod);
         plan.Add(()=>{
             var piece=P.Create(M(x,y,z),R(rx,ry,rz),M(a,b,d),null,false);
             piece.Parent=joints[anchor].Transform;
@@ -98,6 +113,7 @@ internal sealed partial class Shell : IDisposable {
     internal string BadgeText=>chestLabel?.TextFormat;
     void Label(float x,float y,float z,float tilt,float unit,float yaw=180){
         string anchor=bone;
+        planClass.Add(PartClass.Detail);
         plan.Add(()=>{
             var label=TextToy.Create(M(x,y,z),(R(-tilt,yaw)),Vector3.one*unit,null,false);
             label.Parent=joints[anchor].Transform;
@@ -124,7 +140,26 @@ internal sealed partial class Shell : IDisposable {
         }
         Belt();Body();Head();
         for(int s=-1;s<=1;s+=2){Arm(s);Leg(s);}
-        if(plan.Count!=Budget)throw new InvalidOperationException("Geometry budget exceeded");
+        if(plan.Count!=Budget||planClass.Count!=Budget)throw new InvalidOperationException("Geometry budget exceeded");
+        // Stable LOD reorder: 0..12 joints, 13..31 silhouette, 32..111 core armor, 112..406 micro details.
+        // Because all 13 parent joints stay at 0..12, every static child at 13..406 already has its parent.
+        var orderedPlan=new List<Action>(Budget);
+        int jointCnt=0,silCnt=0,armorCnt=0;
+        for(int tier=0;tier<=3;tier++){
+            var target=(PartClass)tier;
+            for(int i=0;i<Budget;i++){
+                if(planClass[i]!=target)continue;
+                partClass[orderedPlan.Count]=target;
+                orderedPlan.Add(plan[i]);
+                if(target==PartClass.Joint)jointCnt++;
+                else if(target==PartClass.Silhouette)silCnt++;
+                else if(target==PartClass.Armor)armorCnt++;
+            }
+        }
+        if(jointCnt!=JointCount||jointCnt+silCnt!=FirstCount||jointCnt+silCnt+armorCnt!=CoreCount||orderedPlan.Count!=Budget)
+            throw new InvalidOperationException($"LOD partition mismatch: j={jointCnt} s={silCnt} a={armorCnt} tot={orderedPlan.Count}");
+        plan.Clear();plan.AddRange(orderedPlan);
+        planClass.Clear();
     }
     public void PublishNext(int limit){
         int end=Math.Min(plan.Count,cursor+limit);
@@ -139,17 +174,17 @@ internal sealed partial class Shell : IDisposable {
     public void Dispose(){
         try{props?.Dispose();RemoveNext(int.MaxValue);}
         finally{
-            joints.Clear();Array.Clear(pivots,0,pivots.Length);plan.Clear();cursor=0;
+            viewers.Clear();joints.Clear();Array.Clear(pivots,0,pivots.Length);plan.Clear();cursor=0;
             ReleaseMask();
         }
     }
 
-    void B(int c,float x,float y,float z,float a,float b,float d,float rx=0,float ry=0,float rz=0)=>
-        Shape(PrimitiveType.Cube,c,x,y,z,a,b,d,rx,ry,rz);
-    void E(int c,float x,float y,float z,float a,float b,float d,float rx=0,float ry=0,float rz=0)=>
-        Shape(PrimitiveType.Sphere,c,x,y,z,a,b,d,rx,ry,rz);
-    void Disc(int c,float x,float y,float z,float diam,float thick,float rx=0,float rz=0)=>
-        Shape(PrimitiveType.Cylinder,c,x,y,z,diam,thick*.5f,diam,rx,0,rz);
+    void B(int c,float x,float y,float z,float a,float b,float d,float rx=0,float ry=0,float rz=0,PartClass lod=PartClass.Detail)=>
+        Shape(PrimitiveType.Cube,c,x,y,z,a,b,d,rx,ry,rz,lod);
+    void E(int c,float x,float y,float z,float a,float b,float d,float rx=0,float ry=0,float rz=0,PartClass lod=PartClass.Detail)=>
+        Shape(PrimitiveType.Sphere,c,x,y,z,a,b,d,rx,ry,rz,lod);
+    void Disc(int c,float x,float y,float z,float diam,float thick,float rx=0,float rz=0,PartClass lod=PartClass.Detail)=>
+        Shape(PrimitiveType.Cylinder,c,x,y,z,diam,thick*.5f,diam,rx,0,rz,lod);
     public int Kit{get;private set;}
     string Title=>Kit==1?"CMD":Kit==2?"ARC":Kit==3?"NGT":"HVY";
     // Three unbroken strokes in lens space. The six tips fold over the temples.
@@ -174,40 +209,40 @@ internal sealed partial class Shell : IDisposable {
     // Compact sealed helmet. A sunken continuous lens sits behind two swept white brows.
     void Head(){
         Bone("head");
-        E(rubber,0,114,-11,226,267,254);
-        E(white,0,156,-13,244,211,282);
+        E(rubber,0,114,-11,226,267,254,lod:PartClass.Armor);
+        E(white,0,156,-13,244,211,282,lod:PartClass.Silhouette);
         B(pearl,0,222,-8,130,44,162,5);
         B(white,0,237,-5,110,26,143,5);
         B(navy,0,251,-2,23,4,119,5);
-        B(white,0,193,97,149,59,56,-20);
+        B(white,0,193,97,149,59,56,-20,lod:PartClass.Armor);
         B(white,0,216,72,135,39,76,-32);
         B(titanium,0,201,124,37,12,6,-20);
         B(blue,0,201,129,20,5,4,-20);
-        B(seal,0,129,116,163,96,57,-9);
-        B(navy,0,135,145,148,56,9,-8);
+        B(seal,0,129,116,163,96,57,-9,lod:PartClass.Silhouette);
+        B(navy,0,135,145,148,56,9,-8,lod:PartClass.Armor);
         CrossLens();
-        B(white,0,180,130,149,22,46,-13);
+        B(white,0,180,130,149,22,46,-13,lod:PartClass.Armor);
         B(titanium,0,168,148,154,7,13,-9);
         B(seal,0,101,136,104,19,31,-16);
         B(navy,0,53,145,28,10,8,-19);
-        B(rubber,0,65,111,118,72,61,-16);
+        B(rubber,0,65,111,118,72,61,-16,lod:PartClass.Armor);
         B(pearl,0,31,106,98,26,51,-17);
-        B(white,0,50,130,68,32,28,-19);
+        B(white,0,50,130,68,32,28,-19,lod:PartClass.Armor);
         B(seal,0,77,138,60,24,14,-20);
         for(int k=-1;k<=1;k++)B(titanium,k*14,77,147,5,17,5,-20);
-        B(pearl,0,124,-124,158,92,37,6);
+        B(pearl,0,124,-124,158,92,37,6,lod:PartClass.Armor);
         B(weave,0,135,-145,116,32,14);
         B(strip,0,138,-153,51,6,4);
         for(int s=-1;s<=1;s+=2) {
-            B(pearl,s*91,179,82,52,74,80,-8,30*s,-16*s);
+            B(pearl,s*91,179,82,52,74,80,-8,30*s,-16*s,PartClass.Armor);
             B(seal,s*92,132,110,64,84,29,-9,45*s);
             B(white,s*89,176,120,55,20,32,-8,37*s,-10*s);
             B(white,s*60,80,133,22,60,21,-18,30*s,-33*s);
             B(weave,s*59,68,142,8,27,7,-18,30*s,-33*s);
             B(white,s*95,186,104,56,35,43,-18,41*s,-20*s);
-            B(white,s*71,76,107,39,85,52,-17,30*s,-34*s);
+            B(white,s*71,76,107,39,85,52,-17,30*s,-34*s,PartClass.Armor);
             B(pearl,s*99,87,70,33,92,53,-8,15*s,-14*s);
-            B(weave,s*112,122,-2,29,123,111,9);
+            B(weave,s*112,122,-2,29,123,111,9,lod:PartClass.Armor);
             Disc(titanium,s*129,122,0,92,12,0,90);
             Disc(white,s*137,122,0,76,10,0,90);
             Disc(navy,s*144,122,0,40,6,0,90);
@@ -221,44 +256,44 @@ internal sealed partial class Shell : IDisposable {
     void Body(){
         Bone("chest");
         // The origin is 320 mm above the hips. Flexible seals are visible at the waist.
-        E(weave,0,54,-4,411,434,251);
-        E(rubber,0,-125,0,298,290,204);
-        Disc(seal,0,230,-7,170,109);
+        E(weave,0,54,-4,411,434,251,lod:PartClass.Silhouette);
+        E(rubber,0,-125,0,298,290,204,lod:PartClass.Silhouette);
+        Disc(seal,0,230,-7,170,109,lod:PartClass.Silhouette);
         Disc(titanium,0,251,-7,181,24);
         Disc(rubber,0,265,-7,169,13);
-        Disc(pearl,0,231,-5,207,17);
+        Disc(pearl,0,231,-5,207,17,lod:PartClass.Armor);
         B(navy,0,217,95,90,19,17,-6);
         B(strip,0,218,105,43,4,4,-6);
-        B(pearl,0,174,-7,321,65,217);
-        B(weave,0,131,95,361,118,64);
-        B(navy,0,124,132,221,77,18,5);
-        B(white,0,160,129,196,34,23,5);
+        B(pearl,0,174,-7,321,65,217,lod:PartClass.Armor);
+        B(weave,0,131,95,361,118,64,lod:PartClass.Armor);
+        B(navy,0,124,132,221,77,18,5,lod:PartClass.Armor);
+        B(white,0,160,129,196,34,23,5,lod:PartClass.Armor);
         // Thin staggered abdominal lamellae, each narrower than the upper plate.
         for(int i=0;i<3;i++){
-            B(i==0?white:pearl,0,-15-i*55,115-i*6,206-i*16,46,28,-9);
+            B(i==0?white:pearl,0,-15-i*55,115-i*6,206-i*16,46,28,-9,lod:PartClass.Armor);
             B(titanium,0,-34-i*55,131-i*6,171-i*16,7,7);
             for(int s=-1;s<=1;s+=2)B(bevel,s*(83-8*i),-14-i*55,130-i*6,13,24,7,-10,0,-9*s);
         }
-        B(white,0,61,119,139,83,57,-11);
+        B(white,0,61,119,139,83,57,-11,lod:PartClass.Silhouette);
         B(navy,0,81,148,64,15,6,-11);
         B(strip,0,82,152,35,5,3,-11);
         // Reuse the small trim slot as a single role label above the raised GOC letters.
         Label(0,168,146,-5,.0096f);
         // Very shallow carried back shell, no projecting pack.
-        B(rubber,0,66,-108,284,269,55);
-        B(pearl,0,92,-133,162,208,37,-3);
-        B(white,0,168,-141,181,72,47,-7);
+        B(rubber,0,66,-108,284,269,55,lod:PartClass.Armor);
+        B(pearl,0,92,-133,162,208,37,-3,lod:PartClass.Armor);
+        B(white,0,168,-141,181,72,47,-7,lod:PartClass.Armor);
         B(weave,0,76,-158,66,140,20);
         B(navy,0,100,-171,39,81,7);
         B(strip,0,112,-176,9,45,4);
         for(int j=0;j<3;j++)B(titanium,0,48-j*13,-171,39,6,6);
         for(int s=-1;s<=1;s+=2){
             B(weave,s*151,15,-1,57,211,163,0,0,-10*s);
-            B(white,s*124,120,114,120,113,47,-8,21*s,-7*s);
-            B(white,s*82,77,126,130,59,46,-9,10*s,23*s);
+            B(white,s*124,120,114,120,113,47,-8,21*s,-7*s,PartClass.Armor);
+            B(white,s*82,77,126,130,59,46,-9,10*s,23*s,PartClass.Armor);
             B(white,s*136,165,98,83,53,62,15,29*s,-18*s);
             B(pearl,s*169,75,74,42,101,78,0,24*s,-14*s);
-            B(white,s*104,225,-12,36,71,181,-7,0,-21*s);
+            B(white,s*104,225,-12,36,71,181,-7,0,-21*s,PartClass.Armor);
             B(weave,s*90,171,144,28,42,13,-12,11*s,-7*s);
             B(bevel,s*90,176,153,18,16,7,-12,11*s,-7*s);
             B(blue,s*91,158,148,17,5,7,-12,11*s,-7*s);
@@ -272,10 +307,10 @@ internal sealed partial class Shell : IDisposable {
             B(navy,s*166,148,123,36,21,6,-8,24*s,-6*s);
             B(white,s*137,204,-6,79,38,156,1,0,-15*s);
             B(titanium,s*139,225,-18,31,9,121,0,0,-15*s);
-            B(white,s*111,116,-117,68,172,65,1,-22*s,-15*s);
+            B(white,s*111,116,-117,68,172,65,1,-22*s,-15*s,PartClass.Armor);
             B(pearl,s*92,11,-122,52,117,42,0,-14*s,-22*s);
             B(navy,s*95,147,-154,16,65,8,0,-20*s,-12*s);
-            B(weave,s*134,-60,0,46,156,125,0,0,-8*s);
+            B(weave,s*134,-60,0,46,156,125,0,0,-8*s,PartClass.Armor);
             for(int i=0;i<3;i++){
                 B(bevel,s*(157-i*4),-19-44*i,2,15,28,121,-7,0,-7*s);
                 B(weave,s*69,-42-37*i,-112,79,22,22,0,0,-6*s);
@@ -295,20 +330,21 @@ internal sealed partial class Shell : IDisposable {
     }
     void Belt(){
         Bone("pelvis");
-        E(rubber,0,19,-8,317,210,213);
-        E(weave,0,145,-7,289,220,199);
-        B(weave,0,98,-3,312,59,198);
+        E(rubber,0,19,-8,317,210,213,lod:PartClass.Silhouette);
+        E(weave,0,145,-7,289,220,199,lod:PartClass.Armor);
+        B(weave,0,98,-3,312,59,198,lod:PartClass.Armor);
         B(titanium,0,98,107,87,53,28);
         B(rubber,0,98,123,64,35,10);
         B(blue,0,98,130,33,10,6);
-        B(pearl,0,20,88,109,63,28,-16);
+        B(pearl,0,20,88,109,63,28,-16,lod:PartClass.Armor);
         B(bevel,0,14,103,39,14,6,-16);
-        B(pearl,0,81,-102,142,67,40);
+        B(pearl,0,81,-102,142,67,40,lod:PartClass.Armor);
         for(int s=-1;s<=1;s+=2){
-            B(white,s*118,64,69,60,120,55,8,31*s,-21*s);
+            B(white,s*118,64,69,60,120,55,8,31*s,-21*s,PartClass.Armor);
             B(navy,s*157,96,6,25,62,73);
-            B(pearl,s*111,65,-78,64,94,49,9,-27*s,-12*s);
+            B(pearl,s*111,65,-78,64,94,49,9,-27*s,-12*s,PartClass.Armor);
             B(weave,s*68,99,102,24,53,24);
         }
     }
 }
+

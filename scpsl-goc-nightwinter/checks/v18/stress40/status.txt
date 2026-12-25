@@ -1,0 +1,109 @@
+21:07:25.665 LabAPI ready. mode=Lab private=True
+21:07:33.454 READY at local port 9207
+21:08:49.031 Interior staged count=251
+21:08:49.075 ACCESS ready pieces=154
+21:08:49.077 Stage 4 t=0.000 network=248
+21:08:54.721 Projection airframe net=711
+21:08:55.086 Viewers ready=40 pieces=1126 private=True
+21:08:55.087 BLACK begin seconds=2
+21:08:55.090 SCORE frames=5850 handoff=4997
+21:08:57.102 PACE start old=5 ms=40 peers=40
+21:08:57.102 SHOW begin
+21:08:57.103 ACCESS phase=0 at=0.014
+21:08:57.431 ACCESS phase=1 at=0.345
+21:08:58.608 ACCESS phase=2 at=1.522
+21:08:59.831 ACCESS phase=3 at=2.744
+21:09:00.078 ACCESS phase=4 at=2.992
+21:09:01.444 ACCESS phase=5 at=4.358
+21:09:02.166 MAP at=5.079 linkParts=154
+21:09:06.680 Table retained=207
+21:09:06.681 Staged scene=5 shapes=260 roots=9 late=0
+21:09:06.697 Stage 5 t=4.525 network=509
+21:09:10.473 SEAL lock at=13.3853
+21:09:10.511 Tracking reserve=25
+21:09:11.663 TITLE complete at=9.509 zh=7 en=13
+21:09:12.071 Shared airframe net=711
+21:09:12.072 CHASE at=9.918 staged=414 combinedPeak=1417
+21:09:12.078 at 0.004 shot=0 subtitle=0 live=414
+21:09:12.344 at 0.276 shot=0 subtitle=1 live=425
+21:09:14.619 at 2.551 shot=0 subtitle=0 live=543
+21:09:14.902 at 2.835 shot=0 subtitle=2 live=557
+21:09:16.922 HULL ready=14.768 shipped=663
+21:09:17.111 at 5.044 shot=0 subtitle=0 live=663
+21:09:17.533 at 5.466 shot=1 subtitle=0 live=665
+21:09:17.609 at 5.541 shot=1 subtitle=3 live=668
+21:09:19.173 at 7.106 shot=2 subtitle=3 live=710
+21:09:20.239 at 8.172 shot=2 subtitle=0 live=742
+21:09:21.237 at 9.170 shot=2 subtitle=0 live=770
+21:09:22.055 VECTOR at=19.901 net=711
+21:09:22.060 Chart projection=207 painted=358
+21:09:22.061 Stage 6 t=16.000 network=30
+21:09:24.513 GOLD at=7.959 covered=358/358
+21:09:26.095 CABIN loaded=14.041
+21:09:28.089 Chart archived=207 pending paint=0
+21:09:29.559 CABIN at=17.505 ready=251
+21:09:29.561 CABIN VO page=0 at=0.005
+21:09:30.662 CABIN VO page=1 at=1.108
+21:09:32.286 CABIN VO page=2 at=2.732
+21:09:33.645 TAIL at=31.492 net=711 pod=2444
+21:09:33.647 at 9.992 shot=3 subtitle=0 live=981
+21:09:34.491 at 10.837 shot=4 subtitle=4 live=1013
+21:09:36.138 at 12.484 shot=5 subtitle=4 live=1079
+21:09:36.140 EJECT at=33.984 pod=2444
+21:09:36.800 at 13.146 shot=5 subtitle=0 live=1105
+21:09:37.527 INTRO complete created=1203 peak=1007 live=0 deferred=4
+21:09:38.216 at 14.563 shot=6 subtitle=0 live=1126
+21:09:39.251 at 15.598 shot=6 subtitle=5 live=937
+21:09:41.528 at 17.875 shot=7 subtitle=5 live=463
+21:09:42.411 at 18.757 shot=7 subtitle=6 live=463
+21:09:43.686 at 20.032 shot=7 subtitle=0 live=463
+21:09:45.679 at 22.026 shot=8 subtitle=0 live=463
+21:09:47.070 PACE stop reason=handoff ms=5 duration=49.968 pulses=1320
+21:09:47.123 PRIORITY required=1471 delivered=1471 deferred=328
+21:09:47.123 GRID shipped=1126 opening=414 flight=663 pod=981 pending=0 batch=4 aircraftTick=146 podTick=630 immediate=1471 background=66 skipped=328 pressuredTicks=894 simulatedTicks=379
+21:09:47.124 MUSIC free-play frame=5001
+21:09:47.164 Seat 1 present=True writes=854 hints=54
+21:09:47.164 Seat 2 present=True writes=854 hints=54
+21:09:47.164 Seat 3 present=True writes=854 hints=54
+21:09:47.164 Seat 4 present=True writes=854 hints=54
+21:09:47.164 Seat 5 present=True writes=854 hints=54
+21:09:47.164 Seat 6 present=True writes=854 hints=54
+21:09:47.164 Seat 7 present=True writes=854 hints=54
+21:09:47.164 Seat 8 present=True writes=854 hints=54
+21:09:47.164 Seat 9 present=True writes=854 hints=54
+21:09:47.164 Seat 10 present=True writes=854 hints=54
+21:09:47.164 Seat 11 present=True writes=854 hints=54
+21:09:47.164 Seat 12 present=True writes=854 hints=54
+21:09:47.164 Seat 13 present=True writes=854 hints=54
+21:09:47.164 Seat 14 present=True writes=854 hints=54
+21:09:47.164 Seat 15 present=True writes=854 hints=54
+21:09:47.164 Seat 16 present=True writes=854 hints=54
+21:09:47.164 Seat 17 present=True writes=854 hints=54
+21:09:47.164 Seat 18 present=True writes=854 hints=54
+21:09:47.164 Seat 19 present=True writes=854 hints=54
+21:09:47.164 Seat 20 present=True writes=854 hints=54
+21:09:47.164 Seat 21 present=True writes=854 hints=54
+21:09:47.164 Seat 22 present=True writes=854 hints=54
+21:09:47.164 Seat 23 present=True writes=854 hints=54
+21:09:47.164 Seat 24 present=True writes=854 hints=54
+21:09:47.164 Seat 25 present=True writes=854 hints=54
+21:09:47.164 Seat 26 present=True writes=854 hints=54
+21:09:47.164 Seat 27 present=True writes=854 hints=54
+21:09:47.164 Seat 28 present=True writes=854 hints=54
+21:09:47.164 Seat 29 present=True writes=854 hints=54
+21:09:47.164 Seat 30 present=True writes=854 hints=54
+21:09:47.164 Seat 31 present=True writes=854 hints=54
+21:09:47.164 Seat 32 present=True writes=854 hints=54
+21:09:47.164 Seat 33 present=True writes=854 hints=54
+21:09:47.164 Seat 34 present=True writes=854 hints=54
+21:09:47.164 Seat 35 present=True writes=854 hints=54
+21:09:47.164 Seat 36 present=True writes=854 hints=54
+21:09:47.164 Seat 37 present=True writes=854 hints=54
+21:09:47.164 Seat 38 present=True writes=854 hints=54
+21:09:47.164 Seat 39 present=True writes=854 hints=54
+21:09:47.164 Seat 40 present=True writes=854 hints=54
+21:09:48.483 PRIVATE spawns=2330 observerAdds=93200 detaches=0 budgetOverruns=23 prepMaxFrameSpawns=4 showMaxFrameSpawns=19 totalOwned=2330
+21:09:48.484 AFTER handoff objects=276 remaining=0
+21:09:48.484 SHOW complete frames=1321 peak=1126 created=1126 live=0 viewers=40
+21:09:55.878 AUDIO intervals=879 largest=8 gapMs=106.23 atFrame=4941
+21:09:55.879 MUSIC complete frames=5850 skipped=0 deliveries=234000 freePlay=34120

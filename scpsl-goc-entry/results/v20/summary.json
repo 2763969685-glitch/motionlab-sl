@@ -1,0 +1,97 @@
+{
+  "pluginSha": "596919c801bc2b9ed50692da901745e5ad6b74d974b9cdd5af52a2c8d01c8e6d",
+  "show": {
+    "intervals": 47,
+    "seconds": 47.7555,
+    "bytes": 45889602,
+    "packets": 83327,
+    "loss": 0,
+    "kBps": 960.9272,
+    "Mbps": 7.6874,
+    "pps": 1744.8655,
+    "peak_kBps": 1867.8584,
+    "peak_Mbps": 14.9429,
+    "peak_pps": 2574.1223
+  },
+  "stages": {
+    "战术沙盘": {
+      "intervals": 4,
+      "seconds": 4.0722,
+      "bytes": 3728404,
+      "packets": 6776,
+      "loss": 0,
+      "kBps": 915.57,
+      "Mbps": 7.325,
+      "pps": 1663.96
+    },
+    "平面徽标": {
+      "intervals": 6,
+      "seconds": 6.0456,
+      "bytes": 8612371,
+      "packets": 12883,
+      "loss": 0,
+      "kBps": 1424.58,
+      "Mbps": 11.397,
+      "pps": 2130.98
+    },
+    "高速飞行": {
+      "intervals": 17,
+      "seconds": 17.2821,
+      "bytes": 20515425,
+      "packets": 31362,
+      "loss": 0,
+      "kBps": 1187.09,
+      "Mbps": 9.497,
+      "pps": 1814.71
+    },
+    "驾驶舱": {
+      "intervals": 6,
+      "seconds": 6.0998,
+      "bytes": 4540589,
+      "packets": 9660,
+      "loss": 0,
+      "kBps": 744.38,
+      "Mbps": 5.955,
+      "pps": 1583.65
+    },
+    "机外投放": {
+      "intervals": 6,
+      "seconds": 6.1187,
+      "bytes": 4740553,
+      "packets": 9687,
+      "loss": 0,
+      "kBps": 774.77,
+      "Mbps": 6.198,
+      "pps": 1583.19
+    },
+    "俯降地图": {
+      "intervals": 3,
+      "seconds": 3.0432,
+      "bytes": 2488712,
+      "packets": 5080,
+      "loss": 0,
+      "kBps": 817.81,
+      "Mbps": 6.542,
+      "pps": 1669.32
+    },
+    "A 桥着陆": {
+      "intervals": 5,
+      "seconds": 5.094,
+      "bytes": 1263548,
+      "packets": 7879,
+      "loss": 0,
+      "kBps": 248.05,
+      "Mbps": 1.984,
+      "pps": 1546.72
+    }
+  },
+  "viewWrites": 50040,
+  "hintWrites": 6200,
+  "sceneSteps": 1252,
+  "showWorkMs": 1830.67,
+  "created": 1919,
+  "peak": 1100,
+  "live": 0,
+  "peer_avg_rxKB": 1168.34,
+  "peer_spawns": 1919
+}

@@ -1,0 +1,39 @@
+20:48:30.040 READY
+20:49:15.342 PASS bridge-real-nw-registered
+20:49:15.947 PASS bridge-s1-select
+20:49:17.451 PASS bridge-s1-real-cinematic-started
+20:49:17.451 PASS bridge-s1-four-leases-held count=4
+20:49:17.452 PASS bridge-s1-staged-tutorial
+20:49:17.486 PASS bridge-s1-force-deploy 已跳过入场动画并立即部署急袭小队
+20:49:18.055 PASS bridge-s1-raid-active
+20:49:18.056 PASS bridge-s1-all-four-deployed
+20:49:18.056 PASS bridge-s1-leases-cleared count=0
+20:49:18.556 PASS bridge-s2-select
+20:49:19.766 PASS bridge-s2-cancelled-second-seat attempts=2
+20:49:19.766 PASS bridge-s2-zero-leaked-leases count=0
+20:49:19.767 PASS bridge-s2-fallback-active
+20:49:19.768 PASS bridge-s2-all-four-fallback-deployed
+20:49:20.283 PASS bridge-s3-select
+20:49:21.497 PASS bridge-s3-cinematic-started
+20:49:21.497 PASS bridge-s3-slot01-identified
+20:49:21.515 PASS bridge-s3-force-deploy
+20:49:22.099 PASS bridge-s3-rejected-rolled-back-to-spectator role=Spectator
+20:49:22.099 PASS bridge-s3-other-three-deployed
+20:49:22.100 PASS bridge-s3-commander-promoted
+20:49:22.100 PASS bridge-s3-leases-zero
+20:49:22.101 PASS bridge-s4-nw-methods-found
+20:49:22.516 PASS bridge-s4-reject-armed-fpc-in-production
+20:49:22.526 PASS bridge-s4-manual-spec-start leases=2
+20:49:24.132 PASS bridge-s4-stop-clears-leases leases=0
+20:49:24.133 PASS bridge-s4-restored-spectator
+20:49:24.648 PASS bridge-s5-select
+20:49:25.861 PASS bridge-s5-staged-tutorial
+20:49:25.861 PASS bridge-s5-finish-method-found
+20:49:25.871 PASS bridge-s5-raced-cancel
+20:49:26.269 PASS bridge-s5-zero-stranded-tutorial roles=Spectator,Spectator,Spectator,Spectator
+20:49:26.270 PASS bridge-s5-leases-zero
+20:49:26.677 PASS bridge-s6-batch-started-with-mutation
+20:49:26.678 PASS bridge-s6-mutated-scientist-not-leased leases=1
+20:49:26.678 PASS bridge-s6-second-remains-scientist
+20:49:27.069 PASS bridge-s6-clean-stop
+20:49:27.070 DONE clean

@@ -2,18 +2,33 @@ using UnityEngine;
 using LabApi.Features.Wrappers;
 using Block=LabApi.Features.Wrappers.PrimitiveObjectToy;
 public sealed partial class GocLive {
-    const float Lead=28f;
+    // Seconds after the opening. Preserve the original drop, VO and bridge cues.
+    const float SealStart=4.5f,FlyStart=SealStart+6f,CabinStart=FlyStart+17f,Lead=CabinStart+3f;
+    const float GateStart=Lead+3.82f;
     const int silver=0xedf7ff;
     static Vector3 table => deck+P(0,29,0);
-    static Vector3 seal => ship+P(0,0,-1);
-    Block pulse, head;
+    // The incoming hull must never be in the outgoing lens, even when the
+    // client consumes the spawn batch before its next camera correction.
+    static Vector3 seal => ship+P(124,0,-1);
+    Block pulse, head, sideRails;
     static float Settle(float t,float a,float b) {
         float v=Mathf.Clamp01((t-a)/(b-a));
         return v*v*v*(10+v*(-15+6*v));
     }
+    Block blackout;
+    void Curtain(float elapsed){
+        if(blackout==null||blackout.IsDestroyed)return;
+        float k=Settle(elapsed,-.17f,.023f);
+        blackout.Color=new Color(0,0,0,1-k);
+        if(elapsed>=0)blackout.Flags=(AdminToys.PrimitiveFlags)0;
+    }
     void Brief() {
+        Vector3 initial=FullEye(0,out var direction);
+        blackout=Make(initial+direction*P(0,0,1.15f),P(11,7,.035f),0x000000,direction);
+        chartRoot=Make(table,Vector3.one,navy,moving:true,pivot:true);
+        mapCount=0;
         void Tile(float x,float z,float w,float h,float d,int c,float bottom=0) =>
-            Make(table+P(x,bottom+h/2,z),P(w,h,d),c);
+            Make(P(x,bottom+h/2,z),P(w,h,d),c,parent:chartRoot.Transform);
         Tile(0,0,160,.30f,120,0x081b30,-.33f);
         for(int i=-3;i<=3;i++){
             Tile(6*i,0,.055f,.028f,70,0x34597a);
@@ -45,18 +60,18 @@ public sealed partial class GocLive {
         Lamp(table+P(0,5,-1),0xffc484,56,12);
     }
     void Route(float t){
-        float k=Ease(t,0,1.58f);
+        float k=Ease(t,.91f,3.61f);
         pulse.Position=table+P(0,.78f,-18+9*k);
         pulse.Scale=P(.14f,.07f,.12f+18*k);
         head.Position=table+P(0,.85f,-18+18*k);
-        Sweep(table,t,true);
+        Sweep(table,Mathf.Min(1.85f,t*.57f),true);
     }
     // Layered XY strokes. An ink stroke grows from one anchor, or from its centre.
     // Only the growing tips change. Completed marks never send new transforms.
     LightSourceToy key;
     static readonly Quaternion XY=Quaternion.Euler(90,0,0);
     struct Ink {
-        public Block part;
+        public Block part,driver;
         public Quaternion orientation;
         public int pigment;
         public float previous;
@@ -77,134 +92,25 @@ public sealed partial class GocLive {
     void Insignia(){
         lastSample=-1;
         strokes.Clear();
+        // Cover the outgoing view until position and look replication catch up.
+        // The shutter sits behind the old relief and far outside the new lens.
+        var previous=FullEye(SealStart-.001f,out var oldView);
+        Make(previous+oldView*P(0,0,5),P(33,24,.04f),0x020814,oldView);
+        Make(seal+P(0,-6,-8.8f),P(42,.03f,42),0x020814);
+        SealRig();
+        Block group;
         Make(seal+P(0,0,3.6f),P(95,65,.35f),0x020814);
         void Stroke(Vector3 from,Vector3 to,float w,int color,float start,float length,bool round=false,bool center=false,int layers=1,float twist=0,float pitch=0){
             Vector3 d=to-from;
-            Vector3 p=seal+(center?(from+to)*.5f:from);
+            Vector3 p=(group==null?seal:Vector3.zero)+(center?(from+to)*.5f:from);
             var q=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg);
-            strokes.Add(new Ink{orientation=round?q*XY:q,pigment=color,anchor=p,delta=center?Vector3.zero:d*.5f,
+            strokes.Add(new Ink{driver=group,orientation=round?q*XY:q,pigment=color,anchor=p,delta=center?Vector3.zero:d*.5f,
                 size=round?P(d.magnitude,center?.0015f:.003f,w):P(d.magnitude,w,.006f),
                 start=start,length=length,ellipse=round,layers=layers,twist=twist,pitch=pitch});
         }
-        void Disk(float r,int color,float z,float start,float duration){
-            Vector3 d=P(r,0,0),p=P(0,0,z);
-            Stroke(p-d,p+d,2*r,color,start,duration,true,true,4,4.5f,-.004f);
-        }
-        // Four interleaved cylinder caps per colour reduce silhouette faceting.
-        Disk(3.28f,0xecf9ff,.13f,0,.82f);
-        Disk(3.165f,0x0b3059,.11f,0,.82f);
-        Disk(3.005f,0x65c2ef,.09f,.082f,.78f);
-        Disk(2.958f,0x0b437d,.07f,.082f,.78f);
-        // Polar graticule, simplified continents and interlaced bands.
-        // Adapted from Aelanna, GOC-Logo-v4, SCP Wiki (CC BY-SA 3.0).
-        // https://scp-wiki.wikidot.com/goc-hub-page
-        const int sea=0x093967,edge=0x87c5e8;
-        for(int j=0;j<4;j++){
-            float z=.049f-.024f*j, r=1.711f-.341f*j;
-            for(int layer=0;layer<2;layer++){
-                var d=P(r-layer*(j==0?.057f:.033f),0,0);
-                var p=P(0,0,z-layer*.012f);
-                Stroke(p-d,p+d,d.magnitude*2,layer==0?edge:sea,.51f+j*.063f,.72f,true,true,
-                       j==0?4:3,j==0?4.5f:6f,-.0022f);
-            }
-        }
-        for(int i=0;i<4;i++){
-            Vector3 v=Quaternion.Euler(0,0,45*i)*P(1.665f,0,0);
-            var origin=P(0,0,-.047f);
-            Stroke(origin-v,origin+v,.036f,edge,.68f+.064f*i,.57f,false,true);
-        }
-        int shapeIndex=0;
-        void Land(float x,float y,float w,float h,float rot){
-            Vector3 c=P(x,y,-.052f-shapeIndex*.00052f);
-            var d=Quaternion.Euler(0,0,rot)*P(w*.5f,0,0);
-            Stroke(c-d,c+d,h,0x538fc3,.76f+.008f*shapeIndex,.58f,true,true);
-            shapeIndex++;
-        }
-        // North polar projection, Natural Earth 1:110m, generated by polar.py.
-            Land(0.4697f,0.0000f,2.0909f,0.5758f,-120);
-            Land(0.4697f,-0.9697f,0.5758f,0.6364f,-165);
-            Land(-1.0152f,-0.6061f,0.5455f,0.6061f,-150);
-            Land(-0.5152f,0.1061f,0.6667f,0.4546f,-165);
-            Land(0.8030f,1.0606f,0.4546f,0.2424f,-45);
-            Land(0.5758f,-0.5303f,0.8485f,0.2121f,-90);
-            Land(0.1667f,0.2121f,0.7273f,0.1818f,-15);
-            Land(-1.4091f,-0.5000f,0.3636f,0.2121f,-15);
-            Land(1.1364f,0.6818f,0.4243f,0.1515f,-60);
-            Land(-0.1667f,0.0152f,0.5152f,0.1212f,-75);
-            Land(-0.1818f,-0.8182f,0.1818f,0.1515f,-75);
-            Land(0.1364f,-0.9243f,0.4243f,0.1212f,-15);
-            Land(0.7879f,-0.1818f,0.2424f,0.1212f,0);
-            Land(-0.3788f,-0.1667f,0.2121f,0.1515f,-135);
-            Land(-0.7273f,-0.8485f,0.2424f,0.1212f,-15);
-            Land(-1.0303f,-0.2273f,0.1818f,0.1515f,0);
-            Land(-0.8940f,-0.2727f,0.1818f,0.0909f,-60);
-            Land(0.8940f,-0.8485f,0.1818f,0.0909f,-90);
-            Land(-0.8333f,-0.9091f,0.1515f,0.0909f,-15);
-            Land(0.6667f,0.8637f,0.2121f,0.0606f,-45);
-            Land(0.9849f,0.2121f,0.2121f,0.0606f,-135);
-            Land(-0.1061f,-0.9243f,0.2121f,0.0909f,-15);
-            Land(0.6970f,-0.2576f,0.3333f,0.0606f,-150);
-            Land(-0.2424f,-0.0909f,0.3333f,0.0909f,-75);
-            Land(0.2879f,0.3485f,0.2121f,0.0606f,-120);
-            Land(-0.8637f,-0.0758f,0.2121f,0.0606f,-120);
-            Land(-0.1364f,0.1970f,0.3030f,0.0606f,-150);
-            Land(0.2576f,1.5000f,0.1515f,0.0303f,0);
-            Land(-0.5000f,-0.1515f,0.3030f,0.0606f,-15);
-            Land(0.7121f,0.9243f,0.3030f,0.0303f,-105);
-            Land(0.1212f,1.4546f,0.1212f,0.0606f,-165);
-            Land(0.4243f,-0.6212f,0.3030f,0.0606f,-90);
-            Land(-1.3182f,-0.6364f,0.3030f,0.0606f,-30);
-            Land(-0.1364f,-0.6970f,0.3030f,0.0606f,-135);
-            Land(-0.7727f,-0.2121f,0.1515f,0.0303f,-75);
-            Land(0.1364f,0.3636f,0.1212f,0.0303f,-135);
-        // Each pair of leaves opens at a fresh node of the two stems.
-        for(int s=-1;s<=1;s+=2){
-            Vector3 ArcPoint(float degrees){
-                float a=degrees*Mathf.Deg2Rad;
-                return P(s*2.514f*Mathf.Cos(a),2.514f*Mathf.Sin(a),-.064f);
-            }
-            for(int n=0;n<9;n++){
-                float a=-75+14.96f*n,start=1.36f+.122f*n;
-                if(n==0){
-                    Stroke(P(-.37f*s,-2.72f,-.064f),P(.071f*s,-2.50f,-.064f),.048f,silver,1.19f,.33f);
-                    Stroke(P(.071f*s,-2.50f,-.064f),ArcPoint(a-14.62f),.047f,silver,1.33f,.15f);
-                }
-                Vector3 point=ArcPoint(a);
-                Stroke(ArcPoint(a-14.62f),point,.051f,silver,start,.2f);
-                for(int j=-1;j<=1;j+=2){
-                    float b=(a+90+j*31)*Mathf.Deg2Rad;
-                    float len=n==8?.411f:.559f;
-                    Vector3 leaf=point+P(0,0,-.012f);
-                    Stroke(leaf,leaf+P(s*len*Mathf.Cos(b),len*Mathf.Sin(b),0),.162f,silver,start+.065f,.371f,true);
-                }
-            }
-        }
-        // Edges weave over at 1/phi² and under at 1/phi. Each crossing is
-        // bounded by two narrow navy gutters, leaving the map visible in the centre.
-        Vector3 Tip(int n){
-            float a=144*n*Mathf.Deg2Rad;
-            return P(1.996f*Mathf.Sin(a),1.996f*Mathf.Cos(a),0);
-        }
-        for(int i=0;i<5;i++){
-            Vector3 a=Tip(i),b=Tip(i+1),e=(b-a).normalized;
-            float t=2.574f+.244f*i;
-            const int ink=0x05274b;
-            var z=P(0,0,-.102f);
-            Stroke(a+z,b+z,.296f,ink,t,.37f);
-            z=P(0,0,-.114f);
-            Stroke(a+z,b+z,.188f,silver,t,.37f);
-            var corner=a+P(0,0,-.12f);
-            Stroke(corner-P(.094f,0,0),corner+P(.094f,0,0),.188f,silver,t,.162f,true,true);
-            Vector3 c=Vector3.Lerp(a,b,.381966f)+P(0,0,-.134f);
-            Stroke(c-e*.239f,c+e*.239f,.302f,ink,t+.105f,.119f);
-            c+=P(0,0,-.013f);
-            Stroke(c-e*.245f,c+e*.245f,.189f,silver,t+.105f,.119f);
-        }
-        for(int i=0;i<20;i++){
-            var q=Quaternion.Euler(0,0,i*18);
-            Stroke(q*P(0,3.445f,.03f),q*P(0,i%5==0?3.618f:3.517f,.03f),i%5==0?.036f:.022f,
-                i%5==0?0xe2f5ff:0x5a9bc4,1.20f+i*.166f,.225f);
-        }
+        // One carrier withdraws the instrument graphics before the iris opens.
+        sideRails=Make(seal+P(0,.0135f,.33f),P(1.0375f,1.0375f,1),navy,moving:true,pivot:true);
+        group=sideRails;
         // A fixed orthographic-looking projection keeps the percentage dial and
         // each row aligned with the game client's bilingual type throughout the shot.
         for(int s=-1;s<=1;s+=2)for(int j=-1;j<=1;j+=2){
@@ -214,8 +120,8 @@ public sealed partial class GocLive {
         }
         for(int j=0;j<5;j++){
             var p=P(-6.52f,1.15f-.732f*j,0);
-            float[] begins={0,.64f,1.47f,2.58f,3.86f};
-            Stroke(p,p+P(2.68f,0,0),.035f,0x6de2ff,begins[j],.78f);
+            float[] begins={0,mapStart,wordStart,bladeStart,TraceEnd};
+            Stroke(p,p+P(2.68f,0,0),.035f,0x6de2ff,begins[j],.34f);
         }
         var hub=P(5.17f,-.11f,0);
         for(int n=0;n<2;n++){
@@ -223,17 +129,22 @@ public sealed partial class GocLive {
             var a=hub+P(0,0,-.012f*n);
             Stroke(a-d,a+d,d.magnitude*2,n==0?0x83dfff:0x04162c,0,.63f,true,true,3,6f,-.0025f);
         }
-        for(int j=0;j<40;j++){
-            var q=Quaternion.Euler(0,0,-9*j);
-            Stroke(hub+q*P(0,1.19f,0),hub+q*P(0,j%5==0?1.41f:1.298f,0),
-                j%5==0?.043f:.028f,j%5==0?0xffc579:0xceefff,.05f+j*.109f,.23f);
+        for(int j=0;j<28;j++){
+            var q=Quaternion.Euler(0,0,-360f/28*j);
+            Stroke(hub+q*P(0,1.19f,0),hub+q*P(0,j%4==0?1.41f:1.298f,0),
+                j%4==0?.043f:.028f,j%4==0?0xffc579:0xceefff,.05f+j*(SealLock-.19f)/27,.17f);
         }
         key=Lamp(seal+P(.1f,.45f,-6.65f),0xe3f3ff,165,21);
     }
     void Assemble(float u){
-        u*=1.33f;
-        int step=(int)(u*22.55f);
-        if(step==lastSample || (strokes.Count==0 && lastSample>=110))return;
+        int step=(int)((u+2f)*30);
+        ClockSeal(u);
+        if(step==lastSample)return;
+        if(u>SealClear){
+            float leave=Settle(u,SealClear,5.6f);
+            sideRails.Scale=P(1.0375f+4*leave,1.0375f+3*leave,1);
+        }
+
         lastSample=step;
         for(int i=strokes.Count-1;i>=0;i--){
             var item=strokes[i];
@@ -253,7 +164,7 @@ public sealed partial class GocLive {
             var dim=item.ellipse?P(d.x*k,d.y,d.z*(sweep?Mathf.Sqrt(k):k)):P(d.x*k,d.y*Mathf.Min(1,6*k),d.z);
             var pos=item.anchor+k*item.delta;
             if(item.part==null){
-                item.part=Make(pos,dim,item.pigment,item.orientation,moving:true,disk:item.ellipse);
+                item.part=Make(pos,dim,item.pigment,item.orientation,moving:true,disk:item.ellipse,parent:item.driver?.Transform);
                 // The cylinder's thin Y axis is perpendicular to the screen. Only its
                 // X and Z dimensions animate. Siblings keep their exact local offsets.
                 for(int layer=1;layer<item.layers;layer++){
@@ -266,12 +177,11 @@ public sealed partial class GocLive {
             }
             item.previous=k;strokes[i]=item;
         }
-        if(u>=3.88f)key.Intensity=165+52*(Settle(u,3.88f,4.18f)-Settle(u,4.18f,4.83f));
     }
     static Vector3 SealEye(float u)=>seal+P(0,-.36f,-8.80f);
-    static int SealPhase(float u)=>u<.48f?0:u<1.11f?1:u<1.94f?2:u<2.90f?3:u<3.40f?4:u<4.94f?5:u<7.65f?6:u<9.91f?7:8;
+    static int SealPhase(float u)=>u<mapStart?0:u<wordStart?1:u<bladeStart?2:u<TraceEnd?3:u<SealLock?4:u<SealClear?5:6;
     static readonly string[] SealLabels={
-        "外环   /   RIM","经纬网   /   GRID","双枝   /   WREATH","五角星   /   STAR",
-        "交织   /   WEAVE","识别完成   /   IDENTIFIED"
+        "经纬网   /   GRID","极地图   /   MAP","五项使命   /   MANDATES","星轨绘制   /   TRACE",
+        "徽记锁定   /   LOCK","识别完成   /   IDENTIFIED"
     };
 }

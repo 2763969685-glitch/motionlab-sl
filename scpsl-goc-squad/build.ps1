@@ -17,8 +17,8 @@ try {
     $names=@('mscorlib','System','System.Core','netstandard','UnityEngine','UnityEngine.CoreModule','UnityEngine.PhysicsModule','UnityEngine.SharedInternalsModule','UnityEngine.TextRenderingModule','UnityEngine.AudioModule','Assembly-CSharp','Assembly-CSharp-firstpass','LabApi','CommandSystem.Core','Mirror','NorthwoodLib','Pooling','YamlDotNet','UnityEngine.AssetBundleModule','System.Numerics','CentralAuth','Mirror.Components','UnityEngine.InputLegacyModule','UnityEngine.UnityWebRequestModule','UnityEngine.AnimationModule')
     $refs=foreach($n in $names){$file=Join-Path $m "$n.dll";if(Test-Path -LiteralPath $file){"/reference:$file"}}
     New-Item -ItemType Directory -Path suite-build -Force|Out-Null
-    $sources=@('wear/Wear.cs','src/Shell.cs','src/Limbs.cs','src/Motion.cs','src/ContactGait.cs','src/Stream.cs','src/ActionStateMachine.cs','src/TwoBoneArmIK.cs','src/HeldPropRig.cs','wear/ActionEvents.cs','wear/Pose.cs')
-    $sources+=@('skills/GocSkills.cs','skills/Daylight.cs','skills/GuardTrack.cs','skills/Outcome.cs')
+    $sources=@('wear/Wear.cs','wear/ArmorConfig.cs','wear/FacilityVisibility.cs','wear/Observers.cs','wear/ObserverScheduler.cs','src/Shell.cs','src/Limbs.cs','src/Motion.cs','src/ContactGait.cs','src/Stream.cs','src/ActionStateMachine.cs','src/TwoBoneArmIK.cs','src/HeldPropRig.cs','wear/ActionEvents.cs','wear/Pose.cs')
+    $sources+=@('skills/GocSkills.cs','skills/CampaignConfig.cs','skills/ArrivalContract.cs','skills/Negotiation.cs','skills/RaidDeployment.cs','skills/Rescue.cs','skills/NegotiationCommands.cs','skills/Daylight.cs','skills/GuardTrack.cs','skills/Outcome.cs')
     $opt=@()
     if($TrackFile){
         $track=Get-Item -LiteralPath $TrackFile

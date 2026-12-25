@@ -11,7 +11,13 @@ public sealed partial class GocSkills
 {
     const float EmptyLimit = 10f;
     // Keep a separate deployment record through the engine's role change during Death.
-    readonly Dictionary<Player,int> deployed = new Dictionary<Player,int>();
+    struct DeployedRecord
+    {
+        internal int Number;
+        internal int LifeId;
+        internal PlayerRoles.RoleTypeId Role;
+    }
+    readonly Dictionary<Player, DeployedRecord> deployed = new Dictionary<Player, DeployedRecord>();
     readonly HashSet<Player> casualties = new HashSet<Player>();
     readonly List<Player> obsolete = new List<Player>(4);
     bool failed, deployedThisRound, roundFinished, hadFullSquad;
@@ -46,7 +52,7 @@ public sealed partial class GocSkills
     void Register(Member member)
     {
         if (Terminal) return;
-        deployed[member.Owner] = member.Number;
+        deployed[member.Owner] = new DeployedRecord { Number = member.Number, LifeId = member.Life, Role = member.Role };
         casualties.Remove(member.Owner);
         if (Round.IsRoundInProgress) deployedThisRound = true;
         if (Survivors()==4) { hadFullSquad=true; casualties.Clear(); }
@@ -72,7 +78,7 @@ public sealed partial class GocSkills
             slots[i] = null;
             slots[1] = heir;
             heir.Number = 1;
-            deployed[heir.Owner] = 1;
+            deployed[heir.Owner] = new DeployedRecord { Number = 1, LifeId = heir.Life, Role = heir.Role };
             heir.Ready = heir.NextTry = heir.GuardUntil = 0;
             heir.AuthorizeAt = heir.SpecialUntil = 0;
             heir.LastHint = -1;
@@ -124,6 +130,7 @@ public sealed partial class GocSkills
     void EndMission(RoundEndedEventArgs _)
     {
         roundFinished=true;
+        EndCampaignOnRoundEnd();
         // The native detonation event may be dispatched after RoundEnded.
         if (!awaitingDetonation && !won && !failed && deployedThisRound)
             Defeat("回合结束 · 白昼未完成");

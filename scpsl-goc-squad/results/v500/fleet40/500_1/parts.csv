@@ -1,0 +1,5 @@
+role,cubes,cylinders,capsules,spheres,labels,joints,total,masked,changes,pressure
+1,335,26,0,32,1,13,407,1,19,93
+2,335,26,0,32,1,13,407,1,19,69
+3,335,26,0,32,1,13,407,1,19,43
+4,335,26,0,32,1,13,407,1,19,17

@@ -49,6 +49,7 @@ public sealed partial class GocSkills
         ResetMission();
         foreach (var member in slots) if (member != null && member.Valid) Register(member);
         ScanMap();
+        StartCampaign();
     }
 
     void ScanMap()
@@ -154,6 +155,8 @@ public sealed partial class GocSkills
             foreach (var entry in live.objectives)
                 if (!live.investigated.Contains(entry.Key)) state.Append("  ").Append(entry.Value);
         }
+        if (live != null && live.campaign.Rescue != RescuePhase.None)
+            state.Append(" | ").Append(RescueStatus(player));
         return state.ToString();
     }
 }
