@@ -1,0 +1,98 @@
+using System;
+using System.Text;
+using System.Globalization;
+using System.Threading;
+using Nocturne;
+
+static class Checks {
+    static int total, largest;
+    static void Check(bool b,string m){if(!b)throw new Exception(m);total++;}
+    static void Main(){
+        Thread.CurrentThread.CurrentCulture = new CultureInfo("fr-FR");
+        Check(Display.Frame(Phase.Active,3,98,15,false).Contains("四筒全景夜视仪"),"quad display");
+        Check(Display.Frame(Phase.Lowering,.4,98,15,false).Split('●').Length==25,"four fallback apertures");
+        var g = new Cycle(120,60);
+        Check(g.Toggle(0),"start");
+        Check(!g.Toggle(.22) && !g.Powered(.22),"bounce");
+        g.Advance(Cycle.Contact+.02);
+        Check(g.Powered(Cycle.Contact+.02),"power on");
+        g.Advance(2.5);
+        Check(g.Mode==Phase.Active && g.Percent==99,"battery");
+        Check(g.Toggle(2.6) && !g.Toggle(2.7),"off");
+        g.Advance(2.81);
+        Check(!g.Powered(2.81),"power off");
+        g.Advance(2.6+Cycle.RaiseTime+.1);
+        Check(g.Mode==Phase.Afterglow,"end card");
+        g.Advance(5.7);
+        Check(g.Mode==Phase.Stowed && g.Percent==100,"recharge");
+        foreach(int hz in new[]{15,30,60,144}) {
+            g=new Cycle(10,5);g.Toggle(1);
+            for(int i=1;i<=hz*14;i++)g.Advance(1+i/(double)hz);
+            Check(g.Empty && g.Mode==Phase.Stowed && Math.Abs(g.Cell-(14-10-Cycle.Contact-Cycle.EndTime)/5)<.015,"auto off "+hz);
+            g=new Cycle(10,5);g.Toggle(0);g.Advance(11);
+            Check(g.Empty && g.Mode==Phase.Raising && !g.Powered(11),"auto after lag");
+            double stowed=11+Cycle.EndTime;
+            Check(!g.Toggle(stowed+.3) && g.Toggle(stowed+.51),"reserve");
+        }
+        // A warm cache must never carry the last amber bar into automatic stow.
+        for (int pct=100;pct>=0;pct--) {
+            var hud=Display.Frame(Phase.Active,0,pct,35,pct==0);
+            var gauge=new Canvas();
+            if(pct>0)gauge.Bar(1027,69,12*Math.Ceiling(pct/12.5),4,pct<=15?"FFBE72FF":"E1FFECFF");
+            Check(pct==0 ? !hud.Contains("<mark=#FFBE72FF") : hud.Contains(gauge.ToString().Split('\n')[1].Replace("<align=center>","")),"battery "+pct);
+            Check(hud.Contains("低电量")== (pct<=15),"amber "+pct);
+            var small=Display.Wire(Phase.Active,0,pct,315,pct==0);
+            int budget=Encoding.UTF8.GetByteCount(small);
+            if(small.Contains("{"))foreach(var part in Display.Parts)budget+=3+Encoding.UTF8.GetByteCount(part);
+            Check(budget<=1050,"active HUD and argument budget "+pct);
+            Check(string.Format(CultureInfo.InvariantCulture,small,(object[])Display.Parts)==
+                Display.Frame(Phase.Active,0,pct,315,pct==0),"active HUD expansion "+pct);
+        }
+        var boot=new System.Collections.Generic.HashSet<int>();
+        var end=new System.Collections.Generic.HashSet<int>();
+        for(int ms=0;ms<1060;ms++){
+            end.Add(Display.Step(Phase.Afterglow,.79+ms*.001));
+            if(ms>=760)continue;
+            double t=.60+ms*.001;
+            boot.Add(Display.Step(Phase.Lowering,t));
+            string wire=Display.Wire(Phase.Lowering,t,87,265,false);
+            Check(wire.Contains("光学自检") && !wire.Contains("电池") && Encoding.UTF8.GetByteCount(wire)<720,
+                "self test is a standalone compact frame");
+        }
+        Check(boot.Count==5 && end.Count==3,"HUD transition budgets");
+        foreach(int hz in new[]{15,30,60,144}){
+            var rate=new StreamBudget();
+            int nodes=0;
+            rate.Take(0,0);
+            for(int i=1;i<=hz*10;i++){
+                int sent=StreamBudget.Batch*rate.Take((double)i/hz,StreamBudget.DefaultRate);
+                nodes+=sent;
+                Check(sent<=54 && nodes<=1280.0*i/hz+1e-7,"global node budget "+hz);
+            }
+            if(hz>=30)Check(nodes>=12792,"preparation throughput "+hz);
+            Check(rate.Take(45,StreamBudget.DefaultRate)*StreamBudget.Batch<=54,"server hitch cannot bank unlimited credit");
+            Check(rate.Take(45,StreamBudget.UrgentRate)==0,"no second grant in same frame");
+            rate.Reset();
+            Check(rate.Take(80,StreamBudget.DefaultRate)==3,"fresh stream starts small");
+            Check(StreamBudget.Batch*StreamBudget.MaxPerPlayer==24 && 48%StreamBudget.Batch==0 &&
+                204%StreamBudget.Batch==0,"batch respects existing core and individual budgets");
+        }
+        foreach(var phase in new[]{Phase.Active,Phase.Lowering,Phase.Raising,Phase.Afterglow}) {
+            for(int i=0;i<240;i++) {
+                double f=i/240.0;
+                double t=phase==Phase.Lowering?1.36*f:phase==Phase.Raising?.79*f:phase==Phase.Afterglow?.79+1.06*f:2;
+                string str=Display.Frame(phase,t,i%101,(i*17)%360,i%2==0);
+                string encoded=Display.Wire(phase,t,i%101,(i*17)%360,i%2==0);
+                Check(Encoding.UTF8.GetByteCount(encoded)<2600,"encoded frame budget");
+                Check(string.Format(CultureInfo.InvariantCulture,encoded,(object[])Display.Parts)==str,"parameter expansion");
+                Check(str.IndexOf('~')<0 && str.IndexOf('^')<0,"unresolved slot");
+                int size=Encoding.UTF8.GetByteCount(str);
+                Check(size<32000 && !str.Contains("NaN") && !str.Contains("Infinity") && !str.Contains(","),"layout");
+                Check(str.Split(new[]{"<mark="},StringSplitOptions.None).Length==str.Split(new[]{"</mark>"},StringSplitOptions.None).Length,"unclosed");
+                largest=Math.Max(largest,size);
+            }
+        }
+        Console.WriteLine("Passed {0} assertions. Max frame {1} UTF-8 bytes. Steady frame {2}.",total,largest,
+            Encoding.UTF8.GetByteCount(Display.Frame(Phase.Active,4,100,215,false)));
+    }
+}

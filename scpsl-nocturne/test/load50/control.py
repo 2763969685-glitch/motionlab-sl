@@ -1,0 +1,26 @@
+"""Build a namespaced control from a source checkout. For the local paired benchmark only."""
+import subprocess as sp
+from pathlib import Path
+import os
+root=Path(__file__).resolve().parents[2]
+folder=root/'work/controlSrc'
+revision='3417ebe7aab6271ce4f63b870535b84d8b30498a'
+def read(f):
+    saved=root/'test/load50/baseline'
+    if saved.exists():
+        return (saved/f if (saved/f).exists() else root/f).read_bytes()
+    return sp.check_output(['git','show',revision+':'+f],cwd=root)
+for x in ('src','assets'):
+    (folder/x).mkdir(parents=True,exist_ok=True)
+for n in ('on','off'):
+    f='assets/'+n+'.bin'
+    (folder/f).write_bytes(read(f))
+for p in (root/'src').glob('*.cs'):
+    f='src/'+p.name
+    src=read(f).decode('utf-8').replace('namespace Nocturne','namespace NocturneRef')
+    if p.name=='Plugin.cs':
+        src=src.replace('"Nocturne"','"NocturneRef"').replace('"nv"','"nvref"').replace('"nocturne"','"nvrefbench"').replace('742071','742072')
+    (folder/f).write_text(src,'utf-8')
+script=read('build.ps1').decode('utf-8').replace("Build-Library 'Nocturne'","Build-Library 'NocturneRef'")
+(folder/'build.ps1').write_text(script,'utf-8')
+sp.run(['pwsh','-NoProfile','-File',str(folder/'build.ps1')],cwd=folder,check=True)

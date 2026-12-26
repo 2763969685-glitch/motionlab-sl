@@ -1,0 +1,271 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CommandSystem;
+using LabApi.Events.Arguments.PlayerEvents;
+using LabApi.Events.Arguments.ServerEvents;
+using LabApi.Events.Handlers;
+using LabApi.Features.Wrappers;
+using LabApi.Loader.Features.Plugins;
+using MEC;
+using UnityEngine;
+using UserSettings.ServerSpecific;
+using Logger = LabApi.Features.Console.Logger;
+
+namespace Nocturne
+{
+    public sealed class Settings
+    {
+        public int BatterySeconds { get; set; } = 120;
+        public int RechargeSeconds { get; set; } = 60;
+        public byte Intensity { get; set; } = 25;
+        public float SoundVolume { get; set; } = .76f;
+        public bool ShowHud { get; set; } = true;
+        public bool UseModel { get; set; } = true;
+        public bool PreloadModel { get; set; } = true;
+        public int ModelNodesPerSecond { get; set; } = StreamBudget.DefaultRate;
+        public bool RequireFlashlight { get; set; } = false;
+    }
+
+    public sealed class NightPlugin : Plugin<Settings>
+    {
+        public override string Name => "Nocturne";
+        public override string Description => "四筒全景夜视仪 · 佩戴、夜视和收镜";
+        public override string Author => "Nocturne";
+        public override Version Version => new Version(1, 5, 0);
+        public override Version RequiredApiVersion => new Version(1, 1, 7);
+        public override string ConfigFileName => "Nocturne";
+        internal static NightPlugin Instance;
+        readonly Dictionary<Player, Goggles> devices = new Dictionary<Player, Goggles>();
+        readonly List<Goggles> snapshot = new List<Goggles>();
+        readonly Dictionary<Player,double> pending = new Dictionary<Player,double>();
+        readonly List<Player> due = new List<Player>();
+        readonly List<Goggles> urgent = new List<Goggles>(), background = new List<Goggles>();
+        readonly StreamBudget bandwidth = new StreamBudget();
+        int front, back;
+        double checkPending;
+        bool refreshActive;
+        Sound sound;
+        CoroutineHandle? loop;
+        SSKeybindSetting key;
+        internal Settings Options { get; private set; }
+
+        public override void Enable()
+        {
+            Options = Config ?? new Settings();
+            Options.ModelNodesPerSecond=Mathf.Clamp(Options.ModelNodesPerSecond,256,2400);
+            Options.BatterySeconds = Mathf.Clamp(Options.BatterySeconds, 10, 3600);
+            Options.RechargeSeconds = Mathf.Clamp(Options.RechargeSeconds, 5, 3600);
+            Options.Intensity = (byte)Math.Max(1, (int)Options.Intensity);
+            Options.SoundVolume = float.IsNaN(Options.SoundVolume) ? 0 : Mathf.Clamp01(Options.SoundVolume);
+            sound = new Sound();
+            Instance = this;
+            PlayerEvents.Left += Left;
+            PlayerEvents.Death += Died;
+            PlayerEvents.ChangedRole += Switched;
+            ServerEvents.RoundRestarted += Reset;
+            ServerEvents.WaitingForPlayers += Reset;
+            ServerEvents.RoundEnded += Ended;
+            var all = ServerSpecificSettingsSync.DefinedSettings ?? Array.Empty<ServerSpecificSettingBase>();
+            int id = 742071;
+            while (all.Any(s => s != null && s.SettingId == id)) id++;
+            key = new SSKeybindSetting(id, "夜视仪  /  佩戴 · 摘下", KeyCode.H, true, false,
+                (Options.RequireFlashlight ? "人类携带手电筒时可用。" : "人类可使用。") +
+                "收起后自动充电，也可在客户端控制台输入 .nv。", 1);
+            ServerSpecificSettingsSync.DefinedSettings = all.Concat(new[]{ key }).ToArray();
+            ServerSpecificSettingsSync.ServerOnSettingValueReceived += Input;
+            if (Mirror.NetworkServer.active) ServerSpecificSettingsSync.SendToAll();
+            foreach(var p in Player.ReadyList) if(Eligible(p))Prepare(p);
+        }
+        public override void Disable()
+        {
+            Instance = null;
+            ServerSpecificSettingsSync.ServerOnSettingValueReceived -= Input;
+            PlayerEvents.Left -= Left;
+            PlayerEvents.Death -= Died;
+            PlayerEvents.ChangedRole -= Switched;
+            ServerEvents.RoundRestarted -= Reset;
+            ServerEvents.WaitingForPlayers -= Reset;
+            ServerEvents.RoundEnded -= Ended;
+            Reset();
+            Display.Clear();
+            var all = ServerSpecificSettingsSync.DefinedSettings;
+            if (all != null && key != null) {
+                ServerSpecificSettingsSync.DefinedSettings = all.Where(s => !ReferenceEquals(s, key)).ToArray();
+                if (Mirror.NetworkServer.active) ServerSpecificSettingsSync.SendToAll();
+            }
+            key = null;
+        }
+        void Reset()
+        {
+            if (loop.HasValue) Timing.KillCoroutines(loop.Value);
+            loop = null;
+            foreach (var pair in devices) pair.Value.Close(true);
+            devices.Clear();
+            snapshot.Clear();
+            pending.Clear();due.Clear();urgent.Clear();background.Clear();
+            bandwidth.Reset();front=back=0;checkPending=0;
+            refreshActive = false;
+            sound?.Stop();
+            OpticalRig.Reset();
+        }
+        void Ended(RoundEndedEventArgs e) => Reset();
+        void Left(PlayerLeftEventArgs e) => Forget(e.Player, false);
+        void Died(PlayerDeathEventArgs e) => Forget(e.Player, false);
+        void Switched(PlayerChangedRoleEventArgs e)
+        {
+            Forget(e.Player, false);
+            Prepare(e.Player);
+        }
+        void Wake(){
+            refreshActive=true;
+            if(!loop.HasValue)loop=Timing.RunCoroutine(Tick());
+        }
+        void Prepare(Player p)
+        {
+            if(!Options.ShowHud || !Options.UseModel || !Options.PreloadModel || p==null ||
+                p.IsDummy || p.IsHost)return;
+            // Allow role, inventory and the game's own spawn stream to settle.
+            pending[p]=Time.realtimeSinceStartup+3.0;
+            Wake();
+        }
+        void StartDue(double now)
+        {
+            if(pending.Count==0 || now<checkPending)return;
+            checkPending=now+.12;
+            due.Clear();
+            foreach(var item in pending)if(item.Value<=now)due.Add(item.Key);
+            foreach(var p in due){
+                pending.Remove(p);
+                try{
+                    if(Eligible(p) && Equipped(p) && !devices.ContainsKey(p)){
+                        devices.Add(p,new Goggles(p,this,sound));
+                        refreshActive=true;
+                    }
+                }catch(Exception ex){Logger.Warn("[Nocturne] Skipping model preload: "+ex.Message);}
+            }
+            due.Clear();
+        }
+        void Forget(Player p, bool restore)
+        {
+            if(p!=null)pending.Remove(p);
+            if (p == null || !devices.TryGetValue(p, out var device)) return;
+            devices.Remove(p);
+            refreshActive = true;
+            device.Close(restore);
+        }
+        void Input(ReferenceHub hub, ServerSpecificSettingBase setting)
+        {
+            if (setting is SSKeybindSetting k && key != null && k.SettingId == key.SettingId && k.SyncIsPressed)
+                TryUse(Player.Get(hub), out _);
+        }
+        internal static bool Eligible(Player p) => p != null && p.IsReady && !p.IsHost && !p.IsDummy && p.IsAlive && p.IsHuman;
+        internal bool Equipped(Player p) => !Options.RequireFlashlight || p.Items.Any(item => item.Type == ItemType.Flashlight);
+        internal bool TryUse(Player p, out string reply)
+        {
+            reply = "只有存活的人类角色能使用夜视仪。";
+            if (!Eligible(p)) return false;
+            try {
+                if (!Equipped(p)) {
+                    reply = "携带手电筒才能使用夜视仪。";
+                    p.SendHint(reply, 1.6f);
+                    return false;
+                }
+                if (!devices.TryGetValue(p, out var device)) {
+                    pending.Remove(p);
+                    device = new Goggles(p, this, sound);
+                    devices.Add(p, device);
+                }
+                bool changed = device.Toggle(Time.realtimeSinceStartup, out reply);
+                if (changed) Wake();
+                return changed;
+            }
+            catch (Exception e) {
+                Forget(p, true);
+                Logger.Error("[Nocturne] Input failed: " + e);
+                reply = "夜视仪暂不可用。";
+                return false;
+            }
+        }
+        // Do not let simultaneous first presses each claim a private burst.
+        // A complete pass distributes one batch per player, rotating the start
+        // point when the server quota ends in the middle of a pass.
+        void Stream(double now)
+        {
+            urgent.Clear();background.Clear();
+            foreach(var g in snapshot) {
+                if(!g.CanStream || !g.ValidOwner)continue;
+                if(g.Urgent(now))urgent.Add(g);
+                else background.Add(g);
+            }
+            bool hot=urgent.Count>0;
+            var queue=hot?urgent:background;
+            int credits=bandwidth.Take(now,hot?StreamBudget.UrgentRate:Options.ModelNodesPerSecond);
+            if(queue.Count==0)return;
+            int cursor=(hot?front:back)%queue.Count;
+            int limit=Math.Min(credits,queue.Count*3);
+            for(int i=0;i<limit;i++){
+                var g=queue[cursor];
+                cursor=(cursor+1)%queue.Count;
+                try {
+                    if(!g.StreamBatch() || !g.NeedsModel)refreshActive=true;
+                }catch(Exception ex){
+                    Logger.Warn("[Nocturne] Stream error: "+ex.Message);
+                    Forget(g.Owner,true);
+                }
+            }
+            if(hot)front=cursor;
+            else back=cursor;
+        }
+        IEnumerator<float> Tick()
+        {
+            while (true) {
+                yield return Timing.WaitForOneFrame;
+                double now = Time.realtimeSinceStartup;
+                StartDue(now);
+                if (refreshActive) {
+                    refreshActive = false;
+                    snapshot.Clear();
+                    foreach (var pair in devices)
+                        if (!pair.Value.Stowed || pair.Value.NeedsModel) snapshot.Add(pair.Value);
+                }
+                if (snapshot.Count == 0) {
+                    if(pending.Count==0)break;
+                    continue;
+                }
+                Stream(now);
+                foreach (var device in snapshot) {
+                    try {
+                        if(device.Stowed){
+                            if(!device.ValidOwner)Forget(device.Owner,false);
+                            else if(!device.NeedsModel)refreshActive=true;
+                            continue;
+                        }
+                        if (!device.Update(now)) Forget(device.Owner, true);
+                        else if (device.Stowed) refreshActive = true;
+                    }
+                    catch (Exception e) {
+                        Forget(device.Owner, true);
+                        Logger.Error("[Nocturne] Equipment reset: " + e);
+                    }
+                }
+            }
+            bandwidth.Reset();urgent.Clear();background.Clear();
+            loop = null;
+        }
+    }
+
+    [CommandHandler(typeof(ClientCommandHandler))]
+    public sealed class NightCommand : ICommand
+    {
+        public string Command => "nv";
+        public string[] Aliases => new[] { "nocturne" };
+        public string Description => "佩戴或摘下夜视仪";
+        public bool Execute(ArraySegment<string> args, ICommandSender sender, out string response)
+        {
+            response = "用法 .nv";
+            return args.Count == 0 && NightPlugin.Instance != null &&
+                NightPlugin.Instance.TryUse(Player.Get(sender), out response);
+        }
+    }
+}
