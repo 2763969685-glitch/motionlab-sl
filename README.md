@@ -4,7 +4,7 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
-[**四筒夜视仪 Nocturne 与 Vesper 1.9.0**](scpsl-nocturne/) · [Nocturne.dll](scpsl-nocturne/release/Nocturne.dll) · [Vesper.dll](scpsl-nocturne/release/Vesper.dll) · [换镜录像](scpsl-nocturne/release/H-J-H.mp4) · [50 人实测](scpsl-nocturne/benchmark/1.9.0/RESULTS.md)
+[**四筒夜视仪 Nocturne 与 Vesper 1.10.1**](scpsl-nocturne/) · [Nocturne.dll](scpsl-nocturne/release/Nocturne.dll) · [Vesper.dll](scpsl-nocturne/release/Vesper.dll) · [换镜录像](scpsl-nocturne/release/Optics-50.mp4) · [50 人实测](scpsl-nocturne/benchmark/1.10.1/COMPARE.md)
 
 [**余像 Afterimage 1.2.1**](scpsl-afterimage/) · 九尾狐与混沌入场字幕、金色徽标 · [SL 14.2.9 插件](scpsl-afterimage/release/Afterimage.dll) · [金色实录](scpsl-afterimage/release/Afterimage-Gold-SL.mp4) · [蓝绿实录](scpsl-afterimage/release/Afterimage-SL.mp4) · [40 人发包与带宽实测](scpsl-afterimage/benchmark/1.2.1/)
 

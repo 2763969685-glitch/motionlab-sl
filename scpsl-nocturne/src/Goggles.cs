@@ -34,6 +34,30 @@ namespace Nocturne
             new AnimationCurveHintParameter(origin,ink,"X2",true),
             new AnimationCurveHintParameter(origin,progress,"00",true)
         };
+        static readonly AnimationCurve cutTint=Smooth(.22f,39.78f,0);
+        static readonly AnimationCurve cutLine=Smooth(.175f,67.6f,234.6f);
+        static AnimationCurve Envelope(float start,float mid,float end) => new AnimationCurve(
+            new Keyframe(0,start),new Keyframe(.18f,mid),new Keyframe(.72f,mid),new Keyframe(1.06f,end));
+        static readonly AnimationCurve cardInk=Envelope(40,255,0), cardTint=Envelope(22,143,0);
+        // The two bars use different font scales. Interpolate their advances
+        // in em on the client; their centers remain fixed throughout the fade.
+        static readonly AnimationCurve cardLeft=Envelope(-.785f,-5.02f,-.65f);
+        static AnimationCurve Width(float scale) => Envelope(
+            1.57f/scale-.427f,10.04f/scale-.427f,1.30f/scale-.427f);
+        static readonly AnimationCurve panel=Width(2.13f), stripe=Width(.07f);
+        static HintParameter Alpha(double t,AnimationCurve value) =>
+            new AnimationCurveHintParameter(t,value,"X2",true);
+        static HintParameter Span(double t,AnimationCurve value) =>
+            new AnimationCurveHintParameter(t,value,"0.##",false);
+        void SendEnd(double elapsed)
+        {
+            double t=Mirror.NetworkTime.time-elapsed;
+            Owner.SendHint(Display.EndCard(cycle.Empty,cycle.Percent),new HintParameter[]{
+                Alpha(t,cardInk),Alpha(t,cardTint),Span(t,cardLeft),Span(t,panel),Span(t,stripe)
+            },null,FrameLifetime);
+            Remember(FrameLifetime);
+            lastStep=63;
+        }
         readonly HintParameter[] meter=new HintParameter[MeterTokens.Length+1];
         readonly Cycle cycle;
         readonly Sound sound;
@@ -50,20 +74,23 @@ namespace Nocturne
         public bool ValidOwner => NightPlugin.Eligible(Owner) && Owner.RoleBase==role;
         public bool CanStream => NeedsModel && rig.Parked;
         public bool Urgent(double now) => CanStream && cycle.Mode==Phase.Lowering &&
-            (rig.NeedsCore || cycle.Elapsed(now)<(crowded?StreamBudget.FinishCore:.34));
-        public bool HoldDetails(double now) => crowded && (cycle.Mode==Phase.Lowering ||
+            (rig.NeedsCore || (!crowded && cycle.Elapsed(now)<.34));
+        public bool Crowded => crowded;
+        public bool HoldDetails(double now) =>
+            Waiting ? now-waitStart<StreamBudget.WaitForLift :
+            crowded && (cycle.Mode==Phase.Lowering ||
             (cycle.Mode==Phase.Active && cycle.Elapsed(now)<StreamBudget.ResumeDetails));
         public bool CheckingMeter(double now) => cycle.Mode==Phase.Active && now>=due && now>=nextCheck;
         public bool StreamBatch(int count) => rig.SendBatch(count);
         public bool JustToggled {get;private set;}
-        bool crowded,stagger;
-        double scanDelay;
+        bool crowded;
+        double scanDelay, switchOffset, waitStart;
         public void AssignSlot(int index,int count,int cold)
         {
             JustToggled=false;
             crowded=cold>=StreamBudget.Crowd && NeedsModel;
             double slot=StreamBudget.Slot(index,count);
-            stagger=count>StreamBudget.SwitchLimit;
+            switchOffset=StreamBudget.SwitchOffset(index,count);
             scanDelay=count<12 ? 0 : .05+.044*slot;
         }
         Phase last = Phase.Stowed;
@@ -118,6 +145,7 @@ namespace Nocturne
                     if(result==2)return false;
                     if(result==1){
                         Waiting=true;
+                        waitStart=now;
                         nextCheck=0;
                         reply="正在换用 "+Variant.Title+"。";
                         return true;
@@ -143,7 +171,7 @@ namespace Nocturne
             return true;
         }
 
-        public bool Update(double now,ref int switches)
+        public bool Update(double now)
         {
             if (now < nextCheck) return true;
             if (!ValidOwner) return false;
@@ -169,15 +197,14 @@ namespace Nocturne
                 return true;
             }
             double sec = cycle.Elapsed(now);
-            bool spread=stagger && !cycle.Empty && (state==Phase.Lowering || state==Phase.Raising);
+            bool spread=switchOffset!=0 && !cycle.Empty && (state==Phase.Lowering || state==Phase.Raising);
             double edge=state==Phase.Lowering ? Cycle.Contact : Cycle.Cut;
             bool power=cycle.Powered(now);
             if(spread) {
                 // Latch completed switches even when the next frame is shorter.
                 bool target=state==Phase.Lowering;
                 power=lit;
-                if(lit!=target && sec>=edge-Math.Min(.052,1.5*Time.unscaledDeltaTime+.006) &&
-                    StreamBudget.ClaimSwitch(ref switches,sec,edge)) power=target;
+                if(lit!=target && sec>=edge+switchOffset)power=target;
             }
             if (power && !lit) {
                 if (!boost.Begin(Owner, options.Intensity)) return false;
@@ -200,8 +227,19 @@ namespace Nocturne
                         SendSweep(sec);
                     return true;
                 }
-                if(state==Phase.Raising && sec>=.15) {
-                    Hide();
+                if(state==Phase.Raising) {
+                    if(sec>=.15)Hide();
+                    else if(lastStep<0 && sec>=scanDelay*.51){
+                        double t=Mirror.NetworkTime.time-sec;
+                        Owner.SendHint(Display.Cut,new HintParameter[]{Alpha(t,cutTint),Alpha(t,cutLine)},null,FrameLifetime);
+                        Remember(FrameLifetime);
+                        lastStep=29;
+                    }
+                    return true;
+                }
+                if(state==Phase.Afterglow){
+                    double elapsed=sec-Cycle.RaiseTime;
+                    if(lastStep<0 && elapsed>=scanDelay)SendEnd(elapsed);
                     return true;
                 }
             }
@@ -246,7 +284,7 @@ namespace Nocturne
             if(steady) {
                 lastDegrees=degrees;
                 lastLevel=level;
-                refresh=now+4.8;
+                refresh=now+5.55;
                 due=now+displayInterval;
             }
             return true;

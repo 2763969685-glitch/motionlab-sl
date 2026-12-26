@@ -1,0 +1,2 @@
+cores,ticks,recognized,cpuTicks,cpuSpan,tx,rx,packets,received,loss,spawns,sbytes,poses,pbytes,hints,hbytes,audio,abytes,triggers,moved,gc,seconds,mbps,pps,cpuPct,cpuPeak1s,rssMiB,privateMiB
+32,178054032,0,203437500,178244385,3538098,414913,28855,29817,0,0,0,0,0,0,0,0,0,0,0,3,17.8054032,1.5896738581016798,1620.5754891301758,3.56668844014357,5.144110729428394,625.72265625,1683.3203125

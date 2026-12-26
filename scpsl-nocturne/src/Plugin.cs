@@ -32,7 +32,7 @@ namespace Nocturne
         public override string Name => Variant.Name;
         public override string Description => Variant.Description;
         public override string Author => "Nocturne";
-        public override Version Version => new Version(1, 9, 0);
+        public override Version Version => new Version(1, 10, 1);
         public override Version RequiredApiVersion => new Version(1, 1, 7);
         public override string ConfigFileName => Variant.Name;
         internal static NightPlugin Instance;
@@ -243,26 +243,37 @@ namespace Nocturne
                 if(g.CanStream)cold++;
             }
             urgent.Clear();background.Clear();
-            bool hold=false;
+            bool hold=false, handoff=false, mass=false;
             foreach(var g in snapshot) {
                 if(g.JustToggled)g.AssignSlot(index++,n,cold);
                 if(!g.CanStream || !g.ValidOwner)continue;
-                if(g.Urgent(now))urgent.Add(g);
+                if(g.Urgent(now)) {
+                    urgent.Add(g);
+                    mass |= g.Crowded;
+                }
                 else if(g.HoldDetails(now))hold=true;
-                else if(!g.CheckingMeter(now))background.Add(g);
+                else if(!g.CheckingMeter(now)){
+                    background.Add(g);
+                    handoff |= g.Waiting;
+                }
             }
             bool hot=urgent.Count>0;
-            bool busy=urgent.Count>=StreamBudget.Crowd;
-            int batch=busy?StreamBudget.BusyBatch:StreamBudget.Batch;
+            bool busy=mass || urgent.Count>=StreamBudget.Crowd;
             var queue=hot?urgent:background;
-            int credits=bandwidth.Take(now,busy?StreamBudget.BusyRate:hot?StreamBudget.UrgentRate:Options.ModelNodesPerSecond,batch);
+            int batch=StreamBudget.BatchSize(busy,handoff && !hot,queue.Count);
+            // After the outgoing power cut, use the rest of its lift for
+            // the next lens. A blocked queue never accumulates credit.
+            int rate=busy?StreamBudget.BusyRate:hot?StreamBudget.UrgentRate:
+                handoff?Math.Max(Options.ModelNodesPerSecond,StreamBudget.HandoffRate):Options.ModelNodesPerSecond;
+            int credits=bandwidth.Take(now,rate,batch);
             if(queue.Count==0 || (!hot && hold))return;
             int cursor=(hot?front:back)%queue.Count;
-            int limit=Math.Min(credits,queue.Count*StreamBudget.MaxPerPlayer);
+            int limit=Math.Min(credits,queue.Count*(StreamBudget.MaxNodesPerTick/batch));
             for(int i=0;i<limit;i++){
                 var g=queue[cursor];
                 cursor=(cursor+1)%queue.Count;
                 try {
+                    if(busy && !g.Urgent(now))continue;
                     if(!g.StreamBatch(batch) || !g.NeedsModel)refreshActive=true;
                 }catch(Exception ex){
                     Logger.Warn("["+Variant.Name+"] Stream error: "+ex.Message);
@@ -289,7 +300,6 @@ namespace Nocturne
                     continue;
                 }
                 Stream(now);
-                int switches=0;
                 foreach (var device in snapshot) {
                     try {
                         if(device.Stowed){
@@ -297,7 +307,7 @@ namespace Nocturne
                             else if(!device.NeedsModel)refreshActive=true;
                             continue;
                         }
-                        if (!device.Update(now,ref switches)) Forget(device.Owner, true);
+                        if (!device.Update(now)) Forget(device.Owner, true);
                         else if (device.Stowed) refreshActive = true;
                     }
                     catch (Exception e) {

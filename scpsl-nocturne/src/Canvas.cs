@@ -26,7 +26,7 @@ namespace Nocturne
             s.Append("<align=").Append(a).Append('>');
             alignment = a;
         }
-        public void Bar(double x, double y, double w, double h, string color, string offset=null)
+        public void Bar(double x, double y, double w, double h, string color, string offset=null, string start=null, string extent=null)
         {
             if (h < .65 || w < 1 || y+h < 0 || y>720 || x+w < -185 || x>1465) return;
             // Centered rows end with a zero-advance marker. This gives a
@@ -37,9 +37,9 @@ namespace Nocturne
             if (width < -.15) return;
             Align("center");
             s.Append("<voffset=").Append(offset ?? N((Origin-y-h*.5-8.02*scale)/Em)).Append("em>");
-            s.Append("<pos=").Append(N((x-640)/Em)).Append("em>");
+            s.Append("<pos=").Append(start ?? N((x-640)/Em)).Append("em>");
             s.Append("<size=").Append(size).Append("%><alpha=#FF><mark=#").Append(color)
-             .Append("><alpha=#00>.<space=").Append(N(width)).Append("em>.</mark>");
+             .Append("><alpha=#00>.<space=").Append(extent ?? N(width)).Append("em>.</mark>");
             s.Append("</size><pos=0><size=1%>.</size>\n");
         }
         public void Glass(string color)

@@ -231,9 +231,7 @@ namespace Nocturne
                     double length=down?Cycle.Contact+.06-contactStart:Cycle.RaiseTime-.17;
                     if(elapsed<0)return true;
                     if(elapsed<length){
-                        int index=(int)(elapsed*30);
-                        if(index==sample)return true;
-                        sample=index;
+                        if(!StreamBudget.NextPose(elapsed,ref sample))return true;
                         float t=Mathf.Clamp01((float)(elapsed/length));
                         // Rotate the entire instrument about the helmet, including
                         // its translation. Negative pitch brings the objectives up.

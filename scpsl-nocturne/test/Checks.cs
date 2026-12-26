@@ -126,8 +126,25 @@ static class Checks {
             Check(rate.Take(45,StreamBudget.UrgentRate)==0,"no second grant in same frame");
             rate.Reset();
             Check(rate.Take(80,StreamBudget.DefaultRate)==3,"fresh stream starts small");
-            Check(StreamBudget.Batch*StreamBudget.MaxPerPlayer==24 && 48%StreamBudget.Batch==0 &&
+            Check(StreamBudget.MaxNodesPerTick==24 && 48%StreamBudget.Batch==0 &&
                 204%StreamBudget.Batch==0,"batch respects existing core and individual budgets");
+        }
+        foreach(int hz in new[]{30,45,60,90,120,144}){
+            int grant=StreamBudget.BatchSize(false,true,50);
+            Check(grant==4 && StreamBudget.MaxNodesPerTick%grant==0,"handoff packing");
+            Check(StreamBudget.BatchSize(true,false,50)==4 && StreamBudget.BatchSize(false,false,50)==4 &&
+                StreamBudget.BatchSize(false,false,1)==6,"background batch selection");
+            var lift=new StreamBudget();
+            int cursor=0;
+            var sent=new int[50];
+            for(int i=0;i<hz*Cycle.RaiseTime;i++){
+                double t=i/(double)hz;
+                int groups=lift.Take(t,t<StreamBudget.WaitForLift?StreamBudget.DefaultRate:StreamBudget.HandoffRate,grant);
+                if(t<StreamBudget.WaitForLift)continue;
+                Check(groups<=50,"at most one grant per wearer on lift");
+                while(groups-->0)sent[cursor++%50]+=grant;
+            }
+            foreach(int n in sent)Check(n>=44 && n<=52,"queued core before next swing");
         }
         for(int i=0;i<50;i++){
             double slot=StreamBudget.Slot(i,50);
@@ -139,25 +156,41 @@ static class Checks {
         }
         foreach(int hz in new[]{30,45,60,90,120,144}){
             foreach(double edge in new[]{Cycle.Contact,Cycle.Cut}){
-                int left=50;
-                for(int frame=0;frame<4;frame++){
-                    int used=0;
-                    double t=edge-Math.Min(.052,1.5/hz+.006)+frame/(double)hz;
-                    while(left>0 && StreamBudget.ClaimSwitch(ref used,t,edge))left--;
-                    Check(used==(frame==3 ? 11 : 13),"replication batch limit");
+                var bins=new int[hz+2];
+                for(int i=0;i<50;i++){
+                    double offset=StreamBudget.SwitchOffset(i,50);
+                    Check(offset>-.096 && offset<.072,"bounded power handoff");
+                    Check(StreamBudget.SwitchOffset(i%13,13)==0,"small groups unchanged");
+                    bins[(int)Math.Ceiling((edge+offset)*hz)]++;
                 }
-                int full=StreamBudget.SwitchLimit;
-                Check(StreamBudget.ClaimSwitch(ref full,edge+.063,edge),"switch drains on hitch");
+                int totalSwitches=0;
+                foreach(int n in bins){
+                    Check(n<=Math.Ceiling(50/(hz*.168)),"bounded replication per tick");
+                    totalSwitches+=n;
+                }
+                Check(totalSwitches==50,"switch cohort");
             }
             var rate=new StreamBudget();
             int count=0;
-            // Stream() makes its first grant on the activation tick.
-            for(int i=0;i/(double)hz<StreamBudget.FinishCore;i++){
+            for(int i=0;i/(double)hz<.46;i++){
                 int grants=rate.Take(i/(double)hz,StreamBudget.BusyRate,StreamBudget.BusyBatch);
-                Check(grants*StreamBudget.BusyBatch<=245,"busy rate cap");
+                Check(grants*StreamBudget.BusyBatch<=224,"busy rate cap");
                 count+=grants;
             }
-            Check(count/50*StreamBudget.BusyBatch>=48,"all players ready before visible swing");
+            Check(count/50*StreamBudget.BusyBatch>=48,"full 50-player core budget");
+            int pose=-1,poses=0;
+            for(int i=0;i<hz;i++){
+                double sec=(i+(i%2==1 ? -.04 : 0))/hz;
+                if(StreamBudget.NextPose(sec,ref pose))poses++;
+                Check(!StreamBudget.NextPose(sec,ref pose),"duplicate pose");
+            }
+            Check(poses==30,"stable pose count under jitter "+hz);
+            Check(StreamBudget.NextPose(1.3,ref pose) && pose==39,"skip expired frames");
+        }
+        foreach(bool empty in new[]{true,false}){
+            var card=string.Format(CultureInfo.InvariantCulture,Display.EndCard(empty,73),"FF","8F","-5.02","4.28","143");
+            Check(!card.Contains("{") && card.Contains("73%") && card.Contains("<pos=-5.02em>") &&
+                card.Contains("<space=143em>") && card.Contains(empty?"自动收起":Variant.End),"client end card");
         }
         foreach(var phase in new[]{Phase.Active,Phase.Lowering,Phase.Raising,Phase.Afterglow}) {
             for(int i=0;i<240;i++) {

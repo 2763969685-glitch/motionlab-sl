@@ -8,25 +8,44 @@ namespace Nocturne
         // Six common spawns leave room for the game's own update in a
         // small datagram. Both the 48-node core and 204-node rig divide evenly.
         public const int Batch=6;
-        public const int MaxPerPlayer=24/Batch;
+        public const int MaxNodesPerTick=24;
         public const int DefaultRate=1280;
         public const int UrgentRate=7600;
-        // Up to 50 first-time users, each with the original 48-node core.
-        // Keep space for Opus and player state alongside each five-node grant.
-        public const int BusyBatch=5;
-        public const int BusyRate=6000;
-        public const double FinishCore=.422;
+        // Keep a cold grant below 600 bytes on the common primitive path.
+        // Only the 48-node core is urgent. Never send accessory batches
+        // against the first boot scan or the outgoing device's power cut.
+        public const int BusyBatch=4;
+        public const int BusyRate=5550;
+        public const int HandoffRate=3410;
+        public const double WaitForLift=.335;
         public const double ResumeDetails=1.90;
         public const int Crowd=36;
-        public const int SwitchLimit=13;
-        // Native night vision is replicated to other players too. Let a
-        // late tick drain the queue instead of holding any effect indefinitely.
-        public static bool ClaimSwitch(ref int used,double elapsed,double edge)
+
+        // At a 1024-byte MTU, six spawns plus a pose, movement and
+        // audio frequently force a second datagram. Keep the same total
+        // node rate but rotate smaller grants across more connections.
+        public static int BatchSize(bool busy,bool lifting,int count) =>
+            busy || lifting || count>=Crowd ? BusyBatch : Batch;
+
+        // Synchronize against the original clock, not a queue length. A late
+        // frame consumes all due slots, so stalls cannot postpone a switch.
+        public static double SwitchOffset(int index,int count) =>
+            count<14 ? 0 : -.096 + .168*(index+.5)/count;
+
+        // A 30 Hz server jitters around the boundary between two samples.
+        // Grant up to 5 ms of leeway to the next pose, never a second sample
+        // of the same slot, and skip elapsed slots after a genuine stall.
+        public static bool NextPose(double elapsed,ref int previous)
         {
-            if(used>=SwitchLimit && elapsed<edge+.061)return false;
-            used++;
+            int index=(int)(elapsed*30);
+            if(index<=previous){
+                if(elapsed*30+.15<previous+1)return false;
+                index=previous+1;
+            }
+            previous=index;
             return true;
         }
+
         double last=-1, fraction;
 
         public int Take(double now, int rate, int batch=Batch)

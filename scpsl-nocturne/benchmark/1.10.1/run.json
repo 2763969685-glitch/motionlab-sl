@@ -1,0 +1,48 @@
+{
+  "plugins": {
+    "Nocturne.dll": "8d0f736cd33e800eb10a349e7f0dc6a7484eaabc1aa55cc34f0cf1f837bcc8f4",
+    "Vesper.dll": "4e63aa242eca8de946bffca12b0d24bb8fff2d1fb32feeb2db0e5f7471340213"
+  },
+  "fixture": "5e06fd96108a14fa90804a23d2c0a10bbf638cdc2ca0b5a4ff9ffd43a1e2025d",
+  "mtu": 1024,
+  "clients": 1,
+  "protocolPeers": 49,
+  "preload": {
+    "start": 133,
+    "end": 614,
+    "seconds": 8.0857812,
+    "mbps": 4.653591170634199,
+    "pps": 4091.0085472013516,
+    "tx": 4703490,
+    "packets": 33079,
+    "rx": 734157,
+    "received": 25338,
+    "loss": 0,
+    "spawns": 10200,
+    "sbytes": 1365950,
+    "poses": 0,
+    "pbytes": 0,
+    "hints": 0,
+    "hbytes": 0,
+    "audio": 0,
+    "abytes": 0,
+    "mbps100": 5.547003386658883,
+    "pps100": 4940.847892891096,
+    "mbps250": 5.038947699260263,
+    "pps250": 4513.981989490749,
+    "mbps1000": 4.776760105112041,
+    "pps1000": 4253.254439750163
+  },
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "encoded": 7506,
+  "dropped": 0,
+  "duplicates": 9,
+  "keyTimes": [
+    1.5921051999986093,
+    4.68547729999861,
+    15.278923199998609,
+    18.88641929999861
+  ]
+}

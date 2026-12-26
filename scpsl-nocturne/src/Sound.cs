@@ -60,8 +60,13 @@ namespace Nocturne
                 // a trickle every simulation tick. Flush a partial tail too.
                 int clock = (int)((seconds + .052) * 100);
                 int due = clock>=packets.Length ? packets.Length : clock/4*4;
-                if(seconds<.16 && Time.unscaledDeltaTime<=.041f)
+                // Phase the burst by connection. Keep the same first audio
+                // block and every 10 ms frame, including the partial tail.
+                if(seconds<.24 && Time.unscaledDeltaTime<=.041f){
+                    int phase=p.ConnectionToClient.connectionId&3;
+                    due=Math.Min(packets.Length,clock-Math.Max(0,(clock+phase)%4));
                     due=Math.Min(cursor+(cursor==0 ? 4 : 5),due);
+                }
                 cursor = Math.Max(cursor, due - 9);
                 while (cursor < due) {
                     p.ConnectionToClient.Send(new AudioMessage(emitter.ControllerId, packets[cursor++], PacketSize),

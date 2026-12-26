@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace Nocturne
 {
@@ -98,17 +99,19 @@ namespace Nocturne
             "%><alpha=#FF><mark=#",
             "</size>\n<voffset=-1",
             "line-height"};
+        // Match the three outer rings before the generic offset. They are
+        // repeated even on the first and last partially visible frames.
         internal static readonly string[] Body = {
             "%>"+Variant.Face+"</size></color><pos=0><size=1%>.</size>\n<",
             "em>.</mark></size><pos=0><size=1%>.</size>\n",
             "em><size=",
-            "><voffset=",
             "em><pos=",
             "><alpha=#00>.<space=",
             "%><alpha=#FF><mark=#",
-            "voffset=",
-            "#"+Variant.Edge,
-            "#"+Variant.Rim};
+            "#15191B><voffset=",
+            "#"+Variant.Rim+"><voffset=",
+            "#090B11><voffset=",
+            "<voffset="};
         internal static string[] Dictionary(int step) => step==0 ? Parts :
             (step>=13 && step<=31 || step>=59) ? Scan : Body;
         static readonly string[] Tags = {"{0}","{1}","{2}","{3}","{4}","{5}","{6}","{7}","{8}","{9}"};
@@ -189,6 +192,28 @@ namespace Nocturne
             c.Glass(Variant.Field+"{0}");
             c.Bar(118,60,1044,2.5,Variant.Sweep+"{2}","{1}");
             c.Text(640,574,16,White+"{3}","光学自检   /   {4}%",true);
+            return c.ToString();
+        }
+        // One network-clock animation per phase. The server still has
+        // the static templates for clients using the flat fallback.
+        public static readonly string Cut=MakeCut();
+        static string MakeCut()
+        {
+            var c=new Canvas();
+            c.Glass(Variant.Field+"{0}");
+            c.Bar(175,357,930,5,"9CFFD5{1}");
+            return c.ToString();
+        }
+        static readonly string normal=MakeEnd(false), exhausted=MakeEnd(true);
+        public static string EndCard(bool empty,int pct) =>
+            (empty?exhausted:normal).Replace("~",pct.ToString(CultureInfo.InvariantCulture));
+        static string MakeEnd(bool empty)
+        {
+            var c=new Canvas();
+            c.Bar(524,532,232,57,"050F0F{1}",null,"{2}","{3}");
+            c.Bar(524,532,232,2,(empty?Amber:Mint)+"{0}",null,"{2}","{4}");
+            c.Text(640,552,19,(empty?Amber:"D8FBE4")+"{0}",empty?"电量耗尽  ·  自动收起":Variant.End,true);
+            c.Text(640,574,13,"D6FFDF{0}","剩余电量  ~%");
             return c.ToString();
         }
         static string Build(Phase mode,double t,int pct,bool empty)
