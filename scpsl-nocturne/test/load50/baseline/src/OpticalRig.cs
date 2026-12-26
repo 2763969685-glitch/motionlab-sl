@@ -35,11 +35,21 @@ namespace Nocturne
         int sample=-1;
         double contactStart=.14;
         bool moving;
+        byte smoothing;
+        readonly NetworkConnectionToClient initialConnection;
+        readonly GameObject parent;
         public bool Pending => !unavailable && loaded<Count;
         public bool NeedsCore => loaded==0 || loaded<coreCount;
         public bool Parked => !moving;
         readonly Player owner;
-        public OpticalRig(Player wearer) {owner=wearer;}
+        public bool Reusable => loaded>0 && !unavailable && !moving && pivot!=null && !pivot.IsDestroyed &&
+            parent!=null && parent==owner.GameObject && initialConnection!=null &&
+            ReferenceEquals(initialConnection,owner.ConnectionToClient) && initialConnection.isReady;
+        public OpticalRig(Player wearer) {
+            owner=wearer;
+            parent=wearer.GameObject;
+            initialConnection=wearer.ConnectionToClient;
+        }
 
         // Use the installed Mirror serializers (including the game's parent
         // and material data). No client patches or hand-written sync bit masks.
@@ -176,12 +186,13 @@ namespace Nocturne
             var b=pivot.Base;
             b.NetworkPosition=pos;
             b.NetworkRotation=rot;
-            b.NetworkMovementSmoothing=smooth && moving?(byte)97:(byte)0;
+            byte next=smooth && moving?(byte)97:(byte)0;
+            b.NetworkMovementSmoothing=next;
             b.NetworkScale=visible?Vector3.one:small;
-            // All clients need an absolute pose, independent of the previous
-            // wearer's sample. Send only position, rotation, scale and smoothing.
+            // The pivot is shared, so compare against this connection's last
+            // reliable update. Re-send all four fields when entering or hiding.
             b.ClearAllDirtyBits();
-            b.SetSyncVarDirtyBit(0x0f);
+            b.SetSyncVarDirtyBit(visible!=moving ? 0x0fUL : next!=smoothing ? 0x0bUL : 0x03UL);
             using(var first=NetworkWriterPool.Get())
             using(var peers=NetworkWriterPool.Get()) {
                 serialize(b.netIdentity,false,first,peers);
@@ -189,6 +200,7 @@ namespace Nocturne
                 owner.ConnectionToClient.Send(new EntityStateMessage{netId=b.netId,payload=peers.ToArraySegment()});
             }
             moving=visible;
+            smoothing=next;
         }
         public bool Animate(Phase phase,double seconds)
         {
@@ -259,12 +271,12 @@ namespace Nocturne
         public void Close()
         {
             var connection=owner.ConnectionToClient;
-            if(connection!=null && connection.isReady)
+            if(connection!=null && ReferenceEquals(initialConnection,connection) && connection.isReady)
                 for(int i=Math.Min(loaded,pieces.Count)-1;i>=0;i--){
                     var p=pieces[i];
                     if(!p.IsDestroyed)connection.Send(new ObjectDestroyMessage{netId=p.Base.netId});
                 }
-            loaded=0;sample=-1;moving=false;
+            loaded=0;sample=-1;moving=false;smoothing=0;
         }
     }
 }

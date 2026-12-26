@@ -35,15 +35,15 @@ footer{border-top:1px solid var(--border,#dae0e4);padding-top:9px}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark}body{color:var(--foreground,#e3e8ea)}.track{background:var(--secondary,#30383c)}.stat em{color:inherit}button[aria-pressed=false],.stat small,p,footer{color:var(--muted-foreground,#b1b9be)}button[aria-pressed=true]{border-color:currentColor}}
 </style></head>
 <body><main>
-<header><strong>50 人同服对照 · 夜视仪</strong><div class="key"><span><i></i>1.5</span><span><i></i>1.6</span></div></header>
-<nav aria-label="测试场景"><button data-s="total">整轮总量</button><button data-s="detail">消息构成</button><button data-s="cold">冷启峰值</button><button data-s="first">预载后峰值</button></nav>
+<header><strong>50 人同服对照 · 夜视仪</strong><div class="key"><span><i></i>1.6</span><span><i></i>1.7</span></div></header>
+<nav aria-label="测试场景"><button data-s="cold">无缓存开启</button><button data-s="warm">缓存后开启</button><button data-s="cycle">整轮峰值</button><button data-s="total">整轮总量</button></nav>
 <div class="data" aria-live="polite"></div>
 <p id="note"></p>
-<footer>1 个游戏画面客户端和 49 个独立协议客户端。每对柱从零开始，刻度独立。MB、kB 按十进制换算。</footer>
+<footer>同机隔离服，50 个独立连接。两组实验分别关闭和开启客户端渲染。包含游戏自身流量，柱形从零开始，各组刻度独立。</footer>
 </main>
 <script>
-const values={"total": [["总上传", "MB", 3, 9.926012, 9.725076], ["总发包", "包", 0, 40900.0, 39374.0], ["平均上传", "Mbps", 3, 3.445925347915535, 3.3679647883331842], ["平均发包", "包/秒", 1, 1774.8611769981915, 1704.4885507299737]], "detail": [["仪表与提示", "kB", 1, 1218.3, 1085.1], ["支架姿态", "kB", 1, 257.95, 229.4], ["模型创建", "kB", 1, 2731.9, 2731.9], ["音效", "kB", 1, 719.2, 719.2]], "cold": [["1 秒上传", "Mbps", 2, 7.220227189143248, 7.124145759357957], ["1 秒发包", "包/秒", 0, 2027.7536226558564, 2084.0783249021165], ["250 毫秒上传", "Mbps", 2, 11.51767405170586, 11.280204524837123], ["250 毫秒发包", "包/秒", 0, 2605.4008932068455, 2792.6144370433003]], "first": [["1 秒上传", "Mbps", 2, 5.941308110734724, 6.265654628600644], ["1 秒发包", "包/秒", 0, 3871.7347691754153, 4202.776320657976], ["250 毫秒上传", "Mbps", 2, 9.229290875081967, 9.014984789971065], ["250 毫秒发包", "包/秒", 0, 4370.703133621049, 4441.402765125883]]};
-const notes={total:'两版各做两轮，均从无模型缓存开始，计入后台补发和摘下。总量包含游戏同步，均值按实际计量时间折算。',detail:'同四轮中夜视仪各类消息的字节总量。包含消息头，未计入底层传输封装。',cold:'静止条件下清空缓存，交替测试 1.5、1.6、1.6、1.5。分别取每版两轮开启后前 2 秒内较高的滚动峰值。',first:'两次独立实机录像。首次按 H 之前均完成全部模型预载，比较开启后前 2 秒内的滚动峰值。'};
+const values={"total": [["总上传", "MB", 3, 29.651837, 29.612719], ["总发包", "包", 0, 128714.0, 123987.0], ["平均上传", "Mbps", 3, 3.124055598849828, 3.1276129344392714], ["平均发包", "包/秒", 1, 1695.1297669616422, 1636.8952176525986]], "detail": [["仪表与提示", "kB", 1, 3623.4, 3619.0], ["支架姿态", "kB", 1, 962.4, 975.2], ["模型创建", "kB", 1, 5463.8, 5463.8], ["音效", "kB", 1, 2876.707, 2867.5]], "cold": [["1 秒上传", "Mbps", 2, 7.576918978705779, 6.9892347439799565], ["1 秒发包", "包/秒", 0, 2129.07198774583, 1709.4628749752837], ["250 毫秒上传", "Mbps", 2, 12.18885541199807, 10.333600674015454], ["250 毫秒发包", "包/秒", 0, 2993.6203291695706, 1909.9655133193269]], "warm": [["1 秒上传", "Mbps", 2, 4.543696297173021, 4.428190629705914], ["1 秒发包", "包/秒", 0, 1754.3865093470217, 1668.5563226265792], ["250 毫秒上传", "Mbps", 2, 7.506194557003614, 7.068168433577332], ["250 毫秒发包", "包/秒", 0, 1895.619959934657, 1844.9092090144838]], "cycle": [["1 秒上传", "Mbps", 2, 7.576918978705779, 6.9892347439799565], ["1 秒发包", "包/秒", 0, 2129.07198774583, 1719.4728646593803], ["250 毫秒上传", "Mbps", 2, 12.18885541199807, 10.333600674015454], ["250 毫秒发包", "包/秒", 0, 2993.6203291695706, 1909.9655133193269]]};
+const notes={cold:'清空模型缓存后同帧开启。比较前 2 秒的滚动峰值，每版四轮，每项取较高值。',warm:'同一批玩家收起后再次开启。模型已到齐，按相同方法计算前 2 秒的滚动峰值。',cycle:'每版八轮，含无缓存和有缓存各四轮。从开启计至摘下后 2.4 秒，含补发细节。各指标分别取最高值。',total:'每版八轮合计，计入佩戴、后台补发与摘下。均值按实际采样时长折算。1 MB 按 100 万字节。'};
 const buttons=document.querySelectorAll('nav button');
 function draw(mode){
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===mode)));
@@ -56,7 +56,7 @@ function draw(mode){
    card.innerHTML='<div class="stat"><span>'+title+' <small>'+unit+'</small></span><em>'+(Math.abs(change)<.005?'持平':(change>0?'+':'−')+Math.abs(change).toFixed(2)+'%')+'</em></div>';
    for(const [n,v] of r.entries()){
      const row=document.createElement('div');row.className=n?'row new':'row';
-     const label='1.'+(n+5)+' · '+fmt(v)+' '+unit;row.title=label;row.setAttribute('aria-label',label);
+     const label='1.'+(n+6)+' · '+fmt(v)+' '+unit;row.title=label;row.setAttribute('aria-label',label);
      row.innerHTML='<div class="track"><b style="width:'+(100*v/Math.max(...r)).toFixed(3)+'%"></b></div><output>'+fmt(v)+'</output>';
      card.appendChild(row);
    }
@@ -65,5 +65,5 @@ function draw(mode){
  document.getElementById('note').textContent=notes[mode];
 }
 buttons.forEach(b=>b.addEventListener('click',()=>draw(b.dataset.s)));
-draw('total')
+draw('cold')
 </script></body></html>

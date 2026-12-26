@@ -148,12 +148,12 @@ namespace Nocturne
             pieces.Clear();layout.Clear();coreCount=0;pivot=null;unavailable=false;
         }
         // A grant is never per-player credit. All callers share one token pool.
-        public bool SendBatch()
+        public bool SendBatch(int count)
         {
             if(!Pending || moving)return false;
             var connection=owner.ConnectionToClient;
             if(connection==null || !connection.isReady)return false;
-            try { Assemble(connection);return true; }
+            try { Assemble(connection,count);return true; }
             catch(Exception ex){
                 unavailable=true;
                 LabApi.Features.Console.Logger.Warn("[Nocturne] Model stream stopped: "+ex);
@@ -161,9 +161,9 @@ namespace Nocturne
                 return false;
             }
         }
-        void Assemble(NetworkConnectionToClient connection)
+        void Assemble(NetworkConnectionToClient connection,int count)
         {
-            int target=loaded+StreamBudget.Batch;
+            int target=loaded+count;
             Ensure(target);
             if(loaded==0) {
                 // The local player owns neither the object nor its authority.
@@ -209,9 +209,11 @@ namespace Nocturne
                 if(phase==Phase.Lowering || phase==Phase.Raising) {
                     bool down=phase==Phase.Lowering;
                     // Never display a partially assembled set of tubes.
-                    if(NeedsCore)return true;
                     if(down && sample<0 && Pending && seconds<.34)return true;
-                    if(down && sample<0)contactStart=Math.Min(.39,Math.Max(.14,seconds));
+                    // Start the same swing clock while still above the viewport.
+                    // The first visible pose still requires all four tubes.
+                    if(down && sample<0 && contactStart==.14)contactStart=Math.Min(.39,Math.Max(.14,seconds));
+                    if(NeedsCore)return true;
                     double elapsed=down?seconds-contactStart:seconds-.15;
                     double length=down?Cycle.Contact+.06-contactStart:Cycle.RaiseTime-.17;
                     if(elapsed<0)return true;

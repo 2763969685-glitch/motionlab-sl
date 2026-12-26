@@ -5,7 +5,10 @@ namespace Nocturne
     // One call per simulation tick. Idle time and long frames cannot build a backlog.
     internal sealed class StreamBudget
     {
-        public const int Batch=8;
+        // Six common spawns leave room for the game's own update in a
+        // small datagram. Both the 48-node core and 204-node rig divide evenly.
+        public const int Batch=6;
+        public const int MaxPerPlayer=24/Batch;
         public const int DefaultRate=1280;
         public const int UrgentRate=7600;
         double last=-1, fraction;

@@ -77,6 +77,35 @@ static class Checks {
             Check(StreamBudget.Batch*StreamBudget.MaxPerPlayer==24 && 48%StreamBudget.Batch==0 &&
                 204%StreamBudget.Batch==0,"batch respects existing core and individual budgets");
         }
+        for(int i=0;i<50;i++){
+            double slot=StreamBudget.Slot(i,50);
+            Check(Math.Abs(slot)<=1 && StreamBudget.Slot(i,1)==0,"switch stagger limits");
+            var steps=new System.Collections.Generic.HashSet<int>();
+            for(int k=0;k<45;k++)
+                steps.Add(Display.Step(Phase.Lowering,Math.Max(.60,.60+k/60.0-(.05+.044*slot))));
+            Check(steps.Count==5,"all five scan steps survive staggering");
+        }
+        foreach(int hz in new[]{30,45,60,90,120,144}){
+            foreach(double edge in new[]{Cycle.Contact,Cycle.Cut}){
+                int left=50;
+                for(int frame=0;frame<3;frame++){
+                    int used=0;
+                    double t=edge-Math.Min(.040,1.0/hz+.006)+frame/(double)hz;
+                    while(left>0 && StreamBudget.ClaimSwitch(ref used,t,edge))left--;
+                    Check(used==(frame==2 ? 16 : 17),"replication batch limit");
+                }
+                int full=StreamBudget.SwitchLimit;
+                Check(StreamBudget.ClaimSwitch(ref full,edge+.045,edge),"switch drains on hitch");
+            }
+            var rate=new StreamBudget();
+            int count=0;
+            for(int i=1;i/(double)hz<StreamBudget.FinishCore;i++){
+                int grants=rate.Take(i/(double)hz,StreamBudget.BusyRate,StreamBudget.BusyBatch);
+                Check(grants*StreamBudget.BusyBatch<=265,"busy rate cap");
+                count+=grants;
+            }
+            Check(count/50*StreamBudget.BusyBatch>=48,"all players ready before visible swing");
+        }
         foreach(var phase in new[]{Phase.Active,Phase.Lowering,Phase.Raising,Phase.Afterglow}) {
             for(int i=0;i<240;i++) {
                 double f=i/240.0;

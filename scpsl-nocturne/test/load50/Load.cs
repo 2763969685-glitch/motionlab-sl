@@ -111,22 +111,25 @@ public sealed class NocturneLoad : Plugin {
             hbytes=hbytes,audio=audio,abytes=abytes,spawns=spawns,sbytes=sbytes,poses=poses,pbytes=pbytes,triggers=triggers};
         if(ready!=50)throw new Exception("Lost human connections: "+ready);
         if(paired){
-            int done=cold?16:4*Sequence.Length;
+            int done=4*Sequence.Length;
             if(stage==done || now<boundary)return;
             int next=++stage;
             if(next==done)return;
             int position=next%4;
             int ms=pairMs[position];
-            if(cold && position==0){
+            // Test a complete cold and cached activation for each version
+            // before clearing state. Four pairs in A-B-B-A order.
+            bool fresh=cold && next%8<4;
+            if(fresh && position==0){
                 // Simulate a clean per-role cache before every trigger, with
                 // time to drain all destruction messages outside the sample.
                 clearA();clearB();
                 ms=2300;
             }
-            if(cold && position==2)ms=7100;
+            if(fresh && position==2)ms=7100;
             boundary=now+ms*Stopwatch.Frequency/1000;
             if(position==1 || position==3){
-                Use action=Sequence[next/4]=='A'?control:toggle;
+                Use action=Sequence[next/(cold?8:4)]=='A'?control:toggle;
                 foreach(var p in cohort){
                     if(!action(p,out var reason))throw new Exception("Pair rejected: "+reason);
                     triggers++;

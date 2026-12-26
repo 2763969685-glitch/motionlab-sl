@@ -32,11 +32,14 @@ namespace Nocturne
         public override string Name => "Nocturne";
         public override string Description => "四筒全景夜视仪 · 佩戴、夜视和收镜";
         public override string Author => "Nocturne";
-        public override Version Version => new Version(1, 5, 0);
+        public override Version Version => new Version(1, 6, 0);
         public override Version RequiredApiVersion => new Version(1, 1, 7);
         public override string ConfigFileName => "Nocturne";
         internal static NightPlugin Instance;
         readonly Dictionary<Player, Goggles> devices = new Dictionary<Player, Goggles>();
+        // Only the hidden geometry survives a role change. The effect,
+        // equipment, charge, HUD, and cycle are owned by the individual life.
+        readonly Dictionary<Player,OpticalRig> parked = new Dictionary<Player,OpticalRig>();
         readonly List<Goggles> snapshot = new List<Goggles>();
         readonly Dictionary<Player,double> pending = new Dictionary<Player,double>();
         readonly List<Player> due = new List<Player>();
@@ -102,6 +105,8 @@ namespace Nocturne
             loop = null;
             foreach (var pair in devices) pair.Value.Close(true);
             devices.Clear();
+            foreach (var rig in parked.Values) rig.Close();
+            parked.Clear();
             snapshot.Clear();
             pending.Clear();due.Clear();urgent.Clear();background.Clear();
             bandwidth.Reset();front=back=0;checkPending=0;
@@ -110,12 +115,28 @@ namespace Nocturne
             OpticalRig.Reset();
         }
         void Ended(RoundEndedEventArgs e) => Reset();
-        void Left(PlayerLeftEventArgs e) => Forget(e.Player, false);
-        void Died(PlayerDeathEventArgs e) => Forget(e.Player, false);
-        void Switched(PlayerChangedRoleEventArgs e)
+        void Left(PlayerLeftEventArgs e)
         {
             Forget(e.Player, false);
+            if(e.Player!=null && parked.TryGetValue(e.Player,out var rig)){
+                parked.Remove(e.Player);
+                rig.Close();
+            }
+        }
+        void Died(PlayerDeathEventArgs e) => Forget(e.Player, false, true);
+        void Switched(PlayerChangedRoleEventArgs e)
+        {
+            Forget(e.Player, false, true);
             Prepare(e.Player);
+        }
+        internal OpticalRig Acquire(Player player)
+        {
+            if(parked.TryGetValue(player,out var rig)){
+                parked.Remove(player);
+                if(rig.Reusable)return rig;
+                rig.Close();
+            }
+            return new OpticalRig(player);
         }
         void Wake(){
             refreshActive=true;
@@ -146,13 +167,14 @@ namespace Nocturne
             }
             due.Clear();
         }
-        void Forget(Player p, bool restore)
+        void Forget(Player p, bool restore, bool retain=false)
         {
             if(p!=null)pending.Remove(p);
             if (p == null || !devices.TryGetValue(p, out var device)) return;
             devices.Remove(p);
             refreshActive = true;
-            device.Close(restore);
+            var rig=device.Close(restore,retain);
+            if(rig!=null)parked[p]=rig;
         }
         void Input(ReferenceHub hub, ServerSpecificSettingBase setting)
         {
@@ -203,7 +225,7 @@ namespace Nocturne
             int credits=bandwidth.Take(now,hot?StreamBudget.UrgentRate:Options.ModelNodesPerSecond);
             if(queue.Count==0)return;
             int cursor=(hot?front:back)%queue.Count;
-            int limit=Math.Min(credits,queue.Count*3);
+            int limit=Math.Min(credits,queue.Count*StreamBudget.MaxPerPlayer);
             for(int i=0;i<limit;i++){
                 var g=queue[cursor];
                 cursor=(cursor+1)%queue.Count;

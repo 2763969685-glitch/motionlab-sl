@@ -10,12 +10,14 @@ namespace Nocturne
     {
         const double Em = 23.11, Height = 26.73, Origin = 553.9;
         readonly StringBuilder s = new StringBuilder(2560);
-        string alignment = "left";
+        string alignment = "center";
         public Canvas()
         {
             // Fixed first/last baselines prevent changes in the ink bounds from
             // re-centering the entire hint as the optics slide over the screen.
-            s.Append("<line-height=0%><align=left><voffset=20em><size=65%><#00000000>.</size>\n");
+            // The first visible row is always centered. Keep a transparent
+            // base colour on the stack for all subsequent alignment markers.
+            s.Append("<line-height=0%><align=center><voffset=20em><size=65%><#00000000>.</size>\n");
         }
         static string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
         void Align(string a)
@@ -46,16 +48,16 @@ namespace Nocturne
             // 60 em covers 16:9 with overscan. At 68 em the right glyph can
             // wrap onto its own row, leaving a vertical strip instead.
             s.Append("<voffset=-1em><pos=-30em><size=2800%><alpha=#FF><mark=#").Append(color)
-             .Append("><alpha=#00>.<space=1.716em>.</mark></size><pos=0><size=1%><alpha=#00>.</size>\n");
+             .Append("><alpha=#00>.<space=1.716em>.</mark></size><pos=0><size=1%>.</size>\n");
         }
         public void Shape(double x,double y,double size,string col,string symbol)
         {
             if (size<1 || y+size*.5 < 0 || y-size*.5 > 720) return;
             Align("center");
-            s.Append("<voffset=").Append(N((Origin-y-size*.374)/Em)).Append("em><pos=")
+            s.Append("<#").Append(col).Append("><voffset=").Append(N((Origin-y-size*.374)/Em)).Append("em><pos=")
              .Append(N((x-640-size*.5)/Em)).Append("em><size=").Append(N(size*100/Em))
-             .Append("%><#").Append(col).Append(">").Append(symbol)
-             .Append("</color></size><pos=0><size=1%><alpha=#00>.</size>\n");
+             .Append("%>").Append(symbol)
+             .Append("</size></color><pos=0><size=1%>.</size>\n");
         }
         // Share a baseline and colour. Reset size before the second absolute
         // position because TMP measures em in the current font size.
@@ -63,11 +65,12 @@ namespace Nocturne
         {
             Align("center");
             string scale=N(size*100/Em);
-            s.Append("<voffset=").Append(N((Origin-y-size*.374)/Em)).Append("em><#").Append(col)
-             .Append("><pos=").Append(N((x-640-size*.5)/Em)).Append("em><size=").Append(scale)
-             .Append("%>").Append(left).Append("</size><pos=").Append(N((640-x-size*.5)/Em))
+            s.Append("<#").Append(col).Append("><voffset=").Append(N((Origin-y-size*.374)/Em))
+             .Append("em><pos=").Append(N((x-640-size*.5)/Em)).Append("em><size=").Append(scale)
+             .Append("%>").Append(left)
+             .Append("</size><pos=").Append(N((640-x-size*.5)/Em))
              .Append("em><size=").Append(scale).Append("%>").Append(right)
-             .Append("</size></color><pos=0><size=1%><alpha=#00>.</size>\n");
+             .Append("</size></color><pos=0><size=1%>.</size>\n");
         }
         public void Text(double x, double y, double px, string col, string text, bool bold=false)
         {
@@ -84,7 +87,7 @@ namespace Nocturne
         }
         public override string ToString()
         {
-            return s.Append("<voffset=-12em><size=60%><#00000000>.</size></line-height>").ToString();
+            return s.Append("<voffset=-12em><size=60%>.</size></line-height>").ToString();
         }
     }
 }

@@ -40,7 +40,7 @@ namespace Nocturne
             options = source.Options;
             // Offset follow-up polls across the cohort, never the first response.
             displayInterval = .49 + .021 * (p.ConnectionToClient.connectionId & 7);
-            if(options.ShowHud && options.UseModel)rig=new OpticalRig(p);
+            if(options.ShowHud && options.UseModel)rig=source.Acquire(p);
             cycle = new Cycle(options.BatterySeconds, options.RechargeSeconds);
         }
 
@@ -129,7 +129,7 @@ namespace Nocturne
             return true;
         }
 
-        public void Close(bool restore,bool keepModel=false)
+        public OpticalRig Close(bool restore,bool keepModel=false)
         {
             try {
                 if (restore && lit && Owner.IsReady && Owner.RoleBase == role) boost.Release();
@@ -138,10 +138,14 @@ namespace Nocturne
             catch (Exception e) { Logger.Warn("[Nocturne] Cleanup: " + e.Message); }
             showing = lit = false;
             try {
-                if(keepModel)rig?.Park();
-                else rig?.Close();
+                if(keepModel && rig!=null){
+                    rig.Park();
+                    if(rig.Reusable)return rig;
+                }
+                rig?.Close();
             }
             catch(Exception e){Logger.Warn("[Nocturne] Model cleanup: "+e.Message);}
+            return null;
         }
     }
 }

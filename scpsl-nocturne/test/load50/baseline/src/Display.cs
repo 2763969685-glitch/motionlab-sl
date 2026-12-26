@@ -60,7 +60,7 @@ namespace Nocturne
         {
             double y = 60+600*Ease(u);
             double b = Math.Sin(Math.PI*Sat(u));
-            c.Bar(118,y,1044,2.5,Fade("A6FFBB",b*.85));
+            if(u<1)c.Bar(118,y,1044,2.5,Fade("A6FFBB",b*.85));
             c.Text(640,574,16,Fade(White,b),"光学自检   /   "+((int)(100*u)).ToString("00")+"%",true);
         }
         static void Stowed(Canvas c,double t,int pct,bool empty)
@@ -79,13 +79,13 @@ namespace Nocturne
         // Only immutable formatting sequences are substituted by SL's built-in
         // TextHint formatter. No player strings or client code are required.
         internal static readonly string[] Parts = {
-            "</color><pos=0><size=1%><alpha=#00>.</size>\n",
-            "em>.</mark></size><pos=0><size=1%>",
+            "</size></color><pos=0><size=1%>.</size>\n",
+            "em>.</mark></size><pos=0><size=1%>.</size>\n",
             "em><pos=", "em><size=", "%><alpha=#FF><mark=#", "><alpha=#00>.<space=",
             "</color></size>\n", "</size><pos=",
-            "<voffset=", "%><#"
+            "<voffset="
         };
-        static readonly string[] Tags = {"{0}","{1}","{2}","{3}","{4}","{5}","{6}","{7}","{8}","{9}"};
+        static readonly string[] Tags = {"{0}","{1}","{2}","{3}","{4}","{5}","{6}","{7}","{8}"};
         static readonly string[] Headings = new string[360], Charges = new string[101];
         const int Slots=72, Levels=10;
         // A bounded shared cache. Neither direction nor the exact battery
@@ -96,7 +96,7 @@ namespace Nocturne
             readonly string first, middle, last;
             public Template(string raw,bool pack)
             {
-                if (pack && raw.Length>1000) {
+                if (pack) {
                     string compressed=raw;
                     int cost=0;
                     for(int i=0;i<Parts.Length;i++) {

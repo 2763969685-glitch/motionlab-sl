@@ -35,7 +35,7 @@ public sealed class LoadProcess : IDisposable {
 function Save-Connections([string]$Name){
     $peers=@(((Invoke-LabSetup 'protocol-status').setupResponse|ConvertFrom-Json).peers)
     $people=@(Observe -ClientsOnly)
-    $peers|Select-Object slot,localPort,netId,connected,ready,receivedBytes,sentBytes,receivedPackets,spawnMessages,movementMessages,settingsPacks,error|Export-Csv "$dir/$Name.csv" -NoTypeInformation
+    $peers|Select-Object slot,localPort,netId,connected,ready,receivedBytes,sentBytes,receivedPackets,spawnMessages,movementMessages,settingsPacks,error|Export-Csv "$dir/$Name.csv"
     if($peers.Count -ne 49 -or @($peers|Where-Object {$_.error -or !$_.connected -or !$_.ready -or !$_.netId}).Count -or
        @($peers.localPort|Select-Object -Unique).Count -ne 49 -or $people.Count -ne 50 -or
        @($people|Where-Object {$_.dummy -or !$_.ready -or $_.role -ne 'FacilityGuard'}).Count -or
@@ -46,6 +46,20 @@ function Measure-Command([string]$Action){
     Add-Content "$dir/load.txt" "$([DateTime]::UtcNow.ToString('o')) $r"
     if($r -notmatch 'NVLOAD stage=([0-9-]+).*error=\s*$'){throw $r}
     return [int]$Matches[1]
+}
+function Invoke-Comparison {
+    $null=New-Item -Path "$dir/cold" -ItemType Directory -Force
+    Save-Connections 'cold/before'
+    $meter=[LoadProcess]::new($serverProcessId,"$dir/cold/process.csv")
+    try{
+        $null=Measure-Command 'cold'
+        Start-Sleep -Seconds 97
+        if((Measure-Command 'status') -ne 32){throw 'Cold/warm trials incomplete'}
+    }finally{
+        $meter.Dispose()
+        $null=Measure-Command 'coldsave'
+    }
+    Save-Connections 'cold/after'
 }
 try{
     $null=Enter-LabLobby
@@ -81,6 +95,12 @@ try{
     $r=(Invoke-LabServer '/nvload pid') -join ' '
     if($r -notmatch 'NVLOAD pid=(\d+)'){throw "$r"}
     $serverProcessId=[int]$Matches[1]
+    if($Context.Headless -and $env:NOCTURNE_COLD -eq "1"){
+        $null=Invoke-LabSetup 'protocol-movement off'
+        Invoke-Comparison
+        Add-Content "$dir/load.txt" 'passed'
+        return
+    }
     if(!$Context.Headless){$null=Measure-Command 'follow'}
     $monitor=[LoadProcess]::new($serverProcessId,"$dir/process.csv")
     try{
@@ -167,18 +187,7 @@ try{
             $null=Measure-Command 'reusesave'
         }
         Save-Connections 'reuse/after'
-        $null=New-Item -Path "$dir/cold" -ItemType Directory -Force
-        Save-Connections 'cold/before'
-        $meter=[LoadProcess]::new($serverProcessId,"$dir/cold/process.csv")
-        try{
-            $null=Measure-Command 'cold'
-            Start-Sleep -Seconds 61
-            if((Measure-Command 'status') -ne 16){throw 'Cold trials incomplete'}
-        }finally{
-            $meter.Dispose()
-            $null=Measure-Command 'coldsave'
-        }
-        Save-Connections 'cold/after'
+        if($env:NOCTURNE_ONLY_FILM -ne '1'){Invoke-Comparison}
     }
     Add-Content "$dir/load.txt" 'passed'
 }finally{
