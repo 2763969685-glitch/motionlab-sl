@@ -1,0 +1,13 @@
+team	metric	before	after	saved	reduction
+blue	messages	144	94	50	34.7%
+blue	hintBytes	234617	133590	101027	43.1%
+blue	sentPackets	758	694	64	8.4%
+blue	sentBytes	256051	153924	102127	39.9%
+green	messages	144	94	50	34.7%
+green	hintBytes	271998	142441	129557	47.6%
+green	sentPackets	796	666	130	16.3%
+green	sentBytes	293551	163058	130493	44.5%
+both	messages	288	188	100	34.7%
+both	hintBytes	506615	276031	230584	45.5%
+both	sentPackets	1554	1360	194	12.5%
+both	sentBytes	549602	316982	232620	42.3%

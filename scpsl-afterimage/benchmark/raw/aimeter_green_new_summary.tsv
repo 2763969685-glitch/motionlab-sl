@@ -1,0 +1,2 @@
+label	startUtc	stopUtc	elapsedMs	events	recipients	hintBytes	startPackets	stopPackets	sentPackets	startBytes	stopBytes	sentBytes
+green_new	2026-12-26T12:32:18.9531329Z	2026-12-26T12:32:26.2389598Z	7285.703300	94	94	142441	3527	4193	666	528740	691798	163058
