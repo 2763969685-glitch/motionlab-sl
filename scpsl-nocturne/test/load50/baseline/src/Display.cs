@@ -79,13 +79,13 @@ namespace Nocturne
         // Only immutable formatting sequences are substituted by SL's built-in
         // TextHint formatter. No player strings or client code are required.
         internal static readonly string[] Parts = {
-            "</size></color><pos=0><size=1%>.</size>\n",
             "em>.</mark></size><pos=0><size=1%>.</size>\n",
-            "em><pos=", "em><size=", "%><alpha=#FF><mark=#", "><alpha=#00>.<space=",
-            "</color></size>\n", "</size><pos=",
-            "<voffset="
+            "</size></color><pos=0><size=1%>.</size>\n",
+            "><alpha=#00>.<space=", "%><alpha=#FF><mark=#",
+            "</color></size>\n<", "%><#E1FFECFF><b>",
+            "<voffset=", "em><size=", "em><pos=", "</size>"
         };
-        static readonly string[] Tags = {"{0}","{1}","{2}","{3}","{4}","{5}","{6}","{7}","{8}"};
+        static readonly string[] Tags = {"{0}","{1}","{2}","{3}","{4}","{5}","{6}","{7}","{8}","{9}"};
         static readonly string[] Headings = new string[360], Charges = new string[101];
         const int Slots=72, Levels=10;
         // A bounded shared cache. Neither direction nor the exact battery

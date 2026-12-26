@@ -10,7 +10,7 @@ namespace Nocturne
     // One non-spatial playback device. Only a wearer's connection gets the audio.
     internal sealed class Sound
     {
-        const int PacketSize = 26;
+        const int PacketSize = 20;
         readonly byte[][] on = Decode("on"), off = Decode("off");
         SpeakerToy emitter;
         bool failed;
@@ -60,6 +60,8 @@ namespace Nocturne
                 // a trickle every simulation tick. Flush a partial tail too.
                 int clock = (int)((seconds + .052) * 100);
                 int due = clock>=packets.Length ? packets.Length : clock/4*4;
+                if(seconds<.16 && Time.unscaledDeltaTime<=.041f)
+                    due=Math.Min(cursor+(cursor==0 ? 4 : 5),due);
                 cursor = Math.Max(cursor, due - 9);
                 while (cursor < due) {
                     p.ConnectionToClient.Send(new AudioMessage(emitter.ControllerId, packets[cursor++], PacketSize),

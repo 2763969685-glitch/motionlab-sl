@@ -1,4 +1,4 @@
-"""Rebuild the raw-data audit from a PN-04 1.7 release folder. Standard library only."""
+"""Rebuild the raw-data audit from a PN-04 1.8 release folder. Standard library only."""
 import argparse, hashlib, json
 from pathlib import Path
 import peak, cold
@@ -96,7 +96,7 @@ def totals_report(src,hz,out,trials):
     intervals=read(out/"cold/intervals.csv")
     metrics=("tx","packets","spawns","sbytes","poses","pbytes","hints","hbytes","audio","abytes","loss")
     summaries=[]
-    for version in ("1.6","1.7"):
+    for version in ("1.7","1.8"):
         runs=[r for r in trials if r["ver"]==version]
         detail=[r for r in intervals if r["ver"]==version]
         assert len(runs)==4
@@ -172,7 +172,7 @@ def combine(root,out,other):
     process_rows=export(out/"process_trials.csv",usage)
     assert [(p["client"],p["run"]) for p in process_rows]==[(r["client"],r["run"]) for r in valid]
     sums=[]
-    versions=("1.6","1.7")
+    versions=("1.7","1.8")
     metrics=("ticks","tx","packets","spawns","sbytes","poses","pbytes","hints","hbytes","audio","abytes","loss")
     for ver in versions:
         runs=[r for r in valid if r["ver"]==ver]
@@ -262,7 +262,7 @@ def evaluate(root,out,a,b):
                 for unit,key in (("Mbps","tx"),("Pps","packets")):
                     v=recalc(src,hz,lo,end,length,key)
                     assert abs(v-float(r[label+str(length)+unit]))<1e-6
-    for version,values in (("1.6",a),("1.7",b)):
+    for version,values in (("1.7",a),("1.8",b)):
         runs=[r for r in trials if r["ver"]==version]
         for length in cold.WIDTHS:
             for unit in ("Mbps","pps"):

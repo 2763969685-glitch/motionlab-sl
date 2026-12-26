@@ -6,7 +6,7 @@ using Nocturne;
 
 static class Checks {
     static int total, largest;
-    static void Check(bool b,string m){if(!b)throw new Exception(m);total++;}
+    static void Check(bool b,string m){if(!b){Console.Error.WriteLine(m);throw new Exception(m);}total++;}
     static void Main(){
         Thread.CurrentThread.CurrentCulture = new CultureInfo("fr-FR");
         Check(Display.Frame(Phase.Active,3,98,15,false).Contains("四筒全景夜视仪"),"quad display");
@@ -60,6 +60,42 @@ static class Checks {
                 "self test is a standalone compact frame");
         }
         Check(boot.Count==5 && end.Count==3,"HUD transition budgets");
+        // Exercise the exact argument indices that an unmodified client formats.
+        // A different Windows decimal separator must not change the TMP syntax.
+        var args=new object[11];
+        Display.Parts.CopyTo(args,0);
+        for(int pct=0;pct<=100;pct++) {
+            args[10]=pct.ToString(CultureInfo.InvariantCulture);
+            for(int yaw=0;yaw<360;yaw++) {
+                var text=string.Format(CultureInfo.InvariantCulture,Display.Meter(pct,yaw),args);
+                Check(text==Display.Frame(Phase.Active,0,pct,yaw,false),"native meter");
+            }
+        }
+        for(int i=0;i<=100;i++) {
+            string hex=i.ToString("X2",CultureInfo.InvariantCulture);
+            string value=i.ToString("00",CultureInfo.InvariantCulture);
+            string sample=string.Format(CultureInfo.InvariantCulture,Display.Boot,hex,"-3.21",hex,hex,value);
+            Check(sample.Contains("光学自检   /   "+value+"%") &&
+                sample.Contains("<voffset=-3.21em>") && sample.Contains("<mark=#05DE84"+hex+">") &&
+                sample.Contains("<mark=#A6FFBB"+hex+">") && !sample.Contains("{"),"scan format");
+        }
+        foreach(int life in new[]{10,120,3600}) {
+            var cell=new Cycle(life,60);
+            for(int round=0;round<3;round++){
+                double on=round*(life+70);
+                Check(cell.Toggle(on),"cycle re-arm");
+                for(int i=0;i<1000;i++){
+                    double elapsed=(i+.5)*life/1000;
+                    cell.Advance(on+Cycle.Contact+elapsed);
+                    int readout=(int)Math.Round(100.49999f-100f*(float)(elapsed/life));
+                    Check(cell.Percent==readout,"battery curve");
+                }
+                cell.Advance(on+Cycle.Contact+life+.001);
+                Check(cell.Empty && !cell.Powered(on+Cycle.Contact+life+.001),"auto close");
+                cell.Advance(on+Cycle.Contact+life+Cycle.EndTime+.01);
+                Check(cell.Mode==Phase.Stowed,"end reached");
+            }
+        }
         foreach(int hz in new[]{15,30,60,144}){
             var rate=new StreamBudget();
             int nodes=0;
@@ -88,20 +124,21 @@ static class Checks {
         foreach(int hz in new[]{30,45,60,90,120,144}){
             foreach(double edge in new[]{Cycle.Contact,Cycle.Cut}){
                 int left=50;
-                for(int frame=0;frame<3;frame++){
+                for(int frame=0;frame<4;frame++){
                     int used=0;
-                    double t=edge-Math.Min(.040,1.0/hz+.006)+frame/(double)hz;
+                    double t=edge-Math.Min(.052,1.5/hz+.006)+frame/(double)hz;
                     while(left>0 && StreamBudget.ClaimSwitch(ref used,t,edge))left--;
-                    Check(used==(frame==2 ? 16 : 17),"replication batch limit");
+                    Check(used==(frame==3 ? 11 : 13),"replication batch limit");
                 }
                 int full=StreamBudget.SwitchLimit;
-                Check(StreamBudget.ClaimSwitch(ref full,edge+.045,edge),"switch drains on hitch");
+                Check(StreamBudget.ClaimSwitch(ref full,edge+.063,edge),"switch drains on hitch");
             }
             var rate=new StreamBudget();
             int count=0;
-            for(int i=1;i/(double)hz<StreamBudget.FinishCore;i++){
+            // Stream() makes its first grant on the activation tick.
+            for(int i=0;i/(double)hz<StreamBudget.FinishCore;i++){
                 int grants=rate.Take(i/(double)hz,StreamBudget.BusyRate,StreamBudget.BusyBatch);
-                Check(grants*StreamBudget.BusyBatch<=265,"busy rate cap");
+                Check(grants*StreamBudget.BusyBatch<=245,"busy rate cap");
                 count+=grants;
             }
             Check(count/50*StreamBudget.BusyBatch>=48,"all players ready before visible swing");
@@ -113,7 +150,7 @@ static class Checks {
                 string str=Display.Frame(phase,t,i%101,(i*17)%360,i%2==0);
                 string encoded=Display.Wire(phase,t,i%101,(i*17)%360,i%2==0);
                 Check(Encoding.UTF8.GetByteCount(encoded)<2600,"encoded frame budget");
-                Check(string.Format(CultureInfo.InvariantCulture,encoded,(object[])Display.Parts)==str,"parameter expansion");
+                Check(string.Format(CultureInfo.InvariantCulture,encoded,(object[])Display.Dictionary(Display.Step(phase,t)))==str,"parameter expansion");
                 Check(str.IndexOf('~')<0 && str.IndexOf('^')<0,"unresolved slot");
                 int size=Encoding.UTF8.GetByteCount(str);
                 Check(size<32000 && !str.Contains("NaN") && !str.Contains("Infinity") && !str.Contains(","),"layout");

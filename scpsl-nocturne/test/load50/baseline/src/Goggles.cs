@@ -25,8 +25,21 @@ namespace Nocturne
         public bool ValidOwner => NightPlugin.Eligible(Owner) && Owner.RoleBase==role;
         public bool CanStream => NeedsModel && rig.Parked;
         public bool Urgent(double now) => CanStream && cycle.Mode==Phase.Lowering &&
-            (rig.NeedsCore || cycle.Elapsed(now)<.34);
-        public bool StreamBatch() => rig.SendBatch();
+            (rig.NeedsCore || cycle.Elapsed(now)<(crowded?StreamBudget.FinishCore:.34));
+        public bool HoldDetails(double now) => crowded && (cycle.Mode==Phase.Lowering ||
+            (cycle.Mode==Phase.Active && cycle.Elapsed(now)<StreamBudget.ResumeDetails-Cycle.LowerTime));
+        public bool StreamBatch(int count) => rig.SendBatch(count);
+        public bool JustToggled {get;private set;}
+        bool crowded,stagger;
+        double scanDelay;
+        public void AssignSlot(int index,int count,int cold)
+        {
+            JustToggled=false;
+            crowded=cold>=StreamBudget.Crowd && NeedsModel;
+            double slot=StreamBudget.Slot(index,count);
+            stagger=count>StreamBudget.SwitchLimit;
+            scanDelay=count<12 ? 0 : .05+.044*slot;
+        }
         Phase last = Phase.Stowed;
         bool lit, showing;
         double due, nextNotice, checkEquipment, refresh, nextCheck;
@@ -55,11 +68,12 @@ namespace Nocturne
                 return false;
             }
             nextCheck = 0;
+            JustToggled=true;
             reply = cycle.Mode == Phase.Lowering ? "正在佩戴夜视仪。" : "正在摘下夜视仪。";
             return true;
         }
 
-        public bool Update(double now)
+        public bool Update(double now,ref int switches)
         {
             if (now < nextCheck) return true;
             if (!ValidOwner) return false;
@@ -79,7 +93,17 @@ namespace Nocturne
                 Close(true,true);
                 return true;
             }
-            bool power = cycle.Powered(now);
+            double sec = cycle.Elapsed(now);
+            bool spread=stagger && !cycle.Empty && (state==Phase.Lowering || state==Phase.Raising);
+            double edge=state==Phase.Lowering ? Cycle.Contact : Cycle.Cut;
+            bool power=cycle.Powered(now);
+            if(spread) {
+                // Latch completed switches even when the next frame is shorter.
+                bool target=state==Phase.Lowering;
+                power=lit;
+                if(lit!=target && sec>=edge-Math.Min(.040,Time.unscaledDeltaTime+.006) &&
+                    StreamBudget.ClaimSwitch(ref switches,sec,edge)) power=target;
+            }
             if (power && !lit) {
                 if (!boost.Begin(Owner, options.Intensity)) return false;
                 lit = true;
@@ -89,7 +113,6 @@ namespace Nocturne
                 lit = false;
             }
             if (lit && !boost.Valid) return false;
-            double sec = cycle.Elapsed(now);
             bool steady = state == Phase.Active;
             // The audio ends before steady operation. Limit owner checks
             // between heading, battery and effect changes.
@@ -103,9 +126,15 @@ namespace Nocturne
                     return true;
                 }
             }
+            if(steady && lastStep==-1 && sec<scanDelay) {
+                nextCheck=now+scanDelay-sec;
+                return true;
+            }
             // Retain the calibrated HUD boot curve after the longer four-pod travel.
-            if(state==Phase.Lowering)
+            if(state==Phase.Lowering){
                 sec=sec<Cycle.Contact ? .54*sec/Cycle.Contact : .54+(sec-Cycle.Contact);
+                if(sec>=.60)sec=Math.Max(.60,sec-scanDelay);
+            }
             else if(state==Phase.Raising && sec>.15)
                 sec=.15+(sec-.15)*.64/(Cycle.RaiseTime-.15);
             else if(state==Phase.Afterglow)sec-=Cycle.RaiseTime-.79;

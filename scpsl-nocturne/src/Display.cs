@@ -79,12 +79,37 @@ namespace Nocturne
         // Only immutable formatting sequences are substituted by SL's built-in
         // TextHint formatter. No player strings or client code are required.
         internal static readonly string[] Parts = {
-            "em>.</mark></size><pos=0><size=1%>.</size>\n",
-            "</size></color><pos=0><size=1%>.</size>\n",
-            "><alpha=#00>.<space=", "%><alpha=#FF><mark=#",
-            "</color></size>\n<", "%><#E1FFECFF><b>",
-            "<voffset=", "em><size=", "em><pos=", "</size>"
+            "<pos=0><size=1%>.</size>\n",
+            "%><alpha=#FF><mark=#",
+            "%><#E1FFECFF><b>",
+            "><alpha=#00>.",
+            "<voffset=",
+            "em><size=",
+            "em><pos=",
+            "</color>",
+            "</size>",
+            "<align="
         };
+        internal static readonly string[] Scan = {
+            "em>.</mark></size><pos=0><size=1%>.</size>\n<voffset=",
+            "em><size=",
+            "><alpha=#00>.<space=",
+            "%><alpha=#FF><mark=#",
+            "</size>\n<voffset=-1",
+            "line-height"};
+        internal static readonly string[] Body = {
+            "%>●</size></color><pos=0><size=1%>.</size>\n<",
+            "em>.</mark></size><pos=0><size=1%>.</size>\n",
+            "em><size=",
+            "><voffset=",
+            "em><pos=",
+            "><alpha=#00>.<space=",
+            "%><alpha=#FF><mark=#",
+            "voffset=",
+            "#BDE6FD",
+            "#4F5358"};
+        internal static string[] Dictionary(int step) => step==0 ? Parts :
+            (step>=13 && step<=31 || step>=59) ? Scan : Body;
         static readonly string[] Tags = {"{0}","{1}","{2}","{3}","{4}","{5}","{6}","{7}","{8}","{9}"};
         static readonly string[] Headings = new string[360], Charges = new string[101];
         const int Slots=72, Levels=10;
@@ -94,16 +119,17 @@ namespace Nocturne
         sealed class Template
         {
             readonly string first, middle, last;
-            public Template(string raw,bool pack)
+            public Template(string raw,bool pack,int step)
             {
                 if (pack) {
+                    var parts=Dictionary(step);
                     string compressed=raw;
                     int cost=0;
-                    for(int i=0;i<Parts.Length;i++) {
-                        compressed=compressed.Replace(Parts[i],Tags[i]);
-                        cost+=Parts[i].Length+3; // type and length go over the wire too
+                    for(int i=0;i<parts.Length;i++) {
+                        compressed=compressed.Replace(parts[i],Tags[i]);
+                        cost+=System.Text.Encoding.UTF8.GetByteCount(parts[i])+3; // type and length go over the wire too
                     }
-                    if(compressed.Length+cost<raw.Length)raw=compressed;
+                    if(System.Text.Encoding.UTF8.GetByteCount(compressed)+cost<System.Text.Encoding.UTF8.GetByteCount(raw))raw=compressed;
                 }
                 int charge=raw.IndexOf('~'), heading=raw.IndexOf('^');
                 if (charge<0) {first=raw;return;}
@@ -112,10 +138,10 @@ namespace Nocturne
                 middle=raw.Substring(charge+1,heading-charge-1);
                 last=raw.Substring(heading+1);
             }
-            public string Render(int pct,int yaw)
+            public string Render(int pct,int yaw,bool live)
             {
                 if (middle==null) return first;
-                string p=Charges[pct] ?? (Charges[pct]=pct.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                string p=live ? "{10}" : Charges[pct] ?? (Charges[pct]=pct.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 if(last==null) return string.Concat(first,p,middle);
                 string angle=Headings[yaw] ?? (Headings[yaw]=Points[((yaw+22)%360)/45]+"   "+yaw.ToString("000",System.Globalization.CultureInfo.InvariantCulture));
                 return string.Concat(first,p,middle,angle,last);
@@ -135,22 +161,35 @@ namespace Nocturne
             }
             return elapsed<.15 ? (elapsed<.075 ? 29 : 31) : 29+Math.Min(15,(int)(elapsed*20));
         }
-        static string View(Phase mode,double t,int pct,int yaw,bool empty,bool pack)
+        static string View(Phase mode,double t,int pct,int yaw,bool empty,bool pack,bool live=false)
         {
             int step=Step(mode,t);
             double at=mode==Phase.Lowering?(step-1)*.05:mode==Phase.Raising?(step-29)*.05:
                 mode==Phase.Afterglow?(step==63?1.2:(step-49+.5)/12):0;
             bool gauge=mode==Phase.Active;
             // Empty, 1 and 2 amber bars, then 2..8 normal bars.
-            int variant=gauge ? (pct*8+99)/100+(pct>15 ? 1 : 0) : (empty ? 1 : 0);
+            int variant=gauge ? Gauge(pct) : (empty ? 1 : 0);
             int slot=(pack ? Slots*Levels : 0)+step*Levels+variant;
             var v=cache[slot];
-            if(v==null) cache[slot]=v=new Template(Build(mode,at,pct,empty),pack);
-            return v.Render(pct,yaw);
+            if(v==null) cache[slot]=v=new Template(Build(mode,at,pct,empty),pack,step);
+            return v.Render(pct,yaw,live);
         }
         internal static void Clear()=>Array.Clear(cache,0,cache.Length);
+        internal static int Gauge(int pct)=>(pct*8+99)/100+(pct>15 ? 1 : 0);
         public static string Frame(Phase mode,double t,int pct,int yaw,bool empty)=>View(mode,t,pct,yaw,empty,false);
         public static string Wire(Phase mode,double t,int pct,int yaw,bool empty)=>View(mode,t,pct,yaw,empty,true);
+        public static string Meter(int pct,int yaw)=>View(Phase.Active,0,pct,yaw,false,true,true);
+        // The client substitutes a colour byte, vertical position, two more
+        // opacity values and progress, all from the same network clock.
+        internal static readonly string Boot=MakeBoot();
+        static string MakeBoot()
+        {
+            var c=new Canvas();
+            c.Glass("05DE84{0}");
+            c.Bar(118,60,1044,2.5,"A6FFBB{2}","{1}");
+            c.Text(640,574,16,White+"{3}","光学自检   /   {4}%",true);
+            return c.ToString();
+        }
         static string Build(Phase mode,double t,int pct,bool empty)
         {
             var c=new Canvas();

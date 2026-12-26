@@ -32,7 +32,7 @@ namespace Nocturne
         public override string Name => "Nocturne";
         public override string Description => "四筒全景夜视仪 · 佩戴、夜视和收镜";
         public override string Author => "Nocturne";
-        public override Version Version => new Version(1, 6, 0);
+        public override Version Version => new Version(1, 7, 0);
         public override Version RequiredApiVersion => new Version(1, 1, 7);
         public override string ConfigFileName => "Nocturne";
         internal static NightPlugin Instance;
@@ -214,23 +214,33 @@ namespace Nocturne
         // point when the server quota ends in the middle of a pass.
         void Stream(double now)
         {
+            int n=0,cold=0,index=0;
+            foreach(var g in snapshot)if(g.JustToggled){
+                n++;
+                if(g.CanStream)cold++;
+            }
             urgent.Clear();background.Clear();
+            bool hold=false;
             foreach(var g in snapshot) {
+                if(g.JustToggled)g.AssignSlot(index++,n,cold);
                 if(!g.CanStream || !g.ValidOwner)continue;
                 if(g.Urgent(now))urgent.Add(g);
-                else background.Add(g);
+                else if(!g.HoldDetails(now))background.Add(g);
+                else hold=true;
             }
             bool hot=urgent.Count>0;
+            bool busy=urgent.Count>=StreamBudget.Crowd;
+            int batch=busy?StreamBudget.BusyBatch:StreamBudget.Batch;
             var queue=hot?urgent:background;
-            int credits=bandwidth.Take(now,hot?StreamBudget.UrgentRate:Options.ModelNodesPerSecond);
-            if(queue.Count==0)return;
+            int credits=bandwidth.Take(now,busy?StreamBudget.BusyRate:hot?StreamBudget.UrgentRate:Options.ModelNodesPerSecond,batch);
+            if(queue.Count==0 || (!hot && hold))return;
             int cursor=(hot?front:back)%queue.Count;
             int limit=Math.Min(credits,queue.Count*StreamBudget.MaxPerPlayer);
             for(int i=0;i<limit;i++){
                 var g=queue[cursor];
                 cursor=(cursor+1)%queue.Count;
                 try {
-                    if(!g.StreamBatch() || !g.NeedsModel)refreshActive=true;
+                    if(!g.StreamBatch(batch) || !g.NeedsModel)refreshActive=true;
                 }catch(Exception ex){
                     Logger.Warn("[Nocturne] Stream error: "+ex.Message);
                     Forget(g.Owner,true);
@@ -256,6 +266,7 @@ namespace Nocturne
                     continue;
                 }
                 Stream(now);
+                int switches=0;
                 foreach (var device in snapshot) {
                     try {
                         if(device.Stowed){
@@ -263,7 +274,7 @@ namespace Nocturne
                             else if(!device.NeedsModel)refreshActive=true;
                             continue;
                         }
-                        if (!device.Update(now)) Forget(device.Owner, true);
+                        if (!device.Update(now,ref switches)) Forget(device.Owner, true);
                         else if (device.Stowed) refreshActive = true;
                     }
                     catch (Exception e) {

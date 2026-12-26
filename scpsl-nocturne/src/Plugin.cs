@@ -32,7 +32,7 @@ namespace Nocturne
         public override string Name => "Nocturne";
         public override string Description => "四筒全景夜视仪 · 佩戴、夜视和收镜";
         public override string Author => "Nocturne";
-        public override Version Version => new Version(1, 7, 0);
+        public override Version Version => new Version(1, 8, 0);
         public override Version RequiredApiVersion => new Version(1, 1, 7);
         public override string ConfigFileName => "Nocturne";
         internal static NightPlugin Instance;
@@ -49,6 +49,7 @@ namespace Nocturne
         double checkPending;
         bool refreshActive;
         Sound sound;
+        internal AnimationCurve Charge {get; private set;}
         CoroutineHandle? loop;
         SSKeybindSetting key;
         internal Settings Options { get; private set; }
@@ -58,6 +59,7 @@ namespace Nocturne
             Options = Config ?? new Settings();
             Options.ModelNodesPerSecond=Mathf.Clamp(Options.ModelNodesPerSecond,256,2400);
             Options.BatterySeconds = Mathf.Clamp(Options.BatterySeconds, 10, 3600);
+            Charge=AnimationCurve.Linear(0,100.49999f,Options.BatterySeconds,.49999f);
             Options.RechargeSeconds = Mathf.Clamp(Options.RechargeSeconds, 5, 3600);
             Options.Intensity = (byte)Math.Max(1, (int)Options.Intensity);
             Options.SoundVolume = float.IsNaN(Options.SoundVolume) ? 0 : Mathf.Clamp01(Options.SoundVolume);
@@ -225,8 +227,8 @@ namespace Nocturne
                 if(g.JustToggled)g.AssignSlot(index++,n,cold);
                 if(!g.CanStream || !g.ValidOwner)continue;
                 if(g.Urgent(now))urgent.Add(g);
-                else if(!g.HoldDetails(now))background.Add(g);
-                else hold=true;
+                else if(g.HoldDetails(now))hold=true;
+                else if(!g.CheckingMeter(now))background.Add(g);
             }
             bool hot=urgent.Count>0;
             bool busy=urgent.Count>=StreamBudget.Crowd;

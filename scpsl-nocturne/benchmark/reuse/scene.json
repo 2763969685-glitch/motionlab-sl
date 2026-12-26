@@ -12,18 +12,18 @@
   "mtu": 1024,
   "cadence": [
     {
-      "seconds": 135.8,
+      "seconds": 136.2,
       "renderedFps": 29.9,
       "low1Fps": 17.8,
       "stalls": 0,
-      "longestStallMs": 92,
+      "longestStallMs": 97,
       "repeatedShare": 0.002
     }
   ],
   "plugins": {
-    "Nocturne.dll": "7940422eaedcee65c1a10f1877fba1ec0ca345ce329fc5c7d204d9845c80fd5c",
+    "Nocturne.dll": "a7b8304b77a475dd122b6191f5f2f972e2aa2bda5f0c28ab530f54286eb02ae4",
     "NocturneLoad.dll": "b905070024a7658a6eb7dc463a2c06ac6ed3e2f2d1b4cc3e9042d1939b074270",
     "LightBench.dll": "8f213e21723abd730fed6bbf254c3b4636f9d4c63e15501f13676250dc25deef",
-    "NocturneRef.dll": "3f3fe62964d8b7d793163b42a4e7c42f979614ba19db6427ee2233d1bf1321db"
+    "NocturneRef.dll": "414afcba3a2d0b2ece1ee9c48c778bc482a9f204b4e6bb28dd7650d0d42017b0"
   }
 }

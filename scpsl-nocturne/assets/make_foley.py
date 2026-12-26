@@ -14,7 +14,7 @@ from scipy import signal
 from scipy.io import wavfile
 
 OUT = Path(__file__).resolve().parent
-RATE, FRAME, SIZE = 48000, 480, 26
+RATE, FRAME, SIZE = 48000, 480, 20
 CLIPS = {"on": 118, "off": 114}
 TAU = 2 * np.pi
 

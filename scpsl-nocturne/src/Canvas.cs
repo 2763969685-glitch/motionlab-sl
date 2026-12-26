@@ -26,7 +26,7 @@ namespace Nocturne
             s.Append("<align=").Append(a).Append('>');
             alignment = a;
         }
-        public void Bar(double x, double y, double w, double h, string color)
+        public void Bar(double x, double y, double w, double h, string color, string offset=null)
         {
             if (h < .65 || w < 1 || y+h < 0 || y>720 || x+w < -185 || x>1465) return;
             // Centered rows end with a zero-advance marker. This gives a
@@ -36,7 +36,7 @@ namespace Nocturne
             double width = w/(Em*scale) - .427;
             if (width < -.15) return;
             Align("center");
-            s.Append("<voffset=").Append(N((Origin-y-h*.5-8.02*scale)/Em)).Append("em>");
+            s.Append("<voffset=").Append(offset ?? N((Origin-y-h*.5-8.02*scale)/Em)).Append("em>");
             s.Append("<pos=").Append(N((x-640)/Em)).Append("em>");
             s.Append("<size=").Append(size).Append("%><alpha=#FF><mark=#").Append(color)
              .Append("><alpha=#00>.<space=").Append(N(width)).Append("em>.</mark>");
@@ -59,8 +59,8 @@ namespace Nocturne
              .Append("%>").Append(symbol)
              .Append("</size></color><pos=0><size=1%>.</size>\n");
         }
-        // Share a baseline and colour. Reset size before the second absolute
-        // position because TMP measures em in the current font size.
+        // Share font size for both markers. TMP measures the second absolute
+        // position in glyph-sized em, so convert the original coordinate.
         public void Pair(double x,double y,double size,string col,string left,string right)
         {
             Align("center");
@@ -68,8 +68,8 @@ namespace Nocturne
             s.Append("<#").Append(col).Append("><voffset=").Append(N((Origin-y-size*.374)/Em))
              .Append("em><pos=").Append(N((x-640-size*.5)/Em)).Append("em><size=").Append(scale)
              .Append("%>").Append(left)
-             .Append("</size><pos=").Append(N((640-x-size*.5)/Em))
-             .Append("em><size=").Append(scale).Append("%>").Append(right)
+             .Append("<pos=").Append(((640-x-size*.5)/size).ToString("0.####",CultureInfo.InvariantCulture))
+             .Append("em>").Append(right)
              .Append("</size></color><pos=0><size=1%>.</size>\n");
         }
         public void Text(double x, double y, double px, string col, string text, bool bold=false)

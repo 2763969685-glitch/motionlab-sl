@@ -9,8 +9,32 @@ namespace Nocturne
 {
     internal sealed class Goggles
     {
-        static readonly HintParameter[] Tokens = Array.ConvertAll<string,HintParameter>(
-            Display.Parts, value => new StringHintParameter(value));
+        static HintParameter[] Tokens(string[] parts) => Array.ConvertAll<string,HintParameter>(
+            parts, value => new StringHintParameter(value));
+        static readonly HintParameter[] MeterTokens=Tokens(Display.Parts);
+        static readonly HintParameter[] ScanTokens=Tokens(Display.Scan), BodyTokens=Tokens(Display.Body);
+        // Native TextHint parameters evaluate on the client's network clock.
+        // Zero end tangents give the same smoothstep motion as the HUD builder.
+        static AnimationCurve Smooth(float time,float a,float b) =>
+            AnimationCurve.EaseInOut(0,a,time,b);
+        // Deliver the scan ahead of contact. Keep every layer transparent
+        // while the tubes are still descending, even on a low-latency client.
+        static readonly AnimationCurve gain=new AnimationCurve(
+            new Keyframe(.054f,0),new Keyframe(.060f,68.3f),new Keyframe(.2997f,39.78f));
+        static readonly AnimationCurve line=Smooth(.66f,21.284f,-4.679f);
+        static readonly AnimationCurve progress=AnimationCurve.Linear(0,0,.66f,100);
+        static AnimationCurve Pulse(float max) => new AnimationCurve(
+            new Keyframe(.054f,0),new Keyframe(.060f,max*.28173f),new Keyframe(.33f,max),
+            new Keyframe(.66f,0,-max*Mathf.PI/.66f,0));
+        static readonly AnimationCurve ink=Pulse(255), highlight=Pulse(216.75f);
+        static HintParameter[] Sweep(double origin) => new HintParameter[] {
+            new AnimationCurveHintParameter(origin,gain,"X2",true),
+            new AnimationCurveHintParameter(origin,line,"0.##",false),
+            new AnimationCurveHintParameter(origin,highlight,"X2",true),
+            new AnimationCurveHintParameter(origin,ink,"X2",true),
+            new AnimationCurveHintParameter(origin,progress,"00",true)
+        };
+        readonly HintParameter[] meter=new HintParameter[MeterTokens.Length+1];
         readonly Cycle cycle;
         readonly Sound sound;
         readonly NightPlugin plugin;
@@ -27,7 +51,8 @@ namespace Nocturne
         public bool Urgent(double now) => CanStream && cycle.Mode==Phase.Lowering &&
             (rig.NeedsCore || cycle.Elapsed(now)<(crowded?StreamBudget.FinishCore:.34));
         public bool HoldDetails(double now) => crowded && (cycle.Mode==Phase.Lowering ||
-            (cycle.Mode==Phase.Active && cycle.Elapsed(now)<StreamBudget.ResumeDetails-Cycle.LowerTime));
+            (cycle.Mode==Phase.Active && cycle.Elapsed(now)<StreamBudget.ResumeDetails));
+        public bool CheckingMeter(double now) => cycle.Mode==Phase.Active && now>=due && now>=nextCheck;
         public bool StreamBatch(int count) => rig.SendBatch(count);
         public bool JustToggled {get;private set;}
         bool crowded,stagger;
@@ -43,7 +68,7 @@ namespace Nocturne
         Phase last = Phase.Stowed;
         bool lit, showing;
         double due, nextNotice, checkEquipment, refresh, nextCheck;
-        int packet, lastStep=-1, lastDegrees=-1, lastPercent=-1;
+        int packet, lastStep=-1, lastDegrees=-1, lastLevel=-1;
         public Goggles(Player p, NightPlugin source, Sound audio)
         {
             Owner = p;
@@ -51,6 +76,7 @@ namespace Nocturne
             sound = audio;
             plugin = source;
             options = source.Options;
+            MeterTokens.CopyTo(meter,0);
             // Offset follow-up polls across the cohort, never the first response.
             displayInterval = .49 + .021 * (p.ConnectionToClient.connectionId & 7);
             if(options.ShowHud && options.UseModel)rig=source.Acquire(p);
@@ -85,7 +111,7 @@ namespace Nocturne
             var state = cycle.Mode;
             if (state != last) {
                 if (state == Phase.Lowering || state == Phase.Raising) packet = 0;
-                lastStep = lastDegrees = lastPercent = -1;
+                lastStep = lastDegrees = lastLevel = -1;
                 due = 0;
                 last = state;
             }
@@ -101,7 +127,7 @@ namespace Nocturne
                 // Latch completed switches even when the next frame is shorter.
                 bool target=state==Phase.Lowering;
                 power=lit;
-                if(lit!=target && sec>=edge-Math.Min(.040,Time.unscaledDeltaTime+.006) &&
+                if(lit!=target && sec>=edge-Math.Min(.052,1.5*Time.unscaledDeltaTime+.006) &&
                     StreamBudget.ClaimSwitch(ref switches,sec,edge)) power=target;
             }
             if (power && !lit) {
@@ -120,20 +146,29 @@ namespace Nocturne
             else sound.Pump(Owner, state==Phase.Lowering, options.SoundVolume, sec, ref packet);
             if (!options.ShowHud || now < due) return true;
             if(rig!=null && rig.Animate(state,sec)) {
-                if(state==Phase.Lowering && sec<Cycle.Contact+.06)return true;
+                if(state==Phase.Lowering) {
+                    if(lastStep!=13 && sec>=.438+1.20*scanDelay)
+                        SendSweep(sec);
+                    return true;
+                }
                 if(state==Phase.Raising && sec>=.15) {
                     if(showing){Owner.SendHint("",.01f);showing=false;}
                     return true;
                 }
             }
-            if(steady && lastStep==-1 && sec<scanDelay) {
-                nextCheck=now+scanDelay-sec;
+            if(steady && lastStep==-1 && sec<Cycle.LowerTime+scanDelay) {
+                nextCheck=now+Cycle.LowerTime+scanDelay-sec;
                 return true;
             }
             // Retain the calibrated HUD boot curve after the longer four-pod travel.
             if(state==Phase.Lowering){
                 sec=sec<Cycle.Contact ? .54*sec/Cycle.Contact : .54+(sec-Cycle.Contact);
-                if(sec>=.60)sec=Math.Max(.60,sec-scanDelay);
+                if(sec>=.60) {
+                    if(sec<.60+scanDelay*.60)return true;
+                    if(lastStep==13)return true;
+                    SendSweep(sec-.54+Cycle.Contact);
+                    return true;
+                }
             }
             else if(state==Phase.Raising && sec>.15)
                 sec=.15+(sec-.15)*.64/(Cycle.RaiseTime-.15);
@@ -142,20 +177,38 @@ namespace Nocturne
             if (!steady && step==lastStep) return true;
             int degrees = state==Phase.Afterglow ? 0 : Mathf.RoundToInt(Owner.Camera.eulerAngles.y) % 360;
             int pct=cycle.Percent;
-            if (steady && degrees==lastDegrees && pct==lastPercent && now<refresh) return true;
-            string frame=Display.Wire(state,sec,pct,degrees,cycle.Empty);
-            float duration=steady ? 3.8f : 1.25f;
-            if(frame.IndexOf('{')>=0) Owner.SendHint(frame,Tokens,null,duration);
-            else Owner.SendHint(frame,duration);
+            int level=Display.Gauge(pct);
+            if (steady && degrees==lastDegrees && level==lastLevel && now<refresh) return true;
+            if(steady) {
+                if(lastStep==-1) {
+                    // RoundToInt(x+.49999) tracks the server's ceiling rule.
+                    var origin=Mirror.NetworkTime.time-(1-cycle.Cell)*options.BatterySeconds;
+                    meter[MeterTokens.Length]=new AnimationCurveHintParameter(origin,plugin.Charge,"0",true);
+                }
+                Owner.SendHint(Display.Meter(pct,degrees),meter,null,6.2f);
+            } else {
+                string frame=Display.Wire(state,sec,pct,degrees,cycle.Empty);
+                if(frame.IndexOf('{')>=0)
+                    Owner.SendHint(frame,Display.Dictionary(step)==Display.Scan ? ScanTokens : BodyTokens,null,1.25f);
+                else Owner.SendHint(frame,1.25f);
+            }
             showing=true;
             lastStep=step;
             if(steady) {
                 lastDegrees=degrees;
-                lastPercent=pct;
-                refresh=now+2.4;
+                lastLevel=level;
+                refresh=now+4.8;
                 due=now+displayInterval;
             }
             return true;
+        }
+
+        void SendSweep(double elapsed)
+        {
+            double origin=Mirror.NetworkTime.time-elapsed+Cycle.Contact+scanDelay;
+            Owner.SendHint(Display.Boot,Sweep(origin),null,1.8f);
+            showing=true;
+            lastStep=13;
         }
 
         public OpticalRig Close(bool restore,bool keepModel=false)

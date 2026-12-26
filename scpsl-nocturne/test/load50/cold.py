@@ -1,4 +1,4 @@
-"""Audit 50-connection, stationary, per-trial cache resets (A = 1.6, B = 1.7)."""
+"""Audit 50-connection, stationary, per-trial cache resets (A = 1.7, B = 1.8)."""
 from bisect import bisect_left
 from pathlib import Path
 from peak import read, export
@@ -40,7 +40,7 @@ def audit(folder,out):
     fields = ("tx","packets","loss","spawns","sbytes","poses","pbytes","hints","hbytes","audio","abytes","allocated","gc","moved")
     windows, rejected, runs, intervals = [], [], [], []
     assigned = set()
-    for run,ver in enumerate(("1.6","1.6","1.7","1.7","1.7","1.7","1.6","1.6"),1):
+    for run,ver in enumerate(("1.7","1.7","1.8","1.8","1.8","1.8","1.7","1.7"),1):
         fresh = run%2==1
         duration = 9.1 if fresh else 5
         a,off = boundaries[2*run-2:2*run]
@@ -52,6 +52,10 @@ def audit(folder,out):
         assert all(rows[i]["lit"]==50 for i in range(light,off+1))
         assert all(rows[i]["lit"]==0 for i in range(dark,b+1))
         done = next(i for i in range(a,b+1) if rows[i]["spawns"]-rows[a]["spawns"]==(10200 if fresh else 0))
+        pose = next(i for i in range(a+1,off) if rows[i]["poses"]>rows[a]["poses"])
+        ready = rows[pose]["spawns"]-rows[a]["spawns"]
+        # Aggregate service counters, not client-side render acknowledgments.
+        assert ready>=50*48 if fresh else ready==0
         def ms(i): return (t[i]-t[a])*1000/hz
         for i in range(a+1,b+1):
             assert i not in assigned
@@ -68,7 +72,8 @@ def audit(folder,out):
                          tx=rows[i]["tx"]-rows[j]["tx"],packets=rows[i]["packets"]-rows[j]["packets"])
                 (windows if 10*span>=9*ticks else rejected).append(w)
         runs.append(dict(run=run,ver=ver,mode="cold" if fresh else "warm",start=a,end=b,off=off,litMs=ms(light),modelMs=ms(done),
-                         darkMs=ms(dark)-ms(off)))
+                         darkMs=ms(dark)-ms(off),poseMs=ms(pose),poseIndex=pose,createdByPose=ready,
+                         firstPoseCount=rows[pose]["poses"]-rows[a]["poses"]))
     # Keep setup, reset and post-test traffic explicitly outside trial totals.
     gaps = [dict(end=i,ticks=t[i]-t[i-1],**{k:rows[i][k]-rows[i-1][k] for k in fields})
             for i in range(1,len(t)) if i not in assigned]
@@ -82,6 +87,10 @@ def audit(folder,out):
     assert good==windows and bad==rejected and len(good)+len(bad)==len(WIDTHS)*len(valid)
     for r in runs:
         part = [x for x in valid if x["run"]==r["run"]]
+        prefix = [x for x in part if x["end"]<=r["poseIndex"]]
+        assert sum(x["poses"] for x in prefix)==prefix[-1]["poses"]==r["firstPoseCount"]
+        assert sum(x["spawns"] for x in prefix)==r["createdByPose"]
+        assert abs(r["poseMs"]-sum(x["ticks"] for x in prefix)*1000/hz)<1e-7
         for k in fields:
             r[k] = sum(x[k] for x in part)
             assert r[k]==rows[r["end"]][k]-rows[r["start"]][k]
@@ -102,7 +111,7 @@ def audit(folder,out):
               ("litMs","modelMs","loss","maxBatch","firstSpawns","on1000Mbps","on1000Pps","on250Mbps","on250Pps","cycle1000Mbps","cycle250Mbps")))
     for k in fields:
         assert sum(r[k] for r in saved)==sum(x[k] for x in valid)
-    for ver in ("1.6","1.7"):
+    for ver in ("1.7","1.8"):
         subset=[r for r in saved if r["ver"]==ver]
         assert len(subset)==4
         for k in fields:
