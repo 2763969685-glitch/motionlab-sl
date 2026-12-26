@@ -19,7 +19,7 @@ namespace Afterimage
         public override string Name => "Afterimage";
         public override string Author => "Afterimage";
         public override string Description => "余像 · 九尾狐与混沌分裂者增援字幕";
-        public override Version Version => new Version(1,1,0);
+        public override Version Version => new Version(1,2,0);
         public override Version RequiredApiVersion => new Version(1,1,7);
         internal static Entrance Current;
         sealed class Viewer
@@ -29,8 +29,10 @@ namespace Afterimage
             internal float Start;
             internal int Frame = -1;
             internal bool Chaos;
+            internal bool Gold;
         }
         readonly List<Viewer> viewers = new List<Viewer>();
+        internal bool GoldWaves;
         CoroutineHandle? loop;
         public override void Enable()
         {
@@ -64,13 +66,15 @@ namespace Afterimage
             if(e.Players==null)return;
             // Let the built-in role card finish. Use the same clock for every viewer in the wave.
             float start=Time.realtimeSinceStartup+7.5f;
-            foreach(var p in e.Players) Begin(p,start);
+            foreach(var p in e.Players) Queue(p,start,GoldWaves);
         }
-        internal bool Begin(Player p,float start)
+        internal bool Begin(Player p,float start) => Queue(p,start,false);
+        internal bool BeginGold(Player p,float start) => Queue(p,start,true);
+        bool Queue(Player p,float start,bool gold)
         {
             if(!Online(p) || (!p.IsNTF && !p.IsChaos))return false;
             Skip(p);
-            viewers.Add(new Viewer { Player=p,Role=p.Role,Chaos=p.IsChaos,Start=start });
+            viewers.Add(new Viewer { Player=p,Role=p.Role,Chaos=p.IsChaos,Gold=gold,Start=start });
             if(!loop.HasValue) loop=Timing.RunCoroutine(Animate());
             return true;
         }
@@ -91,9 +95,9 @@ namespace Afterimage
                         if(now<v.Start)continue;
                         int frame=(int)((now-v.Start)*Film.Fps);
                         if(frame>=Film.Count) {viewers.RemoveAt(i);continue;}
-                        frame=Film.Sample(frame);
+                        frame=Film.Sample(frame,v.Gold);
                         if(frame<0 || frame==v.Frame)continue;
-                        var packet=Film.Get(v.Chaos,frame);
+                        var packet=Film.Get(v.Chaos,frame,v.Gold);
                         v.Player.SendHint(packet.Body,packet.Parameters,null,.45f);
                         v.Frame=frame;
                     }
@@ -109,19 +113,23 @@ namespace Afterimage
     {
         public string Command => "afterimage";
         public string[] Aliases => Array.Empty<string>();
-        public string Description => "afterimage <player id> | status";
+        public string Description => "afterimage <player id> [gold] | style gold|classic | status";
         public bool Execute(ArraySegment<string> args,ICommandSender sender,out string response)
         {
             response="Permission denied";
             var plugin=Entrance.Current;
             if(plugin==null || !Misc.CheckPermission(sender,PlayerPermissions.ServerConfigs))return false;
             response=Description;
-            if(args.Count!=1)return false;
+            if(args.Count<1 || args.Count>2)return false;
             string arg=args.Array[args.Offset];
-            if(arg=="status"){response="AFTERIMAGE_ACTIVE "+plugin.Count;return true;}
+            string style=args.Count==2?args.Array[args.Offset+1]:"classic";
+            if(style!="classic" && style!="gold")return false;
+            if(arg=="status" && args.Count==1){response="AFTERIMAGE_ACTIVE "+plugin.Count+" style="+(plugin.GoldWaves?"gold":"classic");return true;}
+            if(arg=="style" && args.Count==2){plugin.GoldWaves=style=="gold";response="AFTERIMAGE_STYLE "+style;return true;}
             if(!int.TryParse(arg,out int id))return false;
             var p=Player.Get(id);
-            if(!plugin.Begin(p,Time.realtimeSinceStartup+.32f)){response="Expected live NTF or Chaos player.";return false;}
+            float start=Time.realtimeSinceStartup+.32f;
+            if(!(style=="gold"?plugin.BeginGold(p,start):plugin.Begin(p,start))){response="Expected live NTF or Chaos player.";return false;}
             response="AFTERIMAGE_CUE "+p.Role;
             return true;
         }

@@ -13,21 +13,22 @@ namespace Afterimage
 {
     public static class InspectFilm
     {
-        public static string[] All(bool chaos)
+        public static string[] All(bool chaos,bool gold)
         {
             var lines=new string[Film.Count];
             int last=-1, total=0;
             for(int i=0;i<lines.Length;i++)
             {
-                var frame=Film.Get(chaos,i);
+                var frame=Film.Get(chaos,i,gold);
                 string raw=frame.Body;
                 var pieces=Array.ConvertAll<HintParameter,object>(frame.Parameters,x=>x.Text);
-                if(!Object.ReferenceEquals(frame,Film.Get(chaos,i)))throw new Exception("Cache missed "+i);
-                int sample=Film.Sample(i);
+                if(!Object.ReferenceEquals(frame,Film.Get(chaos,i,gold)))throw new Exception("Cache missed "+i);
+                int sample=Film.Sample(i,gold);
                 bool send=sample!=last;
                 if(sample>i||sample<last||i-sample>7)throw new Exception("Bad sample at "+i);
-                if(send){if(sample!=i||i-last>7)throw new Exception("Bad refresh "+i);total++;last=i;}
+                if(send){if(sample!=i||i-last>6)throw new Exception("Bad refresh "+i);total++;last=i;}
                 string formatted=String.Format(CultureInfo.InvariantCulture,raw,pieces);
+                if(formatted!=Film.Render(chaos,i,gold))throw new Exception("Packed text differs at "+i);
                 if(formatted.Contains("{") || formatted.Contains("}") || formatted.Contains("NaN") || formatted.Contains("Infinity"))
                     throw new Exception("Bad template "+i);
                 if(!formatted.StartsWith("<line-height=0%>") || !formatted.EndsWith("</line-height>"))
@@ -48,9 +49,10 @@ namespace Afterimage
                 }
                 int paramBytes=0;
                 foreach(var field in frame.Parameters)paramBytes+=Encoding.UTF8.GetByteCount(field.Text);
-                lines[i]=String.Join(",",chaos?"chaos":"mtf",i,Encoding.UTF8.GetByteCount(raw),Encoding.UTF8.GetByteCount(formatted),paramBytes,send?1:0);
+                if(i==2*Film.Fps && gold!=formatted.Contains("○"))throw new Exception("Wrong theme");
+                lines[i]=String.Join(",",(chaos?"chaos":"mtf")+(gold?"_gold":""),i,Encoding.UTF8.GetByteCount(raw),Encoding.UTF8.GetByteCount(formatted),paramBytes,send?1:0,frame.Parameters.Length);
             }
-            if(last!=Film.Count-1 || total>95)throw new Exception("Missing clear or excessive sends");
+            if(last!=Film.Count-1 || total!=(gold?47:48))throw new Exception("Unexpected send schedule");
             return lines;
         }
         public static void Clear(){Film.Clear();}
@@ -61,16 +63,20 @@ Add-Type -TypeDefinition ($film+[Environment]::NewLine+$extra)
 $old=[Threading.Thread]::CurrentThread.CurrentCulture
 try {
     [Threading.Thread]::CurrentThread.CurrentCulture='de-DE'
-    $data=@("team,index,packedUtf8,expandedUtf8,paramUtf8,send";[Afterimage.InspectFilm]::All($false);[Afterimage.InspectFilm]::All($true))
+    function Get-Frames {
+        "team,index,packedUtf8,expandedUtf8,paramUtf8,send,parameters"
+        foreach($gold in $false,$true){foreach($chaos in $false,$true){[Afterimage.InspectFilm]::All($chaos,$gold)}}
+    }
+    $data=@(Get-Frames)
     [Afterimage.InspectFilm]::Clear()
     [Threading.Thread]::CurrentThread.CurrentCulture='zh-CN'
-    $fresh=@("team,index,packedUtf8,expandedUtf8,paramUtf8,send";[Afterimage.InspectFilm]::All($false);[Afterimage.InspectFilm]::All($true))
+    $fresh=@(Get-Frames)
     if(Compare-Object $data $fresh -SyncWindow 0){throw 'Unexpected difference after culture change and cache reset'}
     $csv=Join-Path $PSScriptRoot '../work/frames.csv'
     $null=New-Item (Split-Path -Parent $csv) -ItemType Directory -Force
     $data|Set-Content -LiteralPath $csv -Encoding utf8
     $frames=Import-Csv -LiteralPath $csv
-    foreach($team in 'mtf','chaos'){
+    foreach($team in 'mtf','chaos','mtf_gold','chaos_gold'){
         $rows=@($frames|Where-Object team -eq $team)
         if($rows.Count -ne 144 -or (($rows.index -join ',') -ne ((0..143) -join ','))){throw "Missing frame $team"}
         $max=($rows | Measure-Object packedUtf8 -Maximum).Maximum

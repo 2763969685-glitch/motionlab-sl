@@ -6,7 +6,7 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 [**四筒夜视仪 Nocturne 1.8.0**](scpsl-nocturne/) · [SL 14.2.9 插件](scpsl-nocturne/release/Nocturne.dll) · [实机录像](scpsl-nocturne/release/PN-04-50.mp4) · [50 人发包与带宽对照](scpsl-nocturne/benchmark/RESULTS.md)
 
-[**余像 Afterimage 1.1.0**](scpsl-afterimage/) · 九尾狐与混沌分裂者入场字幕 · [SL 14.2.9 插件](scpsl-afterimage/release/Afterimage.dll) · [实机录像](scpsl-afterimage/release/Afterimage-SL.mp4) · [发包与带宽对照](scpsl-afterimage/benchmark/)
+[**余像 Afterimage 1.2.0**](scpsl-afterimage/) · 九尾狐与混沌入场字幕、金色徽标 · [SL 14.2.9 插件](scpsl-afterimage/release/Afterimage.dll) · [金色实录](scpsl-afterimage/release/Afterimage-Gold-SL.mp4) · [蓝绿实录](scpsl-afterimage/release/Afterimage-SL.mp4) · [40 人发包与带宽实测](scpsl-afterimage/benchmark/40/)
 
 [**紫色旋涡门 VioletGate 1.2.0**](scpsl-violet-gate/) · [SL 14.2.9 插件](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate.dll) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate-SL.mp4) · [40 人离线压测](scpsl-violet-gate/Load-40.md)
 

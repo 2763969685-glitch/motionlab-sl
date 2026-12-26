@@ -53,8 +53,10 @@ namespace LabApi.Features.Wrappers {
         public bool IsChaos=>Role==PlayerRoles.RoleTypeId.ChaosRifleman;
         public bool IsNTF=>Role==PlayerRoles.RoleTypeId.NtfSergeant;
         public readonly List<string> Seen=new List<string>();
+        public float VisibleUntil;
         public void SendHint(string text,Hints.HintParameter[] fields,object fx,float duration) {
             if(duration<=0||duration>.5f)throw new Exception("stale hint risk");
+            VisibleUntil=UnityEngine.Time.realtimeSinceStartup+duration;
             Seen.Add(string.Format(text,Array.ConvertAll<Hints.HintParameter,object>(fields,p=>p.Text)));
         }
         public static Player Get(CommandSystem.ICommandSender sender)=>(Player)sender;
@@ -76,6 +78,39 @@ namespace Afterimage {
     using LabApi.Events.Handlers;
     public static class Simulation {
         static void Check(bool ok,string what){if(!ok)throw new Exception(what);}
+        static void ExerciseWave(bool gold, int hz){
+            var m=new Entrance { GoldWaves=gold };
+            var players=new Player[40];
+            for(int i=0;i<players.Length;i++)players[i]=new Player {Role=i%2==0?RoleTypeId.NtfSergeant:RoleTypeId.ChaosRifleman};
+            Timing.At(0);
+            m.Enable();
+            ServerEvents.WaveRespawned(new WaveRespawnedEventArgs{Players=players});
+            Check(m.Count==40,"initial audience");
+            int sent=0;
+            float last=7.5f;
+            for(int i=0;i<=14*hz;i++){
+                float t=i/(float)hz;
+                Timing.At(t);
+                Timing.At(t); // A second update at the same time must not resend.
+                int n=players[0].Seen.Count;
+                Check(n==sent || n==sent+1,"catch-up burst");
+                if(n==sent)continue;
+                Check(t>=7.5f && t-last<.45f,"early or stale hint");
+                foreach(var p in players){
+                    Check(p.Seen.Count==n,"missed viewer");
+                    Check(p.Seen[n-1]==players[p.IsNTF?0:1].Seen[n-1],"mismatched cue");
+                }
+                sent=n;
+                last=t;
+            }
+            int budget=gold?47:48;
+            Check(m.Count==0 && sent<=budget && sent>0 && (hz<30 || sent==budget),"send budget");
+            // At 20 Hz the last update can skip the 1/24 s clear frame. In
+            // that case the previous Hint must expire by the next half-second.
+            foreach(var p in players)Check(!p.Seen[sent-1].Contains("<mark") ||
+                (hz<24 && p.VisibleUntil<=14f),"last frame should clear");
+            m.Disable();
+        }
         public static void Run(){
             var m=new Entrance();
             var blue=new Player{ Role=RoleTypeId.NtfSergeant };
@@ -99,9 +134,26 @@ namespace Afterimage {
             Timing.At(24f);Check(m.Count==0,"time limit");
             ServerEvents.WaveRespawned(batch);ServerEvents.RoundEnded(null);Check(m.Count==0,"round end");
             ServerEvents.WaveRespawned(batch);ServerEvents.RoundRestarted();Check(m.Count==0,"restart");
-            ServerEvents.WaveRespawned(batch);m.Disable();Timing.At(35f);
+            var cue=new Cue();
+            var mode=new ArraySegment<string>(new[]{"style","gold"});
+            Check(!cue.Execute(mode,blue,out _) && !m.GoldWaves,"gold permission");
+            blue.Admin=true;blue.Role=RoleTypeId.NtfSergeant;
+            Check(cue.Execute(mode,blue,out _) && m.GoldWaves,"gold on");
+            ServerEvents.WaveRespawned(batch);
+            Check(cue.Execute(new ArraySegment<string>(new[]{"style","classic"}),blue,out _) && !m.GoldWaves,"restore classic");
+            Timing.At(33.8f);
+            Check(blue.Seen[blue.Seen.Count-1].Contains("ＥＰＳＩＬＯＮ") && lime.Seen[lime.Seen.Count-1].Contains("ＣＨＡＯＳ"),"wave style locked");
+            Check(lime.Seen[lime.Seen.Count-1].Contains("○"),"gold halo");
+            ServerEvents.WaitingForPlayers();Check(m.Count==0,"lobby");
+            ServerEvents.WaveRespawned(batch);Timing.At(43.5f);
+            Check(!lime.Seen[lime.Seen.Count-1].Contains("○"),"classic restored");
+            m.Disable();Timing.At(55f);
             Check(m.Count==0 && ServerEvents.WaveRespawned==null && ServerEvents.RoundEnded==null &&
                   ServerEvents.WaitingForPlayers==null && ServerEvents.RoundRestarted==null,"cleanup");
+            foreach(int hz in new[]{20,30,60,120}){
+                ExerciseWave(false,hz);
+                ExerciseWave(true,hz);
+            }
         }
     }
 }

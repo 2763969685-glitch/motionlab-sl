@@ -1,0 +1,57 @@
+{
+  "evidence": "dcd1bdfdff154e67884f7d5d650ca147",
+  "video": "mod-input-68460-actions-71c3158d31a64fd09a50013b53d47b16.mp4",
+  "sourceHash": "4E92A6B2C56699C8B7BFB5EBFF3C24C5DFB7665223865FE5266B8BB33AB0624A",
+  "capturePreset": "test",
+  "graphicsPreset": "lowest",
+  "cadence": {
+    "mod-input-68460/actions-71c3158d31a64fd09a50013b53d47b16": {
+      "seconds": 35.5,
+      "renderedFps": 30.0,
+      "low1Fps": 19.2,
+      "stalls": 0,
+      "longestStallMs": 74,
+      "repeatedShare": 0.001
+    },
+    "mod-input-68460/background-gameplay": {
+      "seconds": 0.1,
+      "renderedFps": 17.5,
+      "low1Fps": 17.5,
+      "stalls": 0,
+      "longestStallMs": 57,
+      "repeatedShare": 0.111
+    }
+  },
+  "cuts": [
+    {
+      "team": "gold",
+      "sourceIn": 27.86079,
+      "sourceOut": 35.24086,
+      "action": "8f66414cb346437286ea74ee2d153a1e"
+    }
+  ],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1",
+      "duration": "7.366667",
+      "nb_read_frames": "222"
+    },
+    {
+      "codec_name": "aac",
+      "r_frame_rate": "0/0",
+      "duration": "7.380000",
+      "nb_read_frames": "346"
+    }
+  ],
+  "triggers": [
+    "AFTERIMAGE#AFTERIMAGE_CUE NtfSergeant",
+    "AFTERIMAGE#AFTERIMAGE_ACTIVE 0 style=classic",
+    "AFTERIMAGE#AFTERIMAGE_CUE ChaosRifleman",
+    "AFTERIMAGE#AFTERIMAGE_ACTIVE 0 style=classic",
+    "AFTERIMAGE#AFTERIMAGE_CUE NtfSergeant",
+    "AFTERIMAGE#AFTERIMAGE_ACTIVE 0 style=classic"
+  ]
+}

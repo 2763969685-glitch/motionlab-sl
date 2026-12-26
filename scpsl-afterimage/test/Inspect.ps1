@@ -17,7 +17,8 @@ function Invoke-FactionShot([string]$name,[string]$role,[string]$door,[int]$angl
     $null=Invoke-LabPlay @(1.55)
     $null=Invoke-LabPlay -Capture -Audio @(@{for=.7;shot="$name-lead"})
     if($Context.Bandwidth){Invoke-Meter "start $label"}
-    $msg=(Invoke-LabServer "/$cmd $($scene.me.id)") -join ' '
+    $variant=if($name -eq 'gold'){' gold'}else{''}
+    $msg=(Invoke-LabServer "/$cmd $($scene.me.id)$variant") -join ' '
     if($msg -notmatch 'AFTERIMAGE_CUE'){throw $msg}
     if(!$Baseline){$msg|Add-Content "$($Context.Evidence)/cues.txt"}
     $null=Invoke-LabPlay -Capture -Audio @(
@@ -37,3 +38,4 @@ if($Context.Bandwidth){Invoke-FactionShot 'blue' NtfSergeant GATE_B -17 -Baselin
 Invoke-FactionShot 'blue' NtfSergeant GATE_B -17
 Invoke-FactionShot 'green' ChaosRifleman HCZ_ARMORY -8
 if($Context.Bandwidth){Invoke-FactionShot 'green' ChaosRifleman HCZ_ARMORY -8 -Baseline}
+if(!$Context.Bandwidth){Invoke-FactionShot 'gold' NtfSergeant GATE_B -12}

@@ -1,4 +1,5 @@
 param([Parameter(Mandatory)][string]$Evidence,
+      [ValidateSet('classic','gold','all')][string]$Mode='classic',
       [string]$Out=(Join-Path $PSScriptRoot '../output'))
 $ErrorActionPreference='Stop'
 # The capture continues while the scene changes. Use the runner's per-action
@@ -11,7 +12,11 @@ if(!$result.passed -or $result.headless -or $result.renderless){throw 'A success
 $segments=Get-Content "$Evidence/capture-segments.json" -Encoding utf8 -Raw | ConvertFrom-Json
 $plays=Get-Content "$Evidence/play.jsonl" -Encoding utf8 | ForEach-Object {$_|ConvertFrom-Json}
 $cues=Get-Content "$Evidence/cues.txt" -Encoding utf8
-if(@($cues|Where-Object {$_ -match 'AFTERIMAGE_ACTIVE 0'}).Count -ne 2){throw 'Missing completion receipt'}
+$teams=@('blue','green')
+if($Mode -eq 'gold'){$teams=@('gold')}
+if($Mode -eq 'all'){$teams+='gold'}
+$expected=if(@($plays|Where-Object {$_.shots.'gold-title'}).Count){3}else{2}
+if(@($cues|Where-Object {$_ -match 'AFTERIMAGE_ACTIVE 0'}).Count -ne $expected){throw 'Missing completion receipt'}
 function Format-Seconds([double]$t){$t.ToString('0.00000',[CultureInfo]::InvariantCulture)}
 function Find-Segment([string]$id){
     $found=@($segments|Where-Object id -eq $id)
@@ -21,7 +26,7 @@ function Find-Segment([string]$id){
 $filters=@()
 $notes=@()
 $seq=0
-foreach($name in 'blue','green'){
+foreach($name in $teams){
     $primary=@($plays|Where-Object {$_.shots."$name-title"})
     $lead=@($plays|Where-Object {$_.shots."$name-lead"})
     if($primary.Count -ne 1 -or $lead.Count -ne 1){throw "Missing views for $name"}
@@ -39,8 +44,9 @@ foreach($name in 'blue','green'){
     }
     $seq++
 }
-$filters+='[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]'
-$movie="$Out/Afterimage-SL.mp4"
+$inputs=(0..($seq-1)|ForEach-Object {"[v$_][a$_]"}) -join ''
+$filters+="$($inputs)concat=n=$($seq):v=1:a=1[v][a]"
+$movie=if($Mode -eq 'gold'){"$Out/Afterimage-Gold-SL.mp4"}elseif($Mode -eq 'all'){"$Out/Afterimage-All-SL.mp4"}else{"$Out/Afterimage-SL.mp4"}
 & ffmpeg -nostdin -v error -y -i $clip -filter_complex ($filters -join ';') -map '[v]' -map '[a]' -c:v libx264 -preset fast -threads 5 -crf 15 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart $movie
 if($LASTEXITCODE){throw 'Encoding failed'}
 & ffmpeg -nostdin -v error -xerror -i $movie -f null -
