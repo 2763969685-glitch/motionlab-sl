@@ -11,9 +11,9 @@ function Build-Instrument([string]$Name,[string[]]$Files){
     if($LASTEXITCODE){throw "Failed to build $Name"}
     Get-Item "$base/$Name.dll" | Select-Object Name,Length
 }
-# Only namespace, plugin and command names differ from the original 1.1 baseline.
+# Only namespace, plugin and command names differ from the original 1.2.0 baseline.
 foreach($file in 'Film.cs','Plugin.cs'){
-    $source=Get-Content "$PSScriptRoot/../v11/$file" -Raw -Encoding utf8
+    $source=Get-Content "$PSScriptRoot/../v12/$file" -Raw -Encoding utf8
     $source.Replace('namespace Afterimage','namespace AfterOld').Replace('Name => "Afterimage"','Name => "AfterOld"').Replace('Command => "afterimage"','Command => "afterold"').Replace('Command => "skipintro"','Command => "skipold"') | Set-Content "$base/$file" -Encoding utf8
 }
 Build-Instrument 'AfterOld' @("$base/Film.cs","$base/Plugin.cs")

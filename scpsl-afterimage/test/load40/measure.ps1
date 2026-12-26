@@ -81,7 +81,7 @@ try{
     Start-Sleep -Seconds 9
     $hintId=Invoke-CohortMeter 'init' 0 0
     $done=0
-    foreach($label in 'blue_old','blue_new','gold_new','green_new','green_old'){
+    foreach($label in 'blue_old','blue_new','gold_old','gold_new','green_new','green_old'){
         if($label -eq 'green_new'){
             $role='ChaosRifleman'
             Invoke-CohortMeter 'chaos' $done 0

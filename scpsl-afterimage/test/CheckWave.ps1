@@ -55,7 +55,7 @@ namespace LabApi.Features.Wrappers {
         public readonly List<string> Seen=new List<string>();
         public float VisibleUntil;
         public void SendHint(string text,Hints.HintParameter[] fields,object fx,float duration) {
-            if(duration<=0||duration>.5f)throw new Exception("stale hint risk");
+            if(duration<=0||duration>1.43f)throw new Exception("stale hint risk");
             VisibleUntil=UnityEngine.Time.realtimeSinceStartup+duration;
             Seen.Add(string.Format(text,Array.ConvertAll<Hints.HintParameter,object>(fields,p=>p.Text)));
         }
@@ -87,7 +87,7 @@ namespace Afterimage {
             ServerEvents.WaveRespawned(new WaveRespawnedEventArgs{Players=players});
             Check(m.Count==40,"initial audience");
             int sent=0;
-            float last=7.5f;
+            float lastExpiry=7.5f;
             for(int i=0;i<=14*hz;i++){
                 float t=i/(float)hz;
                 Timing.At(t);
@@ -95,20 +95,17 @@ namespace Afterimage {
                 int n=players[0].Seen.Count;
                 Check(n==sent || n==sent+1,"catch-up burst");
                 if(n==sent)continue;
-                Check(t>=7.5f && t-last<.45f,"early or stale hint");
+                Check(t>=7.5f && (sent==0 || t<lastExpiry),"early or stale hint");
                 foreach(var p in players){
                     Check(p.Seen.Count==n,"missed viewer");
                     Check(p.Seen[n-1]==players[p.IsNTF?0:1].Seen[n-1],"mismatched cue");
                 }
                 sent=n;
-                last=t;
+                lastExpiry=players[0].VisibleUntil;
             }
-            int budget=gold?47:48;
+            int budget=gold?36:37;
             Check(m.Count==0 && sent<=budget && sent>0 && (hz<30 || sent==budget),"send budget");
-            // At 20 Hz the last update can skip the 1/24 s clear frame. In
-            // that case the previous Hint must expire by the next half-second.
-            foreach(var p in players)Check(!p.Seen[sent-1].Contains("<mark") ||
-                (hz<24 && p.VisibleUntil<=14f),"last frame should clear");
+            foreach(var p in players)Check(p.VisibleUntil>=13.49f && p.VisibleUntil<13.55f,"timed expiry");
             m.Disable();
         }
         public static void Run(){
@@ -144,6 +141,8 @@ namespace Afterimage {
             Timing.At(33.8f);
             Check(blue.Seen[blue.Seen.Count-1].Contains("ＥＰＳＩＬＯＮ") && lime.Seen[lime.Seen.Count-1].Contains("ＣＨＡＯＳ"),"wave style locked");
             Check(lime.Seen[lime.Seen.Count-1].Contains("○"),"gold halo");
+            Check(m.Skip(lime) && lime.VisibleUntil<33.85f,"interrupt held hint");
+            Check(m.Count==1 && blue.VisibleUntil>34f,"other viewer remains active");
             ServerEvents.WaitingForPlayers();Check(m.Count==0,"lobby");
             ServerEvents.WaveRespawned(batch);Timing.At(43.5f);
             Check(!lime.Seen[lime.Seen.Count-1].Contains("○"),"classic restored");

@@ -1,33 +1,33 @@
 {
-  "evidence": "dcd1bdfdff154e67884f7d5d650ca147",
-  "video": "mod-input-68460-actions-71c3158d31a64fd09a50013b53d47b16.mp4",
-  "sourceHash": "4E92A6B2C56699C8B7BFB5EBFF3C24C5DFB7665223865FE5266B8BB33AB0624A",
+  "evidence": "c93bd5c91c0e45f4a660924e623eb27e",
+  "video": "mod-input-56852-actions-58926786407149118c535a99a3cf145b.mp4",
+  "sourceHash": "2706FD880BAD463F0EB6172788313981C415FDF02FF8CA68476E94AC9CEB615F",
   "capturePreset": "test",
   "graphicsPreset": "lowest",
   "cadence": {
-    "mod-input-68460/actions-71c3158d31a64fd09a50013b53d47b16": {
-      "seconds": 35.5,
-      "renderedFps": 30.0,
-      "low1Fps": 19.2,
+    "mod-input-56852/actions-58926786407149118c535a99a3cf145b": {
+      "seconds": 35.9,
+      "renderedFps": 29.8,
+      "low1Fps": 14.0,
       "stalls": 0,
-      "longestStallMs": 74,
-      "repeatedShare": 0.001
+      "longestStallMs": 90,
+      "repeatedShare": 0.008
     },
-    "mod-input-68460/background-gameplay": {
+    "mod-input-56852/background-gameplay": {
       "seconds": 0.1,
-      "renderedFps": 17.5,
-      "low1Fps": 17.5,
+      "renderedFps": 17.9,
+      "low1Fps": 17.9,
       "stalls": 0,
-      "longestStallMs": 57,
+      "longestStallMs": 56,
       "repeatedShare": 0.111
     }
   },
   "cuts": [
     {
       "team": "gold",
-      "sourceIn": 27.86079,
-      "sourceOut": 35.24086,
-      "action": "8f66414cb346437286ea74ee2d153a1e"
+      "sourceIn": 28.23181,
+      "sourceOut": 35.55054,
+      "action": "4f1ba662b8b245a285a36243ec209b10"
     }
   ],
   "streams": [
@@ -36,14 +36,14 @@
       "width": 1280,
       "height": 720,
       "r_frame_rate": "30/1",
-      "duration": "7.366667",
-      "nb_read_frames": "222"
+      "duration": "7.300000",
+      "nb_read_frames": "219"
     },
     {
       "codec_name": "aac",
       "r_frame_rate": "0/0",
-      "duration": "7.380000",
-      "nb_read_frames": "346"
+      "duration": "7.319000",
+      "nb_read_frames": "344"
     }
   ],
   "triggers": [

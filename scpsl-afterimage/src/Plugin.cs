@@ -19,7 +19,7 @@ namespace Afterimage
         public override string Name => "Afterimage";
         public override string Author => "Afterimage";
         public override string Description => "余像 · 九尾狐与混沌分裂者增援字幕";
-        public override Version Version => new Version(1,2,0);
+        public override Version Version => new Version(1,2,1);
         public override Version RequiredApiVersion => new Version(1,1,7);
         internal static Entrance Current;
         sealed class Viewer
@@ -28,6 +28,7 @@ namespace Afterimage
             internal RoleTypeId Role;
             internal float Start;
             internal int Frame = -1;
+            internal float HeldUntil;
             internal bool Chaos;
             internal bool Gold;
         }
@@ -57,6 +58,7 @@ namespace Afterimage
         {
             if(loop.HasValue) Timing.KillCoroutines(loop.Value);
             loop=null;
+            foreach(var viewer in viewers)CancelHold(viewer);
             viewers.Clear();
         }
         static bool Online(Player p) => p!=null && !p.IsDestroyed && !p.IsHost && !p.IsDummy && p.IsReady && p.IsAlive &&
@@ -78,7 +80,30 @@ namespace Afterimage
             if(!loop.HasValue) loop=Timing.RunCoroutine(Animate());
             return true;
         }
-        internal bool Skip(Player p) => viewers.RemoveAll(v=>v.Player==p)>0;
+        // A manual skip or replacement can interrupt a long title hold.
+        // Leave other roles' Hint layers alone and never clear pending cues.
+        static void CancelHold(Viewer v)
+        {
+            if(v.HeldUntil<=Time.realtimeSinceStartup)return;
+            try
+            {
+                if(Online(v.Player) && v.Player.Role==v.Role)
+                    v.Player.SendHint("<#00000000>.",Array.Empty<HintParameter>(),null,.04f);
+            }
+            catch(Exception ex) { Log.Error("[Afterimage] "+ex); }
+        }
+        internal bool Skip(Player p)
+        {
+            for(int i=viewers.Count-1;i>=0;i--)
+            {
+                if(viewers[i].Player!=p)continue;
+                var v=viewers[i];
+                viewers.RemoveAt(i);
+                CancelHold(v);
+                return true;
+            }
+            return false;
+        }
         internal int Count => viewers.Count;
         IEnumerator<float> Animate()
         {
@@ -93,12 +118,14 @@ namespace Afterimage
                     {
                         if(!Online(v.Player) || v.Player.Role!=v.Role) {viewers.RemoveAt(i);continue;}
                         if(now<v.Start)continue;
-                        int frame=(int)((now-v.Start)*Film.Fps);
-                        if(frame>=Film.Count) {viewers.RemoveAt(i);continue;}
-                        frame=Film.Sample(frame,v.Gold);
+                        int tick=(int)((now-v.Start)*Film.Fps);
+                        if(tick>=Film.Count) {viewers.RemoveAt(i);continue;}
+                        int frame=Film.Sample(tick,v.Gold);
                         if(frame<0 || frame==v.Frame)continue;
                         var packet=Film.Get(v.Chaos,frame,v.Gold);
-                        v.Player.SendHint(packet.Body,packet.Parameters,null,.45f);
+                        float duration=Film.Lifetime(tick,v.Gold);
+                        v.Player.SendHint(packet.Body,packet.Parameters,null,duration);
+                        v.HeldUntil=duration>.45f ? now+duration : 0;
                         v.Frame=frame;
                     }
                     catch(Exception ex) {viewers.RemoveAt(i); Log.Error("[Afterimage] "+ex);}

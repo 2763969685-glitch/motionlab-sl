@@ -11,11 +11,11 @@ namespace Afterimage
     {
         internal const int Fps=24, Count=Fps*6;
         const double Em=23.11, Base=553.90;
-        // Keep the falling spark at 24 Hz. Letter motion uses 12 Hz and the
-        // settled composition is refreshed within 250 ms of a 450 ms hint.
-        static readonly int[] Exit={77,80,83,85,87,89,91,93,95,98,101,105,111,117,123,129,133,137,140,143};
-        static readonly int[] Classic=Schedule(new[]{1,3,5,7,9,11,13,15,17,20,22,24,26,28,30,32,34,36,38,40,42,45,48,51,55,61,67,73});
-        static readonly int[] Gold=Schedule(new[]{1,2,3,4,5,6,7,8,10,12,14,16,18,20,22,24,26,29,33,36,40,44,50,56,62,68,73});
+        // Keep the spark at 24 Hz and letter motion at 12 Hz. Leave settled
+        // frames on the client until the next visible change.
+        static readonly int[] Exit={76,80,83,86,89,92,95,98,101,106,128,132,136,139};
+        static readonly int[] Classic=Schedule(new[]{1,3,5,7,9,11,14,17,20,22,24,26,28,30,32,34,36,38,41,44,47,50,54});
+        static readonly int[] Gold=Schedule(new[]{1,2,3,4,5,6,7,8,10,12,14,16,18,20,22,24,27,30,34,38,42,46});
         static int[] Schedule(int[] intro)
         {
             var result=new int[Count];
@@ -29,6 +29,16 @@ namespace Afterimage
             return result;
         }
         internal static int Sample(int tick,bool gold=false)=>tick<1?-1:(gold?Gold:Classic)[tick];
+        internal static float Lifetime(int tick,bool gold)
+        {
+            // A late update must never restart a complete hold. The final cue
+            // expires at the end of the film without sending an empty Hint.
+            int end=tick+1;
+            int frame=Sample(tick,gold);
+            while(end<Count && Sample(end,gold)==frame)end++;
+            float remaining=(end-tick)/(float)Fps;
+            return end==Count?remaining:Math.Max(.45f,remaining+.17f);
+        }
         internal sealed class Frame
         {
             internal readonly string Body;
@@ -37,8 +47,24 @@ namespace Afterimage
             {
                 // Parameters are serialized on EVERY SendHint. Select only tags
                 // whose repetitions pay back the parameter and formatting cost.
-                var used=new HintParameter[Pieces.Length];
+                var used=new HintParameter[Keys.Length];
                 int count=0;
+                // All title layers share the width, emphasis and often the
+                // whole word. Capture it once, including its full-width text.
+                int begin=raw.Contains("<mspace=1em>")?-1:raw.IndexOf("<mspace=",StringComparison.Ordinal);
+                if(begin>=0)
+                {
+                    int end=raw.IndexOf("</i>",begin,StringComparison.Ordinal);
+                    if(end>begin)
+                    {
+                        var run=raw.Substring(begin,end-begin);
+                        if(raw.IndexOf(run,end,StringComparison.Ordinal)>=0)
+                        {
+                            raw=raw.Replace(run,Keys[count]);
+                            used[count++]=new StringHintParameter(run);
+                        }
+                    }
+                }
                 for(int i=0;i<Pieces.Length;i++)
                 {
                     string piece=Pieces[i];
@@ -68,7 +94,7 @@ namespace Afterimage
         static readonly string[] Keys=MakeKeys();
         static string[] MakeKeys()
         {
-            var keys=new string[Pieces.Length];
+            var keys=new string[Pieces.Length+1];
             for(int i=0;i<keys.Length;i++) keys[i]="{"+i.ToString(CultureInfo.InvariantCulture)+"}";
             return keys;
         }
@@ -137,7 +163,9 @@ namespace Afterimage
             for(int j=0;j<id.Length;j++)
             {
                 double u=S((t-.44*j/(id.Length-1))/.27);
-                if(u>=1){row.Append(id[j]);continue;}
+                // In the last 20% of cubic easing rotation is below half a
+                // degree and size differs by less than one percent.
+                if(u>=.8){row.Append(id[j]);continue;}
                 if(u<=0)
                 {
                     row.Append("<#00000000><size=").Append(Size(px*.21)).Append("%>")
@@ -189,7 +217,7 @@ namespace Afterimage
                     double u=S((t-order*(green?.117:.18))/.54);
                     // Moving letters use a single trailing tint. The second
                     // fringe comes back once an entire row fits in one tag.
-                    if(u<.045 || pass==2 || (pass==3 && u>=.85))continue;
+                    if(u<.045 || pass==2 || (pass==3 && (u<.12 || u>=.70)))continue;
                     double k=Out(u), wave=Math.Sin(u*Math.PI);
                     double side=(j%2==0?1:-1);
                     double sc=.085+.915*k+.055*wave;

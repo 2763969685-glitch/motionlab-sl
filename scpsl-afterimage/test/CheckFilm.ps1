@@ -25,8 +25,15 @@ namespace Afterimage
                 if(!Object.ReferenceEquals(frame,Film.Get(chaos,i,gold)))throw new Exception("Cache missed "+i);
                 int sample=Film.Sample(i,gold);
                 bool send=sample!=last;
-                if(sample>i||sample<last||i-sample>7)throw new Exception("Bad sample at "+i);
-                if(send){if(sample!=i||i-last>6)throw new Exception("Bad refresh "+i);total++;last=i;}
+                if(sample>i||sample<last)throw new Exception("Bad sample at "+i);
+                if(send){
+                    if(sample!=i)throw new Exception("Bad refresh "+i);
+                    for(int j=last;j>=0 && j<i;j++){
+                        float reserve=Film.Lifetime(j,gold)-(i-j)/(float)Film.Fps;
+                        if(reserve<.16f)throw new Exception("Insufficient hold at "+j);
+                    }
+                    total++;last=i;
+                }
                 string formatted=String.Format(CultureInfo.InvariantCulture,raw,pieces);
                 if(formatted!=Film.Render(chaos,i,gold))throw new Exception("Packed text differs at "+i);
                 if(formatted.Contains("{") || formatted.Contains("}") || formatted.Contains("NaN") || formatted.Contains("Infinity"))
@@ -52,7 +59,9 @@ namespace Afterimage
                 if(i==2*Film.Fps && gold!=formatted.Contains("○"))throw new Exception("Wrong theme");
                 lines[i]=String.Join(",",(chaos?"chaos":"mtf")+(gold?"_gold":""),i,Encoding.UTF8.GetByteCount(raw),Encoding.UTF8.GetByteCount(formatted),paramBytes,send?1:0,frame.Parameters.Length);
             }
-            if(last!=Film.Count-1 || total!=(gold?47:48))throw new Exception("Unexpected send schedule");
+            if(total!=(gold?36:37))throw new Exception("Unexpected send schedule");
+            for(int j=last;j<Film.Count;j++)
+                if(Math.Abs(Film.Lifetime(j,gold)*Film.Fps+j-Film.Count)>.001f)throw new Exception("End time");
             return lines;
         }
         public static void Clear(){Film.Clear();}

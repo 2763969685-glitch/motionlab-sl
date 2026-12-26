@@ -28,7 +28,7 @@ public sealed class AfterCohort : Plugin
     public override Version RequiredApiVersion => new Version(1,1,7);
     const int Players = 40, Seconds = 8;
     static readonly long Hz = Stopwatch.Frequency;
-    static readonly string[] Order = { "blue_old","blue_new","gold_new","green_new","green_old" };
+    static readonly string[] Order = { "blue_old","blue_new","gold_old","gold_new","green_new","green_old" };
     static readonly string[] Files = { "windows","frames","hints","audio","starts" };
     const string WindowHeader = "label,phase,role,start,stop,hz,startUtc,stopUtc,elapsedMs,frames,startReady,stopReady,startRoleCount,stopRoleCount,startOldActive,startNewActive,stopOldActive,stopNewActive,startPackets,stopPackets,sentPackets,startBytes,stopBytes,sentBytes,startLoss,stopLoss,lossDelta,events,recipients,hintBytes,audioEvents,audioRecipients,audioBytes,peakPackets1s,peakBytes1s,peakPackets100ms,peakBytes100ms";
     const string FrameHeader = "label,phase,time,hz,frame,ready,roleCount,oldActive,newActive,packets,bytes,received,rx,loss,events,recipients,hintBytes,audioEvents,audioRecipients,audioBytes,peers";
@@ -43,7 +43,7 @@ public sealed class AfterCohort : Plugin
         readonly object plugin;
         readonly Type type;
         internal readonly Func<int> Count;
-        internal readonly Begin Normal;
+        internal readonly Begin Normal,Gold;
         internal Target(string name)
         {
             type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name + ".Entrance",false))
@@ -53,8 +53,9 @@ public sealed class AfterCohort : Plugin
             var getter = type.GetProperty("Count",BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Instance).GetGetMethod(true);
             Count = (Func<int>)Delegate.CreateDelegate(typeof(Func<int>),plugin,getter);
             Normal = Method("Begin");
+            Gold = Method("BeginGold");
         }
-        internal Begin Method(string name) => (Begin)Delegate.CreateDelegate(typeof(Begin),plugin,
+        Begin Method(string name) => (Begin)Delegate.CreateDelegate(typeof(Begin),plugin,
             type.GetMethod(name,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,
                 new[]{typeof(Player),typeof(float)},null));
     }
@@ -91,7 +92,6 @@ public sealed class AfterCohort : Plugin
     static int[] connections;
     static NetManager host;
     static Target before,after;
-    static Begin gold;
     static string directory,label,error;
     static RoleTypeId role;
     static int completed;
@@ -110,7 +110,7 @@ public sealed class AfterCohort : Plugin
         Halt();
         if(Environment.GetEnvironmentVariable("OFFLINE_LAB_OBSERVER")=="1")
             Timing.KillCoroutines(worker);
-        people=null; connections=null; before=after=null; gold=null; host=null;
+        people=null; connections=null; before=after=null; host=null;
     }
     static void Halt()
     {
@@ -135,7 +135,6 @@ public sealed class AfterCohort : Plugin
             "Duplicate network identity");
         before=new Target("AfterOld");
         after=new Target("Afterimage");
-        gold=after.Method("BeginGold");
         role=RoleTypeId.NtfSergeant;
         Read(null);
         directory=output;
@@ -188,7 +187,8 @@ public sealed class AfterCohort : Plugin
     static void Dispatch()
     {
         bool old=label.EndsWith("_old",StringComparison.Ordinal);
-        Begin action=old?before.Normal:label=="gold_new"?gold:after.Normal;
+        Target target=old?before:after;
+        Begin action=label.StartsWith("gold_",StringComparison.Ordinal)?target.Gold:target.Normal;
         float at=Time.realtimeSinceStartup+.32f;
         for(int i=0;i<people.Length;i++)
         {
@@ -327,7 +327,7 @@ public sealed class AfterCohort : Plugin
         {
             case "init":Initialize(path);break;
             case "chaos":
-                Require(!running && completed==3 && role==RoleTypeId.NtfSergeant,"Unexpected role switch");
+                Require(!running && completed==4 && role==RoleTypeId.NtfSergeant,"Unexpected role switch");
                 role=RoleTypeId.ChaosRifleman;
                 foreach(var p in people)p.SetRole(role,RoleChangeReason.RemoteAdmin,RoleSpawnFlags.None);
                 break;
