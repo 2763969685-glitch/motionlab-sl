@@ -30,7 +30,47 @@ public sealed class NocturneLoad : Plugin {
     static int[] yaw;
     static int ready,lit,moved,hints,hbytes,audio,abytes,spawns,sbytes,poses,pbytes,triggers;
     static bool active,follow;
-    static bool paired;
+    static bool paired,dual;
+    static Use vesper;
+    static readonly List<string> events=new List<string>();
+    static readonly List<(int Trial,string Scenario,string Key,int Ms)> schedule=new List<(int,string,string,int)>();
+    static void Plan(){
+        events.Clear();schedule.Clear();
+        int t=0;
+        // Each group first exercises a fresh rig and then uses it from cache.
+        // Load the other rig on demand during a handoff, then reverse with both cached.
+        foreach(char first in "HJJH"){
+            string a=first.ToString(),b=a=="H"?"J":"H";
+            void Trial(string scene,string keys,params int[] ms){
+                t++;
+                schedule.Add((t,scene,t%4==1?"RESET":"GAP",t%4==1?2600:1250));
+                for(int k=0;k<keys.Length;k++)schedule.Add((t,scene,keys[k].ToString(),ms[k]));
+                schedule.Add((t,scene,"END",0));
+            }
+            Trial(a+"_cold",a+a,9100,2400);
+            Trial(a+"_warm",a+a,5000,2400);
+            Trial(a+b+"_cold",a+b+b,4000,10100,2400);
+            Trial(b+a+"_warm",b+a+a,4000,5500,2400);
+        }
+    }
+    static void AdvanceTrial(long now){
+        if(stage>=schedule.Count || now<boundary)return;
+        if(++stage>=schedule.Count)return;
+        var action=schedule[stage];
+        boundary=now+action.Ms*Stopwatch.Frequency/1000;
+        if(action.Key=="RESET"){clearA();clearB();return;}
+        if(action.Key=="GAP")return;
+        events.Add(string.Join(",",action.Trial,action.Scenario,now,action.Key));
+        if(action.Key=="END"){
+            if(lit!=0)throw new Exception("Vision still on at trial end "+action.Trial);
+            return;
+        }
+        Use use=action.Key=="H"?toggle:vesper;
+        foreach(var p in cohort){
+            if(!use(p,out var reply))throw new Exception("Trial "+action.Trial+" rejected: "+reply);
+            triggers++;
+        }
+    }
     static bool cold;
     static Action clearA,clearB;
     static Use control;
@@ -53,19 +93,19 @@ public sealed class NocturneLoad : Plugin {
     public override void Disable(){Stop();Timing.KillCoroutines(handle);}
     static void Stop(){
         if(paired){UnityEngine.Application.targetFrameRate=originalRate;paired=false;cold=false;}
-        active=false;
+        active=false;dual=false;
         NetworkDiagnostics.OutMessageEvent-=Observe;
         ServerSpecificSettingsSync.ServerOnSettingValueReceived-=FollowKey;
     }
     // A graphical test uses the actual key for the camera player. Only the
     // other 49 users need fan-out, with the same release entry point as H.
     static void FollowKey(ReferenceHub hub,ServerSpecificSettingBase input){
-        if(!active || !(input is SSKeybindSetting k) || k.SettingId!=742071 || !k.SyncIsPressed)return;
+        if(!active || !(input is SSKeybindSetting k) || (k.SettingId!=742071 && (k.SettingId!=742072 || vesper==null)) || !k.SyncIsPressed)return;
         var owner=Player.Get(hub);
         if(!cohort.Contains(owner))return;
         try{
             foreach(var p in cohort){
-                if(p!=owner && !toggle(p,out var reply))throw new Exception("Peer rejected: "+reply);
+                if(p!=owner && !(k.SettingId==742071?toggle:vesper)(p,out var reply))throw new Exception("Peer rejected: "+reply);
                 triggers++;
             }
         }catch(Exception e){failure=e.ToString();Stop();}
@@ -110,6 +150,7 @@ public sealed class NocturneLoad : Plugin {
             heap=GC.GetTotalMemory(false),gc=GC.CollectionCount(0),ready=ready,lit=lit,moved=moved,hints=hints,
             hbytes=hbytes,audio=audio,abytes=abytes,spawns=spawns,sbytes=sbytes,poses=poses,pbytes=pbytes,triggers=triggers};
         if(ready!=50)throw new Exception("Lost human connections: "+ready);
+        if(dual){AdvanceTrial(now);return;}
         if(paired){
             int done=4*Sequence.Length;
             if(stage==done || now<boundary)return;
@@ -154,7 +195,7 @@ public sealed class NocturneLoad : Plugin {
         dispatch[index]=Stopwatch.GetTimestamp()-t;
     }
     static Use Bind(string name){
-        var type=AppDomain.CurrentDomain.GetAssemblies().Single(a=>a.GetName().Name==name).GetType(name+".NightPlugin");
+        var type=AppDomain.CurrentDomain.GetAssemblies().Single(a=>a.GetName().Name==name).GetType((name=="Vesper"?"Nocturne":name)+".NightPlugin",true);
         var plugin=type.GetField("Instance",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
         return (Use)Delegate.CreateDelegate(typeof(Use),plugin,type.GetMethod("TryUse",BindingFlags.Instance|BindingFlags.NonPublic));
     }
@@ -198,6 +239,24 @@ public sealed class NocturneLoad : Plugin {
     }
     internal static string Run(string cmd,string directory){
         if(cmd=="pid")return "NVLOAD pid="+Process.GetCurrentProcess().Id;
+        if(cmd=="dualclean"&&!active){
+            vesper=Bind("Vesper");
+            clearA=Clear(Bind("Nocturne"));clearB=Clear(vesper);
+            clearA();clearB();
+            return "NVLOAD stage=-1 mtu="+LiteNetLib4MirrorCore.Host.FirstPeer.Mtu+" error=";
+        }
+        if(cmd=="dual"&&!active){
+            Plan();Begin(false);
+            originalRate=UnityEngine.Application.targetFrameRate;
+            paired=dual=follow=true;
+            UnityEngine.Application.targetFrameRate=30;
+        }
+        if(cmd=="dualsave"){
+            var folder=Path.Combine(directory,"trials");
+            Dump(folder);
+            File.WriteAllLines(Path.Combine(folder,"events.csv"),
+                new[]{"trial,scenario,time,key"}.Concat(events));
+        }
         if(cmd=="clean"&&!active){
             // Keep the control from populating a second rig for the camera test.
             var reference=Bind("NocturneRef");

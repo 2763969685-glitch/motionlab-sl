@@ -88,8 +88,13 @@ namespace Nocturne
             var caption=TextToy.Create(new Vector3(.11f*side,.060f,.0056f),
                 Quaternion.identity,Vector3.one*.006f,pivot.Transform,false);
             caption.DisplaySize=new Vector2(220,35);
+#if VESPER
+            caption.TextFormat=side<0?"<nobr><color=#CDE3FF><size=19><b>VX-04   /   QD</b></size></color></nobr>":
+                "<nobr><color=#BBCCDF><size=18>SN   08-00416</size></color></nobr>";
+#else
             caption.TextFormat=side<0?"<nobr><color=#D4CCB5><size=19><b>PN-04   /   NVG</b></size></color></nobr>":
                 "<nobr><color=#DAD1B9><size=18>SN   04-01728</size></color></nobr>";
+#endif
             caption.IsStatic=true;
             Spawn(caption);
         }
@@ -117,17 +122,25 @@ namespace Nocturne
                 if(pivot.IsDestroyed)throw new InvalidOperationException("Model was removed");
                 while(pieces.Count<Math.Min(target,Count)) {
                     if(pieces.Count==1){
+#if VESPER
+                        Fill(new Vector3(-.067f,.125f,-.138f),new Color(.97f,.90f,1),.154f,.44f);
+#else
                         Fill(new Vector3(-.08f,.147f,-.109f),new Color(1,.933f,.855f),.188f,.43f);
+#endif
                         continue;
                     }
                     if(pieces.Count==2) {
+#if VESPER
+                        Fill(new Vector3(.146f,-.098f,-.117f),new Color(.59f,.81f,1),.079f,.42f);
+#else
                         Fill(new Vector3(.185f,-.107f,-.078f),new Color(.52f,.78f,1),.043f,.416f);
+#endif
                         continue;
                     }
                     int i=pieces.Count-3;
                     if(i>=layout.Count){
                         Plate(i==layout.Count?-1:1);
-                        if(pieces.Count==Count)LabApi.Features.Console.Logger.Info("[Nocturne] Private 3D rig ready: "+pieces.Count+" nodes");
+                        if(pieces.Count==Count)LabApi.Features.Console.Logger.Info("["+Variant.Name+"] Private 3D rig ready: "+pieces.Count+" nodes");
                         continue;
                     }
                     Part spec=layout[i];
@@ -156,7 +169,7 @@ namespace Nocturne
             try { Assemble(connection,count);return true; }
             catch(Exception ex){
                 unavailable=true;
-                LabApi.Features.Console.Logger.Warn("[Nocturne] Model stream stopped: "+ex);
+                LabApi.Features.Console.Logger.Warn("["+Variant.Name+"] Model stream stopped: "+ex);
                 Close();
                 return false;
             }
@@ -259,7 +272,7 @@ namespace Nocturne
             catch(Exception e){
                 Close();
                 unavailable=true;
-                LabApi.Features.Console.Logger.Warn("[Nocturne] Switching to HUD optics: "+e);
+                LabApi.Features.Console.Logger.Warn("["+Variant.Name+"] Switching to HUD optics: "+e);
                 return false;
             }
         }

@@ -80,7 +80,8 @@ try{
     }until(($actors.Count -eq 50 -and @($actors|Where-Object {!$_.ready}).Count -eq 0) -or [DateTime]::UtcNow -gt $deadline)
     if($actors.Count -ne 50){throw "Expected 50 players, got $($actors.Count)"}
     Add-Content "$dir/load.txt" 'joined 50'
-    $null=Measure-Command 'clean'
+    $dual=$env:NOCTURNE_DUAL -eq '1'
+    if($dual){$null=Measure-Command 'dualclean'}else{$null=Measure-Command 'clean'}
     $specs=@(foreach($actor in $actors){
         $spec=@{name="p$($actor.id)";id=[int]$actor.id;role='FacilityGuard';god=$true}
         if(!$Context.Headless -and $actor.id -eq $Context.Actor.id){
@@ -91,6 +92,64 @@ try{
         $spec
     })
     $null=Invoke-LabRpc @{op='scene';round='start';keep=@();actors=$specs;timeoutSeconds=45} -TimeoutSeconds 55
+    if($dual){
+        $r=(Invoke-LabServer '/nvload pid') -join ' '
+        if($r -notmatch 'NVLOAD pid=(\d+)'){throw "$r"}
+        $serverProcessId=[int]$Matches[1]
+        $null=Measure-Command 'follow'
+        $monitor=[LoadProcess]::new($serverProcessId,"$dir/process.csv")
+        try {
+            Save-Connections before
+            Start-Sleep -Seconds 13
+            $null=Invoke-LabSetup 'protocol-movement off'
+            if(!$Context.Headless){
+                $keys=@(((Invoke-LabSetup 'bindings').setupResponse|ConvertFrom-Json).entries|Where-Object {$_.id -in 742071,742072})
+                if($keys.Count -ne 2 -or ($keys|Where-Object id -eq 742071).assigned -ne 'H' -or
+                    ($keys|Where-Object id -eq 742072).assigned -ne 'J'){throw 'Missing H/J bindings'}
+                $null=Invoke-LabPlay @(@{look='LCZ_CAFE';rate=0},@{dir='back';for=1.32},@{turn=158;rate=95},.5)
+                $null=Set-LabLook -Yaw (Get-LabActor).look.yaw -Pitch -4
+                # Extract stills from the finished clip. Early shot readbacks time out on long takes.
+                $null=Invoke-LabPlay -Capture -Audio -ExpectAudio @(
+                    1.55
+                    @{tap='H';for=.60}
+                    2.46
+                    @{tap='J';for=.48}
+                    1.19
+                    1.78
+                    @{turn=32;rate=16},@{turn=-32;rate=16},2.96
+                    @{tap='H';for=.48}
+                    1.17
+                    1.88
+                    @{tap='H';for=.48}
+                    .87
+                    3.1
+                )
+                $null=Measure-Command 'status'
+            }
+        } finally {
+            $monitor.Dispose()
+            $null=Measure-Command 'save'
+        }
+        Save-Connections after
+        $null=New-Item -Path "$dir/trials" -ItemType Directory -Force
+        Save-Connections 'trials/before'
+        $monitor=[LoadProcess]::new($serverProcessId,"$dir/trials/process.csv")
+        try {
+            $null=Measure-Command 'dual'
+            $deadline=[DateTime]::UtcNow.AddMinutes(5)
+            do {
+                Start-Sleep -Seconds 8
+                $stage=Measure-Command 'status'
+            } until($stage -eq 72 -or [DateTime]::UtcNow -gt $deadline)
+            if($stage -ne 72){ throw "Expected 72 steps, got $stage" }
+        } finally {
+            $monitor.Dispose()
+            $null=Measure-Command 'dualsave'
+        }
+        Save-Connections 'trials/after'
+        Add-Content "$dir/load.txt" 'passed'
+        return
+    }
     if($Context.Headless){Start-Sleep -Seconds 7}else{Start-Sleep -Milliseconds 480}
     $r=(Invoke-LabServer '/nvload pid') -join ' '
     if($r -notmatch 'NVLOAD pid=(\d+)'){throw "$r"}

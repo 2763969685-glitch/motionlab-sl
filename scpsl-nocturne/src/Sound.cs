@@ -70,7 +70,7 @@ namespace Nocturne
             }
             catch (Exception e) {
                 failed = true;
-                Logger.Warn("[Nocturne] Disabling sounds for this round. " + e.Message);
+                Logger.Warn("["+Variant.Name+"] Disabling sounds for this round. " + e.Message);
             }
         }
     }

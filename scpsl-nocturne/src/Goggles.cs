@@ -44,7 +44,8 @@ namespace Nocturne
         readonly double displayInterval;
         readonly Settings options;
         public Player Owner { get; }
-        public bool Stowed => cycle.Mode == Phase.Stowed;
+        public bool Waiting { get; private set; }
+        public bool Stowed => !Waiting && cycle.Mode == Phase.Stowed;
         public bool NeedsModel => rig!=null && rig.Pending;
         public bool ValidOwner => NightPlugin.Eligible(Owner) && Owner.RoleBase==role;
         public bool CanStream => NeedsModel && rig.Parked;
@@ -67,6 +68,23 @@ namespace Nocturne
         }
         Phase last = Phase.Stowed;
         bool lit, showing;
+        const float MeterLifetime=6.2f, FrameLifetime=1.25f, SweepLifetime=1.8f;
+        double hintExpires;
+        // SL can reveal an older, longer-lived TextHint once the top one
+        // expires. An empty one-frame hint does not retire a six-second meter.
+        // Cover just the remaining lifetime, without any periodic clear loop.
+        void Remember(float lifetime)
+        {
+            showing=true;
+            hintExpires=Math.Max(hintExpires,Time.realtimeSinceStartup+lifetime);
+        }
+        void Hide()
+        {
+            if(!showing)return;
+            if(Owner.IsReady)
+                Owner.SendHint(Display.Transparent,(float)Math.Max(.25,hintExpires-Time.realtimeSinceStartup+.25));
+            showing=false;
+        }
         double due, nextNotice, checkEquipment, refresh, nextCheck;
         int packet, lastStep=-1, lastDegrees=-1, lastLevel=-1;
         public Goggles(Player p, NightPlugin source, Sound audio)
@@ -83,7 +101,33 @@ namespace Nocturne
             cycle = new Cycle(options.BatterySeconds, options.RechargeSeconds);
         }
 
-        public bool Toggle(double now, out string reply)
+        public void RequestRemoval()
+        {
+            cycle.RequestRemoval();
+            nextCheck=0;
+        }
+        public bool Select(double now, out string reply)
+        {
+            reply="夜视仪切换中。";
+            if(Waiting || cycle.Releasing)return false;
+            if(Stowed){
+                cycle.Advance(now);
+                var peer=NightPlugin.Peer;
+                if(peer!=null && cycle.CanStart){
+                    int result=peer(Owner);
+                    if(result==2)return false;
+                    if(result==1){
+                        Waiting=true;
+                        nextCheck=0;
+                        reply="正在换用 "+Variant.Title+"。";
+                        return true;
+                    }
+                }
+            }
+            return Toggle(now,out reply);
+        }
+
+        bool Toggle(double now, out string reply)
         {
             if (!cycle.Toggle(now)) {
                 reply = Stowed ? $"电量 {cycle.Percent}%  ·  充至 10% 后可用" : "正在操作夜视仪。";
@@ -106,6 +150,11 @@ namespace Nocturne
             if (now >= checkEquipment) {
                 if (!plugin.Equipped(Owner)) return false;
                 checkEquipment = now + .2;
+            }
+            if(Waiting){
+                if((NightPlugin.Peer?.Invoke(Owner) ?? 0)!=0)return true;
+                Waiting=false;
+                if(!Toggle(now,out _))return false;
             }
             cycle.Advance(now);
             var state = cycle.Mode;
@@ -152,7 +201,7 @@ namespace Nocturne
                     return true;
                 }
                 if(state==Phase.Raising && sec>=.15) {
-                    if(showing){Owner.SendHint("",.01f);showing=false;}
+                    Hide();
                     return true;
                 }
             }
@@ -185,14 +234,14 @@ namespace Nocturne
                     var origin=Mirror.NetworkTime.time-(1-cycle.Cell)*options.BatterySeconds;
                     meter[MeterTokens.Length]=new AnimationCurveHintParameter(origin,plugin.Charge,"0",true);
                 }
-                Owner.SendHint(Display.Meter(pct,degrees),meter,null,6.2f);
+                Owner.SendHint(Display.Meter(pct,degrees),meter,null,MeterLifetime);
             } else {
                 string frame=Display.Wire(state,sec,pct,degrees,cycle.Empty);
                 if(frame.IndexOf('{')>=0)
-                    Owner.SendHint(frame,Display.Dictionary(step)==Display.Scan ? ScanTokens : BodyTokens,null,1.25f);
-                else Owner.SendHint(frame,1.25f);
+                    Owner.SendHint(frame,Display.Dictionary(step)==Display.Scan ? ScanTokens : BodyTokens,null,FrameLifetime);
+                else Owner.SendHint(frame,FrameLifetime);
             }
-            showing=true;
+            Remember(steady ? MeterLifetime : FrameLifetime);
             lastStep=step;
             if(steady) {
                 lastDegrees=degrees;
@@ -206,8 +255,8 @@ namespace Nocturne
         void SendSweep(double elapsed)
         {
             double origin=Mirror.NetworkTime.time-elapsed+Cycle.Contact+scanDelay;
-            Owner.SendHint(Display.Boot,Sweep(origin),null,1.8f);
-            showing=true;
+            Owner.SendHint(Display.Boot,Sweep(origin),null,SweepLifetime);
+            Remember(SweepLifetime);
             lastStep=13;
         }
 
@@ -215,9 +264,9 @@ namespace Nocturne
         {
             try {
                 if (restore && lit && Owner.IsReady && Owner.RoleBase == role) boost.Release();
-                if (showing && Owner.IsReady) Owner.SendHint("", .01f);
+                Hide();
             }
-            catch (Exception e) { Logger.Warn("[Nocturne] Cleanup: " + e.Message); }
+            catch (Exception e) { Logger.Warn("["+Variant.Name+"] Cleanup: " + e.Message); }
             showing = lit = false;
             try {
                 if(keepModel && rig!=null){
@@ -226,7 +275,7 @@ namespace Nocturne
                 }
                 rig?.Close();
             }
-            catch(Exception e){Logger.Warn("[Nocturne] Model cleanup: "+e.Message);}
+            catch(Exception e){Logger.Warn("["+Variant.Name+"] Model cleanup: "+e.Message);}
             return null;
         }
     }

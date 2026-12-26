@@ -9,8 +9,24 @@ static class Checks {
     static void Check(bool b,string m){if(!b){Console.Error.WriteLine(m);throw new Exception(m);}total++;}
     static void Main(){
         Thread.CurrentThread.CurrentCulture = new CultureInfo("fr-FR");
-        Check(Display.Frame(Phase.Active,3,98,15,false).Contains("四筒全景夜视仪"),"quad display");
-        Check(Display.Frame(Phase.Lowering,.4,98,15,false).Split('●').Length==25,"four fallback apertures");
+        Check(Display.Frame(Phase.Active,3,98,15,false).Contains(Variant.Icon),"quad display");
+        Check(Display.Frame(Phase.Lowering,.4,98,15,false).Split(Variant.Face[0]).Length==25,"four fallback apertures");
+        foreach(double at in new[]{.25,2.1,2.75,3.75}) {
+            var outgoing=new Cycle(120,60);
+            outgoing.Toggle(0);
+            if(at>=2.75)outgoing.Toggle(2.5);
+            outgoing.RequestRemoval();
+            outgoing.Advance(at);
+            double finish=(at>=2.75?2.5:Math.Max(at,Cycle.LowerTime))+Cycle.RaiseTime;
+            for(double t=at;t<finish-.001;t+=.016){
+                outgoing.Advance(t);
+                Check(!outgoing.CanStart && outgoing.Releasing,"cannot race handover");
+            }
+            double done=Math.Max(finish+.01,at);
+            outgoing.Advance(done);
+            Check(outgoing.CanStart && !outgoing.Powered(done) && !outgoing.Releasing,"handover released");
+            Check(outgoing.Cell<1,"battery retained");
+        }
         var g = new Cycle(120,60);
         Check(g.Toggle(0),"start");
         Check(!g.Toggle(.22) && !g.Powered(.22),"bounce");
@@ -38,7 +54,7 @@ static class Checks {
         for (int pct=100;pct>=0;pct--) {
             var hud=Display.Frame(Phase.Active,0,pct,35,pct==0);
             var gauge=new Canvas();
-            if(pct>0)gauge.Bar(1027,69,12*Math.Ceiling(pct/12.5),4,pct<=15?"FFBE72FF":"E1FFECFF");
+            if(pct>0)gauge.Bar(1027,69,12*Math.Ceiling(pct/12.5),4,pct<=15?"FFBE72FF":Variant.White+"FF");
             Check(pct==0 ? !hud.Contains("<mark=#FFBE72FF") : hud.Contains(gauge.ToString().Split('\n')[1].Replace("<align=center>","")),"battery "+pct);
             Check(hud.Contains("低电量")== (pct<=15),"amber "+pct);
             var small=Display.Wire(Phase.Active,0,pct,315,pct==0);
@@ -76,8 +92,8 @@ static class Checks {
             string value=i.ToString("00",CultureInfo.InvariantCulture);
             string sample=string.Format(CultureInfo.InvariantCulture,Display.Boot,hex,"-3.21",hex,hex,value);
             Check(sample.Contains("光学自检   /   "+value+"%") &&
-                sample.Contains("<voffset=-3.21em>") && sample.Contains("<mark=#05DE84"+hex+">") &&
-                sample.Contains("<mark=#A6FFBB"+hex+">") && !sample.Contains("{"),"scan format");
+                sample.Contains("<voffset=-3.21em>") && sample.Contains("<mark=#"+Variant.Field+hex+">") &&
+                sample.Contains("<mark=#"+Variant.Sweep+hex+">") && !sample.Contains("{"),"scan format");
         }
         foreach(int life in new[]{10,120,3600}) {
             var cell=new Cycle(life,60);

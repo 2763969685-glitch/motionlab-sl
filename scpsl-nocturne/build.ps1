@@ -1,5 +1,6 @@
 param(
  [string]$Managed = 'D:\SteamLibrary\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed',
+ [ValidateSet('Both','Nocturne','Vesper')][string]$Variant='Both',
  [switch]$FixtureOnly, [switch]$WithFixture, [switch]$LoadFixture
 )
 $ErrorActionPreference='Stop'
@@ -27,6 +28,13 @@ try{
         Build-Library 'NocturneMeter' @('test\Meter.cs')
     }
     if(!$FixtureOnly){
-        Build-Library 'Nocturne' (Get-ChildItem src -File -Filter '*.cs' | Select-Object -ExpandProperty FullName) @('/resource:assets/on.bin,Nocturne.on','/resource:assets/off.bin,Nocturne.off')
+        $common = @(Get-ChildItem src -File -Filter '*.cs' | Where-Object Name -NotLike '*Housing.cs' | Select-Object -ExpandProperty FullName)
+        $audio=@('/resource:assets/on.bin,Nocturne.on','/resource:assets/off.bin,Nocturne.off')
+        if($Variant -in 'Both','Nocturne'){
+            Build-Library 'Nocturne' ($common + 'src\Housing.cs') $audio
+        }
+        if($Variant -in 'Both','Vesper'){
+            Build-Library 'Vesper' ($common + 'src\DiamondHousing.cs') ($audio + '/define:VESPER')
+        }
     }
 }finally{Pop-Location}

@@ -29,12 +29,12 @@ namespace Nocturne
 
     public sealed class NightPlugin : Plugin<Settings>
     {
-        public override string Name => "Nocturne";
-        public override string Description => "四筒全景夜视仪 · 佩戴、夜视和收镜";
+        public override string Name => Variant.Name;
+        public override string Description => Variant.Description;
         public override string Author => "Nocturne";
-        public override Version Version => new Version(1, 8, 0);
+        public override Version Version => new Version(1, 9, 0);
         public override Version RequiredApiVersion => new Version(1, 1, 7);
-        public override string ConfigFileName => "Nocturne";
+        public override string ConfigFileName => Variant.Name;
         internal static NightPlugin Instance;
         readonly Dictionary<Player, Goggles> devices = new Dictionary<Player, Goggles>();
         // Only the hidden geometry survives a role change. The effect,
@@ -54,6 +54,16 @@ namespace Nocturne
         SSKeybindSetting key;
         internal Settings Options { get; private set; }
 
+        const string Channel="SL.QuadOptics.Switch.v1.";
+        internal static Func<Player,int> Peer => AppDomain.CurrentDomain.GetData(Channel+Variant.Peer) as Func<Player,int>;
+        // 0 free, 1 releasing, 2 already waiting on the requesting device.
+        int YieldToPeer(Player wearer)
+        {
+            if(!devices.TryGetValue(wearer,out var g) || g.Stowed)return 0;
+            if(g.Waiting)return 2;
+            g.RequestRemoval();
+            return 1;
+        }
         public override void Enable()
         {
             Options = Config ?? new Settings();
@@ -65,6 +75,7 @@ namespace Nocturne
             Options.SoundVolume = float.IsNaN(Options.SoundVolume) ? 0 : Mathf.Clamp01(Options.SoundVolume);
             sound = new Sound();
             Instance = this;
+            AppDomain.CurrentDomain.SetData(Channel+Variant.Name,(Func<Player,int>)YieldToPeer);
             PlayerEvents.Left += Left;
             PlayerEvents.Death += Died;
             PlayerEvents.ChangedRole += Switched;
@@ -72,11 +83,16 @@ namespace Nocturne
             ServerEvents.WaitingForPlayers += Reset;
             ServerEvents.RoundEnded += Ended;
             var all = ServerSpecificSettingsSync.DefinedSettings ?? Array.Empty<ServerSpecificSettingBase>();
-            int id = 742071;
+            int id = Variant.KeyId;
             while (all.Any(s => s != null && s.SettingId == id)) id++;
-            key = new SSKeybindSetting(id, "夜视仪  /  佩戴 · 摘下", KeyCode.H, true, false,
+            #if VESPER
+            const KeyCode suggested=KeyCode.J;
+#else
+            const KeyCode suggested=KeyCode.H;
+#endif
+            key = new SSKeybindSetting(id, Variant.Title+"  /  佩戴 · 摘下", suggested, true, false,
                 (Options.RequireFlashlight ? "人类携带手电筒时可用。" : "人类可使用。") +
-                "收起后自动充电，也可在客户端控制台输入 .nv。", 1);
+                "收起后自动充电，按另一款的键切换。控制台 ."+Variant.Command+"。", 1);
             ServerSpecificSettingsSync.DefinedSettings = all.Concat(new[]{ key }).ToArray();
             ServerSpecificSettingsSync.ServerOnSettingValueReceived += Input;
             if (Mirror.NetworkServer.active) ServerSpecificSettingsSync.SendToAll();
@@ -84,6 +100,7 @@ namespace Nocturne
         }
         public override void Disable()
         {
+            if(Instance==this)AppDomain.CurrentDomain.SetData(Channel+Variant.Name,null);
             Instance = null;
             ServerSpecificSettingsSync.ServerOnSettingValueReceived -= Input;
             PlayerEvents.Left -= Left;
@@ -161,11 +178,15 @@ namespace Nocturne
             foreach(var p in due){
                 pending.Remove(p);
                 try{
+#if VESPER
+                    // The default model gets the join-time budget when both are installed.
+                    if(Peer!=null)continue;
+#endif
                     if(Eligible(p) && Equipped(p) && !devices.ContainsKey(p)){
                         devices.Add(p,new Goggles(p,this,sound));
                         refreshActive=true;
                     }
-                }catch(Exception ex){Logger.Warn("[Nocturne] Skipping model preload: "+ex.Message);}
+                }catch(Exception ex){Logger.Warn("["+Variant.Name+"] Skipping model preload: "+ex.Message);}
             }
             due.Clear();
         }
@@ -200,13 +221,13 @@ namespace Nocturne
                     device = new Goggles(p, this, sound);
                     devices.Add(p, device);
                 }
-                bool changed = device.Toggle(Time.realtimeSinceStartup, out reply);
+                bool changed = device.Select(Time.realtimeSinceStartup, out reply);
                 if (changed) Wake();
                 return changed;
             }
             catch (Exception e) {
                 Forget(p, true);
-                Logger.Error("[Nocturne] Input failed: " + e);
+                Logger.Error("["+Variant.Name+"] Input failed: " + e);
                 reply = "夜视仪暂不可用。";
                 return false;
             }
@@ -244,7 +265,7 @@ namespace Nocturne
                 try {
                     if(!g.StreamBatch(batch) || !g.NeedsModel)refreshActive=true;
                 }catch(Exception ex){
-                    Logger.Warn("[Nocturne] Stream error: "+ex.Message);
+                    Logger.Warn("["+Variant.Name+"] Stream error: "+ex.Message);
                     Forget(g.Owner,true);
                 }
             }
@@ -281,7 +302,7 @@ namespace Nocturne
                     }
                     catch (Exception e) {
                         Forget(device.Owner, true);
-                        Logger.Error("[Nocturne] Equipment reset: " + e);
+                        Logger.Error("["+Variant.Name+"] Equipment reset: " + e);
                     }
                 }
             }
@@ -293,12 +314,12 @@ namespace Nocturne
     [CommandHandler(typeof(ClientCommandHandler))]
     public sealed class NightCommand : ICommand
     {
-        public string Command => "nv";
-        public string[] Aliases => new[] { "nocturne" };
+        public string Command => Variant.Command;
+        public string[] Aliases => new[] { Variant.Alias };
         public string Description => "佩戴或摘下夜视仪";
         public bool Execute(ArraySegment<string> args, ICommandSender sender, out string response)
         {
-            response = "用法 .nv";
+            response = "用法 ."+Variant.Command;
             return args.Count == 0 && NightPlugin.Instance != null &&
                 NightPlugin.Instance.TryUse(Player.Get(sender), out response);
         }

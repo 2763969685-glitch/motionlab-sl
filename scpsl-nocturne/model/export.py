@@ -2,25 +2,32 @@
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
-import json, sys, struct, subprocess, os, zlib
+import argparse, json, struct, subprocess, os, zlib
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from scipy.spatial.transform import Rotation
 root=Path(__file__).resolve().parents[1]
-sdk=Path(os.environ['DOTNET_ROOT'])
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--diamond',action='store_true',help='Export Vesper from DiamondHousing.cs')
+parser.add_argument('output',nargs='?',type=Path,help='Override the output GLB path')
+args=parser.parse_args()
+model='Vesper' if args.diamond else 'PN-04'
+housing=root/'src'/('DiamondHousing.cs' if args.diamond else 'Housing.cs')
+if not housing.is_file():parser.error(f'Missing housing source: {housing}')
+sdk=Path(os.environ['DOTNET_ROOT']) if os.environ.get('DOTNET_ROOT') else Path(os.environ['LOCALAPPDATA'])/'Microsoft/dotnet'
 net=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319'
 source=sdk/'sdk/8.0.428/Roslyn/bincore/csc.dll'
 temp=root/'build'
 temp.mkdir(exist_ok=True)
-exporter=temp/'Export.exe'
+exporter=temp/('ExportVesper.exe' if args.diamond else 'Export.exe')
 subprocess.run([sdk/'dotnet.exe',source,'/nologo','/nostdlib+','/langversion:latest','/target:exe',
                 '/out:'+str(exporter),'/r:'+str(net/'mscorlib.dll'),'/r:'+str(net/'System.dll'),
-                root/'model/Export.cs',root/'src/Housing.cs'],check=True)
+                root/'model/Export.cs',housing],check=True)
 parts=subprocess.check_output([exporter],text=True).splitlines()
 doc=dict(asset=dict(version='2.0',generator='Nocturne 1.4 / Housing.Build'),scene=0,scenes=[{'nodes':[0]}],
          extensionsUsed=['KHR_materials_clearcoat','KHR_materials_iridescence'],
          images=[],textures=[],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497)],
-         nodes=[dict(name='PN-04 / Flip mount',children=[])],meshes=[],accessors=[],bufferViews=[],materials=[])
+         nodes=[dict(name=model+' / Flip mount',children=[])],meshes=[],accessors=[],bufferViews=[],materials=[])
 buf=bytearray()
 def buffer_view(raw,target=None):
     while len(buf)%4:buf.append(0)
@@ -163,7 +170,13 @@ def shape(kind,size,textured):
     return dict(attributes=attrs,indices=data(f.ravel(),'SCALAR',34963))
 rubber={0x08090B,0x121517,0x222629,0x0D1012,0x282A29}
 alloy={0x383C40,0x66696A,0x65553D,0x998E77,0x4C5358,0xA69371,0x252D32,0x938875,0x474A46}
-axes={-28:'Left outer',-4:'Left inner',4:'Right inner',28:'Right outer'}
+if args.diamond:
+    rubber.update({0x10121A,0x191B24,0x181B22})
+    alloy.update({0x444653,0x282C36,0x818494})
+    doc['asset']['generator']='Nocturne / Vesper / Housing.Build'
+    covers=Counter()
+inner,outer=(3,17) if args.diamond else (4,28)
+axes={-outer:'Left outer',-inner:'Left inner',inner:'Right inner',outer:'Right outer'}
 pods={yaw:[] for yaw in axes}
 mats={};meshes={}
 def quat(x,y,z):
@@ -174,17 +187,27 @@ for i,line in enumerate(parts):
     x,y,z,rx,ry,rz,sx,sy,sz,r,g,b,alpha=map(float,numbers)
     col=(r,g,b)
     hexcol=sum(round(c*255)<<shift for c,shift in zip(col,(16,8,0)))
-    glass=t=='Sphere' and hexcol not in rubber
-    glint=glass and sz<.0015
+    indicator=max(col)>1
+    if args.diamond:
+        # A tilted, square cover keeps its actual bevel radius. The slender
+        # reflections on top have a separate glossy finish and no normal map.
+        diamond=t=='Cube' and abs(rz%90-45)<.01 and abs(sx-sy)<.001 and sz<.25*sx
+        if diamond and alpha<1 and sx>.05:covers[ry]+=1
+        indicator=indicator or hexcol==0x77FFDF
+        glass=alpha<1 or hexcol in (0xC8C6EF,0xADA7E1,0x8F8BC1,0xA69FDC,0x827BB9,0xA5A1D7,0x6A659E,0x908FC7)
+        glint=not indicator and not diamond and sz<=.002 and (glass or min(col)>.74)
+    else:
+        glass=t=='Sphere' and hexcol not in rubber
+        glint=glass and sz<.0015
     # Roughness factors multiply the green channel (mean .82) for textured parts.
     if glint:label,m,rgh,strength='Lens glint',0,.11,0
     elif glass:label,m,rgh,strength='Optical coating',0,.10 if alpha<1 else .17,0
     elif hexcol in rubber:label,m,rgh,strength='Moulded rubber',0,.88,.30
     elif hexcol in alloy:label,m,rgh,strength='Machined alloy',.88,.39,.19
-    elif max(col)>1:label,m,rgh,strength='Indicator',0,.21,0
+    elif indicator:label,m,rgh,strength='Indicator',0,.21,0
     elif hexcol in (0xEE9040,0xE3D7C0,0xC07A3F,0xC8BFAA):label,m,rgh,strength='Index paint',0,.48,0
-    else:label,m,rgh,strength='Sand composite',0,.68,.48
-    film=(375 if abs(ry)==28 else 320) if glass and not glint else None
+    else:label,m,rgh,strength='Composite' if args.diamond else 'Sand composite',0,.68,.48
+    film=(375 if abs(ry)==outer else 320) if glass and not glint else None
     key=col,label,alpha,film
     if key not in mats:
         mats[key]=len(mats)
@@ -192,7 +215,7 @@ for i,line in enumerate(parts):
         lin=np.where(rgb<.04045,rgb/12.92,((rgb+.055)/1.055)**2.4)
         pbr=dict(baseColorFactor=[*lin,alpha],metallicFactor=m,roughnessFactor=rgh)
         matdef=dict(name=label+' %02d'%len(mats),pbrMetallicRoughness=pbr,
-            emissiveFactor=(lin*(.14 if glint and max(col)>.58 else .43 if max(col)>1 else .0)).tolist())
+            emissiveFactor=(lin*(.14 if glint and max(col)>.58 else .43 if indicator else .0)).tolist())
         if strength:
             normal,mr=finish(hexcol in alloy)
             pbr['metallicRoughnessTexture']=dict(index=mr)
@@ -208,7 +231,7 @@ for i,line in enumerate(parts):
     size=(sx,sy,sz)
     assert min(size)>0
     # Smooth untextured lenses share a unit sphere.
-    dimensions=(1.,1.,1.) if glass else size
+    dimensions=(1.,1.,1.) if glass and t=='Sphere' else size
     meshkey=(t,mat,dimensions)
     if meshkey not in meshes:
         meshes[meshkey]=len(meshes)
@@ -221,12 +244,15 @@ for i,line in enumerate(parts):
 
 # The mounts and highlight marks can be asymmetric. Check the four component
 # inventories, then check mirrored positions and sizes of each lens barrel.
-assert len(parts)-sum(map(len,pods.values()))>=40
-counts=[Counter(t for t,_ in pod) for pod in pods.values()]
-assert all(c==counts[0] and sum(c.values())>=20 and c['Cylinder']>=8 and c['Sphere']>=3 for c in counts)
-for yaw in (4,28):
-    pair=[sorted(dim for t,dim in pods[side] if t=='Cylinder') for side in (-yaw,yaw)]
-    np.testing.assert_allclose(*pair,rtol=0,atol=1e-6)
+if args.diamond:
+    assert covers==Counter(axes.keys()),f'Missing transparent diamond cover on one or more axes: {covers}'
+else:
+    assert len(parts)-sum(map(len,pods.values()))>=40
+    counts=[Counter(t for t,_ in pod) for pod in pods.values()]
+    assert all(c==counts[0] and sum(c.values())>=20 and c['Cylinder']>=8 and c['Sphere']>=3 for c in counts)
+    for yaw in (4,28):
+        pair=[sorted(dim for t,dim in pods[side] if t=='Cylinder') for side in (-yaw,yaw)]
+        np.testing.assert_allclose(*pair,rtol=0,atol=1e-6)
 # Rest pose is deployed; preview the same sweep and detent with GLB animation enabled.
 def ease(t):
     t=np.clip(t,0,1)
@@ -255,6 +281,6 @@ def chunk(k,v,pad):
     v+=pad*((-len(v))%4)
     return struct.pack('<I4s',len(v),k)+v
 body=chunk(b'JSON',json.dumps(doc,separators=(',',':')).encode(),b' ')+chunk(b'BIN\x00',buf,b'\x00')
-out=Path(sys.argv[1]) if len(sys.argv)>1 else temp/'PN-04.glb'
+out=args.output or temp/(model+'.glb')
 out.write_bytes(struct.pack('<4sII',b'glTF',2,len(body)+12)+body)
-print(out,len(parts),'pieces',len(pods[4]),'per pod',len(mats),'materials',len(doc['images']),'maps',len(times),'keyframes')
+print(out,len(parts),'pieces',len(pods[inner]),'per pod',len(mats),'materials',len(doc['images']),'maps',len(times),'keyframes')

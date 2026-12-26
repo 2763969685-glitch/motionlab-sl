@@ -15,7 +15,9 @@ for x in ('src','assets'):
 for n in ('on','off'):
     f='assets/'+n+'.bin'
     (folder/f).write_bytes(read(f))
+# 1.7 predates the independent Vesper housing and dual-plugin selector.
 for p in (root/'src').glob('*.cs'):
+    if p.name in ('Variant.cs','DiamondHousing.cs'):continue
     f='src/'+p.name
     src=read(f).decode('utf-8').replace('namespace Nocturne','namespace NocturneRef')
     if p.name=='Plugin.cs':
