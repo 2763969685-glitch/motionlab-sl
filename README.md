@@ -4,6 +4,8 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
+[**UIU / MOOT 独立穿戴 1.0.0**](scpsl-uiu-wear/) · [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Full.zip) · [SL 14.2.9](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL14.zip) · [SL 15.0 测试版](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL15.zip) · [模型与动作](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Models.zip) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-SL14.mp4) · [全部下载](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/uiu-wear-v1.0.0)
+
 [**四筒夜视仪 Nocturne 与 Vesper 1.10.1**](scpsl-nocturne/) · [Nocturne.dll](scpsl-nocturne/release/Nocturne.dll) · [Vesper.dll](scpsl-nocturne/release/Vesper.dll) · [换镜录像](scpsl-nocturne/release/Optics-50.mp4) · [50 人实测](scpsl-nocturne/benchmark/1.10.1/COMPARE.md)
 
 [**余像 Afterimage 1.2.1**](scpsl-afterimage/) · 九尾狐与混沌入场字幕、金色徽标 · [SL 14.2.9 插件](scpsl-afterimage/release/Afterimage.dll) · [金色实录](scpsl-afterimage/release/Afterimage-Gold-SL.mp4) · [蓝绿实录](scpsl-afterimage/release/Afterimage-SL.mp4) · [40 人发包与带宽实测](scpsl-afterimage/benchmark/1.2.1/)

@@ -1,0 +1,37 @@
+40.894 PASS four guards
+40.908 PASS bad arguments
+40.934 PASS equip 1
+40.935 PASS idempotent 1
+40.936 PASS equip 2
+40.936 PASS idempotent 2
+40.937 PASS equip 3
+40.938 PASS idempotent 3
+40.938 PASS equip 4
+40.939 PASS idempotent 4
+50.022 UIU Wear LOD: suits=4 cull=True graphNodes=105
+kit01(lead): parts=233/233 full=1 core=0 hiding=0 pending=0 close=True recip=True
+kit02(occult): parts=233/233 full=1 core=0 hiding=0 pending=0 close=True recip=True
+kit03(senior): parts=233/233 full=1 core=0 hiding=0 pending=0 close=False recip=True
+kit04(agent): parts=233/233 full=1 core=0 hiding=0 pending=0 close=False recip=True
+50.023 Viewer OfflineLab-1 (id=2, role=ClassD, zone=Surface):
+  kit01(lead): observedParts=233/233
+  kit02(occult): observedParts=233/233
+  kit03(senior): observedParts=233/233
+  kit04(agent): observedParts=233/233
+51.222 SLATE
+51.824 PASS lead visible 233
+61.323 RIFLE visible=True count=233
+65.024 VIEW 2
+66.624 VIEW 3
+68.207 VIEW 4
+72.225 Viewer OfflineLab-1 (id=2, role=ClassD, zone=Surface):
+  kit01(lead): observedParts=233/233
+  kit02(occult): observedParts=233/233
+  kit03(senior): observedParts=233/233
+  kit04(agent): observedParts=233/233
+72.225 PASS kit=1 total=233 cubes=146 cylinders=39 spheres=35 joints=13 observer=233 prop=True writes=98
+72.226 PASS kit=2 total=233 cubes=148 cylinders=37 spheres=35 joints=13 observer=233 prop=True writes=66
+72.226 PASS kit=3 total=233 cubes=150 cylinders=35 spheres=35 joints=13 observer=233 prop=True writes=48
+72.227 PASS kit=4 total=233 cubes=150 cylinders=35 spheres=35 joints=13 observer=233 prop=True writes=45
+72.785 PASS off, no masks, same roles and held items
+72.786 CLEAN

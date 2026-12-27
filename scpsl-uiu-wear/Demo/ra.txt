@@ -1,0 +1,3 @@
+UIULOD#Viewer OfflineLab-1 (id=2, role=ClassD, zone=Surface):   kit01(OfflineLab-1): observedParts=0/233
+UIULOD#Viewer OfflineLab-1 (id=2, role=ClassD, zone=Surface):   kit03(OfflineLab-1): observedParts=0/233
+UIUWEAR#UIU Wear LOD: suits=0 cull=True graphNodes=105

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UIU · MOOT 人物查看器</title>
+<style>
+:root{--ink:var(--foreground,#1a2629);--line:var(--border,#b7c3c5);--sub:var(--secondary,#edf1f1);--ochre:#f8d483;--r:var(--radius,9px)}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px var(--font-sans,system-ui),sans-serif}
+main{max-width:970px;margin:auto}nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{appearance:none;background:transparent;border:1px solid var(--line);border-radius:var(--r);font:inherit;color:inherit;cursor:pointer;min-height:34px;padding:6px 12px}
+button:hover{background:var(--sub)}button[aria-pressed=true]{background:var(--ink);border-color:transparent;color:var(--background,#fff)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--ochre);outline-offset:-4px}
+#roles button{flex:1;padding:7px 0;white-space:nowrap;font-size:13px}
+small{opacity:.7;margin-right:8px;font:12px ui-monospace,monospace}
+#studio{position:relative;overflow:hidden;border-radius:var(--r);margin:9px 0;background:#20292c;color:#f2f7f5}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1.45;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.mark,.tag,.tips{position:absolute;pointer-events:none;line-height:1.55}
+.mark{left:17px;top:14px;font-size:12px;letter-spacing:.09em}
+.mark b{color:var(--ochre);font:700 18px ui-monospace,monospace;letter-spacing:.12em}
+.tag{right:17px;top:14px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.tips{bottom:11px;left:17px;font-size:12px;color:#e7eeee}
+#angles{position:absolute;bottom:10px;right:14px;gap:4px;font-size:12px}
+#angles button{border:1px solid #ffffff42;background:#0f161a99;color:white;padding:5px 10px;min-height:29px}
+#angles button:hover,#angles button[aria-pressed=true]{color:var(--ochre);border-color:var(--ochre)}
+#focus{font-size:13px}#focus button{flex:1}#lower{display:flex;justify-content:space-between;gap:6px}#detail{font-size:13px}
+@media(max-width:540px){canvas{aspect-ratio:.84}.tips{display:none}small{display:block;font-size:11px;margin:0 0 2px}#roles button{font-size:12px}#focus,#angles{justify-content:center}#angles{left:0;right:0}#focus button,#detail{padding:6px 7px;font-size:12px}.tag{font-size:10px;right:10px}.mark{font-size:10px;left:10px}.mark b{font-size:15px}#focus{flex:1}}
+#source{display:flex;gap:5px;align-items:center;margin-top:8px;font-size:13px}#source button{white-space:nowrap}
+#track{display:flex;flex:1;align-items:center;justify-content:end;gap:5px}
+#track[hidden],button[hidden]{display:none}
+select{color:inherit;background:var(--sub);font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r)}
+#bar{min-width:40px;width:35%;accent-color:var(--ink)}
+@media(max-width:610px){#source{flex-wrap:wrap}#source>button{flex:1}#track{flex-basis:100%;justify-content:space-between}#bar{flex:1}}
+</style></head>
+<body><main>
+<nav id="roles" aria-label="队员"><button><small>01</small>组长</button><button><small>02</small>资深探员</button><button><small>03</small>奇术专员</button><button><small>04</small>探员</button></nav>
+<section id="studio">
+<canvas id="view" tabindex="0" aria-label="三维人物，可拖动旋转，使用左右键或点下方视角切换"></canvas>
+<div class="mark"><b>UIU</b> / MOOT<br>林地迷彩</div>
+<div class="tag" id="count"></div><div class="tips">拖动旋转　·　双击复位</div>
+<nav id="angles" aria-label="视角"><button>正面</button><button>侧面</button><button>背面</button><button>自动旋转</button></nav>
+</section>
+<div id="lower"><nav id="focus" aria-label="观察位置"><button>全身</button><button>胸甲</button><button>头盔</button><button>腿部</button></nav><button id="detail">切换远景</button></div>
+<div id="source"><button id="wear">独立穿戴版</button><button id="original">原片动作</button>
+<div id="track" hidden>
+<select id="clip" aria-label="动作片段"></select><button id="run">播放</button>
+<input id="bar" type="range" min="0" max="1000" aria-label="动作进度"></div></div>
+</main>
+<script>
+"use strict";
+const encoded=__ASSETS__;
+const el=x=>document.getElementById(x), canvas=el('view');
+const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+if(!gl){canvas.style.display='none';el('studio').textContent='需要 WebGL 2.0。可直接在三维工具中打开包内的 GLB。';throw Error('WebGL2');}
+const PI=Math.PI;
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const mul=(a,b)=>a.map((v,i)=>v*b[i]);
+const unit=v=>{let l=Math.hypot(...v);return v.map(c=>c/l)};
+function rot([x,y,z,w],[a,b,c]){
+ const X=2*(y*c-z*b),Y=2*(z*a-x*c),Z=2*(x*b-y*a);
+ return [a+w*X+y*Z-z*Y,b+w*Y+z*X-x*Z,c+w*Z+x*Y-y*X];
+}
+const axis=(x,y,z,degrees)=>{let t=degrees*PI/360,s=Math.sin(t);return [s*x,s*y,s*z,Math.cos(t)]};
+function read(data,isClip){
+ const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ const n=new DataView(bytes.buffer).getUint32(12,true);
+ const doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+n)));
+ function table(i){
+    const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],off=28+n+v.byteOffset;
+    return a.type==='SCALAR'?new Uint16Array(bytes.buffer,off,a.count):new Float32Array(bytes.buffer,off,a.count*({VEC4:4,VEC3:3,SCALAR:1}[a.type]))
+ }
+ const vertices=[],faces=[],models=[null,[],[],[]];
+ function visit(id,origin,twists,parent=0){
+    const node=doc.nodes[id];if(!isClip && !detail && node.extras?.tier===3)return;const p=node.translation||[0,0,0];
+    const apply=(v)=>twists.reduce((a,r)=>rot(r,a),v);
+    const pos=add(origin,apply(p)),sign=Math.sign(p[0]);
+    if(node.mesh===undefined){
+      let q=[];
+      if(node.name.startsWith('arm'))q=[axis(0,0,1,sign*10),axis(1,0,0,3)];
+      if(node.name.startsWith('wrist'))q=[axis(1,0,0,-16)];
+      if(node.name.startsWith('thigh'))q=[axis(0,0,1,sign*3)];
+      if(node.name.startsWith('boot'))q=[axis(0,1,0,Number(node.name.endsWith('-1')?9:-9))];
+      for(const child of node.children||[])visit(child,isClip?[0,0,0]:pos,isClip?[]:q.concat(twists),id);
+      return;
+    }
+    const m=doc.meshes[node.mesh].primitives[0],rgb=doc.materials[m.material].pbrMetallicRoughness.baseColorFactor.slice(0,3);
+    const v=table(m.attributes.POSITION),norm=table(m.attributes.NORMAL),idx=table(m.indices);
+    const b=vertices.length/10;
+    for(let i=0;i<v.length;i+=3){
+        const point=apply(rot(node.rotation,mul([v[i],v[i+1],v[i+2]],node.scale)));
+        const N=unit(apply(rot(node.rotation,[0,1,2].map(j=>norm[i+j]/node.scale[j]))));
+        vertices.push(...add(pos,point),...N,...rgb,isClip?parent-1:0);
+    }
+    models[node.extras?.tier??1].push(idx);
+    for(const k of idx)faces.push(k+b);
+ }
+ visit(0,[0,0,0],[]);
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+ for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,40,12*i)}
+ gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.FLOAT,false,40,36);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(faces),gl.STATIC_DRAW);
+ gl.bindVertexArray(null);
+ const parent=Array(13).fill(-1);
+ const clips={};
+ if(isClip){
+    for(let j=1;j<=13;j++)for(const c of doc.nodes[j].children||[])if(c<=13)parent[c-1]=j-1;
+    for(const anim of doc.animations){
+       const frames=table(anim.samplers[0].input).length,tracks=Array.from({length:13},()=>({}));
+       for(const {target,sampler} of anim.channels)tracks[target.node-1][target.path]=table(anim.samplers[sampler].output);
+       clips[anim.name]={frames,tracks};
+    }
+ }
+ return {vao,n:faces.length,total:models.slice(1).reduce((s,a)=>s+a.length,13),clips,parent};
+}
+function program(vert,frag){
+ const p=gl.createProgram();
+ for(const [mode,src] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
+   const s=gl.createShader(mode);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)
+ }
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p
+}
+const geometry=program(`
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec3 base;
+layout(location=3) in float joint;
+uniform vec4 orientation[13];
+uniform vec3 pivot[13];
+vec3 spin(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
+uniform vec4 camera;
+uniform float aspect;
+out vec3 N;out vec3 mat;
+vec3 orbit(vec3 p){
+ float s=sin(camera.z),c=cos(camera.z),a=sin(camera.w),b=cos(camera.w);
+ vec3 q=vec3(p.x*c+s*p.z,p.y,p.z*c-s*p.x);
+ return vec3(q.x,b*q.y-a*q.z,a*q.y+b*q.z);
+}
+void main(){
+ int k=int(joint);
+ vec3 p=orbit(pivot[k]+spin(orientation[k],pos)-vec3(0.,camera.x,0.));
+ gl_Position=vec4(p.xy*camera.y/vec2(aspect,1.),-p.z*.62,1.);
+ N=orbit(spin(orientation[k],normal));mat=base;
+}`,`
+in vec3 N;in vec3 mat;out vec4 result;
+void main(){
+ vec3 n=normalize(N),L=normalize(vec3(-.52,.78,.63)),edge=normalize(vec3(.81,.5,-.27));
+ float key=max(dot(n,L),0.),rim=max(dot(n,edge),0.);
+ float wrap=.48+.20*n.y+.14*n.z;
+ vec3 color=mat*(wrap+1.17*key+vec3(.36,.51,.64)*rim);
+ color+=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),34.)*.074;
+ color+=vec3(.12,.155,.18)*pow(1.-max(n.z,0.),3.)*(.22+rim);
+ result=vec4(sqrt(max(color,vec3(0))),1.);
+}`);
+const finish=program(`
+out vec2 uv;
+void main(){uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(uv*2.-1.,0.,1.);}
+`,`
+in vec2 uv;uniform sampler2D shade;uniform highp sampler2D depth;
+uniform vec2 ratio;uniform float feet;out vec4 result;
+void main(){
+ vec2 p=(uv-.5)*vec2(ratio.x,1.);
+ float d=texture(depth,uv).r;
+ if(d>=.99999){
+   vec3 c=mix(vec3(.095,.129,.145),vec3(.38,.435,.431),exp(-3.6*dot(p,p)));
+   vec2 q=vec2(p.x,(p.y-feet)*7.);
+   c*=1.-.68*exp(-46.*dot(q,q));
+   c+=.013*(fract(sin(dot(gl_FragCoord.xy,vec2(21.2,7.13)))*4519.1)-.5);
+   result=vec4(c,1.);return;
+ }
+ vec3 color=texture(shade,uv).rgb;
+ float occ=0.;
+ for(int i=0;i<14;i++){
+   float angle=float(i)*2.39996,r=.002+.0017*float(i);
+   vec2 off=vec2(cos(angle)/ratio.x,sin(angle))*r*ratio.y;
+   float delta=d-texture(depth,uv+off).r;
+   occ+=smoothstep(.0007,.004,delta)*(1.-smoothstep(.024,.084,delta));
+ }
+ result=vec4(color*(1.-.032*occ),1.);
+}`);
+function tex(unit,format,type,channels){
+ gl.activeTexture(gl.TEXTURE0+unit);const o=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o);
+ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+ return {o,format,type,channels,unit};
+}
+const textures=[tex(0,gl.RGBA8,gl.UNSIGNED_BYTE,gl.RGBA),tex(1,gl.DEPTH_COMPONENT24,gl.UNSIGNED_INT,gl.DEPTH_COMPONENT)];
+const fbo=gl.createFramebuffer();
+const loc=(p,k)=>gl.getUniformLocation(p,k);
+const cache=new Map();
+let kit=0,preset=1,yaw=-.22,pitch=.045,auto=false,prev=0,drag=null,detail=true;
+const modes=[[.945,.955],[1.466,1.99],[1.695,3.43],[.509,1.81]];
+const buttons=id=>[...el(id).querySelectorAll('button')];
+const select=(id,n)=>buttons(id).forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+let cinema=false,play=false,fraction=0,animationHandle=0;
+const timeline=el('clip');
+const clipNames={Formation:'列队亮相',Advance:'持枪行进',Ready:'机舱待命',Signal:'集结',Ramp:'舱门'};
+function qmul([a,b,c,d],[x,y,z,w]){
+ return [d*x+a*w+b*z-c*y,d*y-a*z+b*w+c*x,d*z+a*y-b*x+c*w,d*w-a*x-b*y-c*z];
+}
+function pose(mesh){
+ const t=new Float32Array(39),q=new Float32Array(52);q[3]=1;
+ if(cinema){
+   if(!mesh.clips[timeline.value] || timeline.dataset.role!==String(kit)){
+     const last=timeline.value;
+     timeline.replaceChildren();
+     for(const [name,title] of Object.entries(clipNames))if(mesh.clips[name])timeline.add(new Option(title,name));
+     timeline.value=mesh.clips[last]?last:'Formation';timeline.dataset.role=String(kit);
+   }
+   const clip=mesh.clips[timeline.value],f=fraction*(clip.frames-1);
+   const a=Math.floor(f),b=Math.min(a+1,clip.frames-1),u=f-a;
+   function sample(buffer,size){return Array.from({length:size},(_,i)=>buffer[a*size+i]*(1-u)+buffer[b*size+i]*u)}
+   let points=[],angles=[];
+   for(let j=0;j<13;j++){
+     const p=mesh.parent[j],track=clip.tracks[j];
+     const shift=sample(track.translation,3),spin=unit(sample(track.rotation,4));
+     angles.push(p<0?spin:qmul(angles[p],spin));
+     points.push(p<0?shift:add(points[p],rot(angles[p],shift)));
+     q.set(angles[j],4*j);
+     // Track horizontal motion in the viewer only. The downloaded file retains root motion.
+     t.set(add(points[j],[-points[0][0],0,-points[0][2]]),3*j);
+   }
+ }
+ gl.uniform3fv(loc(geometry,'pivot[0]'),t);gl.uniform4fv(loc(geometry,'orientation[0]'),q);
+}
+function paint(){
+ const key=kit+'-'+(cinema?'stage':detail);
+ if(!cache.has(key))cache.set(key,read(encoded[kit+(cinema?4:0)],cinema));
+ const mesh=cache.get(key),aspect=canvas.width/canvas.height;
+ const [h,scale]=modes[preset],mag=scale*Math.min(1,aspect/.85)*(aspect<1?.92:1);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(geometry);gl.bindVertexArray(mesh.vao);pose(mesh);
+ gl.uniform4f(loc(geometry,'camera'),h,mag,yaw,pitch);gl.uniform1f(loc(geometry,'aspect'),aspect);
+ gl.drawElements(gl.TRIANGLES,mesh.n,gl.UNSIGNED_INT,0);
+ gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(finish);
+ gl.uniform1i(loc(finish,'shade'),0);gl.uniform1i(loc(finish,'depth'),1);
+ gl.uniform2f(loc(finish,'ratio'),aspect,mag);gl.uniform1f(loc(finish,'feet'),-h*mag*.5);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ el('count').innerHTML=(cinema?'原片':detail?'近景':'远景')+' · '+mesh.total+' 件<br>13 关节';
+ select('roles',kit);select('focus',preset);
+ el('detail').textContent=detail?'切换远景':'切换近景';
+ const ix=[0,PI*.5,PI].findIndex(v=>Math.cos(yaw-v)>.99999);
+ select('angles',auto?3:ix);
+}
+function resize(){
+ const res=(auto||drag||play)?1:Math.min(2,1600/canvas.clientWidth);
+ canvas.width=Math.round(canvas.clientWidth*res);canvas.height=Math.round(canvas.clientHeight*res);
+ gl.viewport(0,0,canvas.width,canvas.height);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+ for(const t of textures){
+   gl.activeTexture(gl.TEXTURE0+t.unit);gl.bindTexture(gl.TEXTURE_2D,t.o);
+   gl.texImage2D(gl.TEXTURE_2D,0,t.format,canvas.width,canvas.height,0,t.channels,t.type,null);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,t.unit?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.o,0);
+ }
+ paint()
+}
+function animate(t){
+ if(!auto&&!play)return;
+ const dt=prev?Math.min(80,t-prev):0;prev=t;
+ if(auto)yaw+=dt*.00072;
+ if(play){
+   const mesh=cache.get(kit+'-stage');
+   fraction=(fraction+dt/50/(mesh.clips[timeline.value].frames-1))%1;
+   el('bar').value=Math.round(1000*fraction);
+ }
+ paint();animationHandle=requestAnimationFrame(animate);
+}
+function sync(){
+ cancelAnimationFrame(animationHandle);
+ el('run').textContent=play?'暂停':'播放';
+ el('bar').value=Math.round(fraction*1000);
+ el('track').hidden=!cinema;el('detail').hidden=cinema;
+ el('wear').setAttribute('aria-pressed',String(!cinema));el('original').setAttribute('aria-pressed',String(cinema));
+ buttons('angles')[3].textContent=auto?'暂停旋转':'自动旋转';
+ resize();prev=0;
+ if(auto||play)animationHandle=requestAnimationFrame(animate);
+}
+el('original').hidden=encoded.length<8;
+el('original').onclick=()=>{cinema=true;play=true;auto=false;yaw=pitch=fraction=0;preset=0;sync()};
+el('wear').onclick=()=>{cinema=auto=play=false;preset=1;yaw=-.22;pitch=.045;sync()};
+el('run').onclick=()=>{play=!play;sync()};
+el('bar').oninput=e=>{play=false;fraction=+e.target.value/1000;sync()};
+timeline.onchange=()=>{fraction=0;play=true;preset=0;sync()};
+buttons('roles').forEach((b,i)=>b.onclick=()=>{kit=i;paint()});
+buttons('focus').forEach((b,i)=>b.onclick=()=>{preset=i;pitch=0;paint()});
+buttons('angles').forEach((b,i)=>b.onclick=()=>{
+ auto=i===3&&!auto;
+ if(i!==3){yaw=[0,PI/2,PI][i];pitch=0;}
+ sync()
+});
+el('detail').onclick=()=>{detail=!detail;paint()};
+function stop(){auto=false;buttons('angles')[3].textContent='自动旋转'}
+canvas.onpointerdown=e=>{stop();canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch];resize()};
+canvas.onpointermove=e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.011;pitch=Math.min(.7,Math.max(-.65,drag[3]+(e.clientY-drag[1])*.008));paint()};
+canvas.onlostpointercapture=()=>{drag=null;resize()};
+canvas.ondblclick=()=>{stop();yaw=-.22;pitch=.045;preset=1;resize()};
+canvas.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stop();yaw+=e.key==='ArrowLeft'?-.15:.15;paint()}};
+sync();window.addEventListener('resize',resize);
+</script></body></html>
