@@ -4,6 +4,8 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
 
+[**猩红之子 ScarletScion 7.0.1**](scpsl-scarlet-scion/) · [猩红安装包](scpsl-scarlet-scion/release/ScarletScion-7.0.1-Red.zip) · [黑金原色安装包](scpsl-scarlet-scion/release/ScarletScion-7.0.1-Gold.zip) · [游戏内音乐与 40 连接测试](scpsl-scarlet-scion/实测报告.md)
+
 [**UIU / MOOT 独立穿戴 1.0.0**](scpsl-uiu-wear/) · [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Full.zip) · [SL 14.2.9](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL14.zip) · [SL 15.0 测试版](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL15.zip) · [模型与动作](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Models.zip) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-SL14.mp4) · [全部下载](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/uiu-wear-v1.0.0)
 
 [**四筒夜视仪 Nocturne 与 Vesper 1.10.1**](scpsl-nocturne/) · [Nocturne.dll](scpsl-nocturne/release/Nocturne.dll) · [Vesper.dll](scpsl-nocturne/release/Vesper.dll) · [换镜录像](scpsl-nocturne/release/Optics-50.mp4) · [50 人实测](scpsl-nocturne/benchmark/1.10.1/COMPARE.md)
