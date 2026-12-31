@@ -26,7 +26,7 @@ public sealed partial class BlackSunLive : Plugin<ScionSettings>
     public override string Name => "ScarletScion";
     public override string Author => "BlackSun";
     public override string Description => "猩红之子 · " + Palette + " · 三环与流火";
-    public override Version Version => new(7,0,1);
+    public override Version Version => new(7,2,2);
     public override Version RequiredApiVersion => new(1,1,7);
     internal static BlackSunLive Current;
     readonly List<AdminToy> live = new(1620);
@@ -39,7 +39,7 @@ public sealed partial class BlackSunLive : Plugin<ScionSettings>
     string status = "BSREADY";
     internal bool Busy => clock.IsRunning;
     internal string Status => status + " palette=" + Palette +
-        (Busy ? FormattableString.Invariant($" elapsed={clock.Elapsed.TotalSeconds:F2}s live={live.Count} audio={packet}/{PacketCount} skipped={skipped}") : "");
+        (Busy ? FormattableString.Invariant($" elapsed={clock.Elapsed.TotalSeconds:F2}s live={live.Count} audio={packet}/{PacketCount} skipped={skipped} batches={audioBatches}") : "");
 
     public override void Enable()
     {
@@ -90,8 +90,8 @@ public sealed partial class BlackSunLive : Plugin<ScionSettings>
         origin=target;
         onBridge=bridge;
         basis=Quaternion.Euler(0,180f,0);
-        batch=0; cue=lastFrame=lastCoronaStep=-1; due=0;
-        packet=skipped=0;
+        batch=0; cue=lastFrame=lastStep=-1; due=0;
+        packet=skipped=audioBatches=0;
         try { CreateSpeaker(); }
         catch(Exception error)
         {
@@ -154,12 +154,12 @@ public sealed partial class BlackSunLive : Plugin<ScionSettings>
                 status="BSCLEANUP completed";
             }
             if(t<due)return;
-            Clear(40);
-            due=t+.1;
+            Clear(22);
+            due=t+.045;
             if(live.Count==0) {
                 clock.Stop();
                 ReleaseReferences();
-                status=$"BSDONE {(status.EndsWith("completed")?"completed":"cancelled")} objects={batch} audio={packet-skipped} skipped={skipped}";
+                status=$"BSDONE {(status.EndsWith("completed")?"completed":"cancelled")} objects={batch} audio={packet-skipped} skipped={skipped} batches={audioBatches}";
                 Log.Info("[ScarletScion] "+status);
             }
         }

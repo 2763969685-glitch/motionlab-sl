@@ -10,12 +10,14 @@ public sealed partial class BlackSunLive
 {
     // A single shared, pre-encoded soundtrack. No disk I/O, decoding or per-listener
     // encoding on the update loop. The decoder expects 480 mono samples per packet.
-    const int PacketCount=12080, FrameBytes=70;
-    const double TrackStart=Preload-1.0;
+    const int PacketCount=12080, FrameBytes=45, FramesPerBatch=5;
+    // Queue halfway between visual samples, leaving room for the HUD and
+    // the fast descent on servers with enough ticks to separate them.
+    const double TrackStart=Preload-1.0-.5/PoseRate;
     byte[][] track;
     SpeakerToy speaker;
     byte channel;
-    int packet, skipped;
+    int packet, skipped, audioBatches;
     float Volume => float.IsNaN(Config.MusicVolume) ? .55f : Mathf.Clamp01(Config.MusicVolume);
 
     void ReadTrack()
@@ -50,7 +52,12 @@ public sealed partial class BlackSunLive
     {
         if(speaker==null || elapsed<TrackStart || packet>=PacketCount)return;
         if(speaker.IsDestroyed){speaker=null;Log.Warn("[ScarletScion] Speaker was removed.");return;}
-        int target=Math.Min(PacketCount,1+(int)((elapsed-TrackStart)*100));
+        // Keep separate 480-sample messages for the stock decoder. Queue five
+        // together for Mirror's own batcher. Never flush the transport manually.
+        int block=(int)((elapsed-TrackStart)*(100/FramesPerBatch));
+        int target=Math.Min(PacketCount,(block+1)*FramesPerBatch);
+        if(packet>=target)return;
+        audioBatches++;
         // Limit catch-up on a server hitch. Resume at the current beat rather than
         // sending a burst of stale packets and delaying the rest of the music.
         if(target-packet>12){skipped+=target-packet-12;packet=target-12;}

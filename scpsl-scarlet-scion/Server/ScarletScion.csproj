@@ -5,15 +5,17 @@
     <NuGetAudit>false</NuGetAudit>
     <DebugType>none</DebugType>
     <AssemblyName>ScarletScion</AssemblyName>
-    <Version>7.0.1</Version>
+    <Version>7.2.2</Version>
     <DefineConstants Condition="'$(Palette)'=='Gold'">$(DefineConstants);GOLD</DefineConstants>
     <MeshDir Condition="Exists('canopy.bin')">.</MeshDir>
     <MeshDir Condition="'$(MeshDir)'==''">..</MeshDir>
     <SCP_SL_MANAGED Condition="'$(SCP_SL_MANAGED)' == ''">D:\SteamLibrary\steamapps\common\SCP Secret Laboratory Dedicated Server\SCPSL_Data\Managed</SCP_SL_MANAGED>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="$(MeshDir)/canopy.bin" LogicalName="canopy" />
-    <EmbeddedResource Include="$(MeshDir)/orbits.bin" LogicalName="orbits" />
+    <EmbeddedResource Condition="'$(Palette)'!='Gold'" Include="$(MeshDir)/canopy.bin" LogicalName="canopy" />
+    <EmbeddedResource Condition="'$(Palette)'!='Gold'" Include="$(MeshDir)/orbits.bin" LogicalName="orbits" />
+    <EmbeddedResource Condition="'$(Palette)'=='Gold'" Include="$(MeshDir)/gilt.bin" LogicalName="canopy" />
+    <EmbeddedResource Condition="'$(Palette)'=='Gold'" Include="$(MeshDir)/gilt-orbits.bin" LogicalName="orbits" />
     <EmbeddedResource Include="Sun.opusframes" LogicalName="sun.track" />
     <Reference Include="LabApi" HintPath="$(SCP_SL_MANAGED)\LabApi.dll" Private="false" />
     <Reference Include="Assembly-CSharp" HintPath="$(SCP_SL_MANAGED)\Assembly-CSharp.dll" Private="false" />

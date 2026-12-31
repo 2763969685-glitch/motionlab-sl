@@ -13,6 +13,12 @@ public sealed partial class BlackSunLive
     int AnchorCount=>Rigs+LightCount+3;
     const int Preload=14, Duration=120, NetworkRate=10;
     const float Hit=119;
+    const int SpawnRate=20, SpawnGroup=6, PoseRate=2*NetworkRate;
+    // The initial root and light payloads are larger than ordinary bars.
+    // Reserve enough four-object slots to cover even the ring variant.
+    const int InitialGroup=4, InitialSlots=(Rigs+SharedLights+RingLights+3+InitialGroup-1)/InitialGroup;
+    static int SpawnTarget(int slots)=>Math.Min(slots,InitialSlots)*InitialGroup+
+        Math.Max(0,slots-InitialSlots)*SpawnGroup;
     readonly List<(int group,int ink,float width,Vector3 a,Vector3 b)> streams = new(), rings = new();
     bool useRings;
     List<(int group,int ink,float width,Vector3 a,Vector3 b)> strokes => useRings ? rings : streams;
@@ -31,7 +37,8 @@ public sealed partial class BlackSunLive
         destination.Clear();
         while(reader.BaseStream.Position<reader.BaseStream.Length)
             destination.Add(((int)reader.ReadSingle(),(int)reader.ReadSingle(),reader.ReadSingle(),V(),V()));
-        if(destination.Count+Rigs+SharedLights+RingLights+3>12*(Preload*NetworkRate-3))
+        // Bound the nominal load to the time before music starts.
+        if(destination.Count+Rigs+SharedLights+RingLights+3>SpawnTarget((Preload-1)*SpawnRate))
             throw new InvalidDataException("Canopy does not fit the preload window.");
     }
     const float SkyHeight=96f, Radius=31.5f, BodyFit=.92f, FinalScale=.18f*BodyFit;
@@ -56,7 +63,7 @@ public sealed partial class BlackSunLive
             fill.ShadowType=LightShadows.None;
             fill.Range=32;
 #if GOLD
-            fill.Color=orbit==0?new Color(1,.72f,.36f):new Color(1,.43f,.16f);
+            fill.Color=orbit==0?new Color(1,.94f,.69f):new Color(1,.828f,.44f);
 #else
             fill.Color=orbit==0?new Color(1,.18f,.16f):new Color(1,.052f,.095f);
 #endif
@@ -92,9 +99,9 @@ public sealed partial class BlackSunLive
         l.Intensity=0;
         l.Color=i switch{
 #if GOLD
-            0=>new Color(1,.73f,.36f),<4=>new Color(1,.55f,.18f),
-            4=>new Color(1,.57f,.27f),5=>new Color(1,.79f,.62f),6=>new Color(1,.61f,.29f),
-            7=>new Color(1,.33f,.085f),<15=>new Color(1,.49f,.19f),_=>new Color(1,.81f,.47f)
+            0=>new Color(1,.94f,.72f),<4=>new Color(1,.891f,.535f),
+            4=>new Color(1,.834f,.495f),5=>new Color(1,.92f,.765f),6=>new Color(1,.87f,.532f),
+            7=>new Color(1,.796f,.33f),<15=>new Color(1,.809f,.377f),_=>new Color(1,.892f,.604f)
 #else
             0=>new Color(1,.055f,.095f),<4=>new Color(1,.23f,.21f),
             4=>new Color(1,.18f,.22f),5=>new Color(1,.51f,.52f),6=>new Color(1,.18f,.19f),
@@ -103,7 +110,12 @@ public sealed partial class BlackSunLive
         };
         l.Range=i switch {0=>13,<4=>useRings?32:16,6=>10,7=>32,<8=>48,<15=>30,_=>22};
         l.Type=i==5?LightType.Directional:i==4?LightType.Spot:LightType.Point;
+#if GOLD
+        // Rake across the obsidian surface instead of lighting it from the camera.
+        if(i==5)l.Rotation=basis*Quaternion.Euler(-18,73,0);
+#else
         if(i==5)l.Rotation=basis*Quaternion.Euler(-53,130,0);
+#endif
         if(i==4){
             l.Rotation=basis*Quaternion.Euler(-90,0,0);
             l.SpotAngle=153;
@@ -114,14 +126,15 @@ public sealed partial class BlackSunLive
     }
 #if GOLD
     static readonly Color[] spectrum = {
-        new(1,.056f,.009f), new(.87f,.012f,.008f), new(1,.81f,.48f),
-        new(.72f,.023f,.006f), new(1,.415f,.087f)
+        // Satin gold, bronze, polished gold, shaded brass, honey, ivory glint.
+        new(.957f,.653f,.186f), new(.81f,.508f,.124f), new(1,.861f,.472f),
+        new(.64f,.363f,.096f), new(1,.735f,.251f), new(1,.971f,.79f)
 #else
     // The corona and veins share a red palette. The ivory cuts pick up
     // the colour of the seal's own light as it crosses into its orbit.
     static readonly Color[] scarletInk = {
         new(1,.036f,.088f),new(.92f,.005f,.044f),new(1,.78f,.65f),
-        new(.74f,.012f,.067f),new(1,.225f,.19f)
+        new(.74f,.012f,.067f),new(1,.225f,.19f),new(1,.78f,.68f)
 #endif
     };
     // LabAPI exposes smoothing as 256 - the non-zero coefficient that the
@@ -140,10 +153,10 @@ public sealed partial class BlackSunLive
         o.Flags=root&&n!=7?(Flags)0:Flags.Visible;
         o.IsStatic=!root;
         o.Type=n==7?PrimitiveType.Sphere:!root&&n<AnchorCount?PrimitiveType.Cylinder:PrimitiveType.Cube;
-        o.SyncInterval=IsCorona(n)||n==5||n==7||n==9||n==16?.032f:.075f;
+        o.SyncInterval=IsCorona(n)||n==5||n==7||n==9||n==16||n==19?.029f:.069f;
         // The native client interpolates the local pose at every render frame.
         // Low gains keep slow rotors moving through gaps between snapshots.
-        o.MovementSmoothing=ClientGain(!root?0:IsCorona(n)?11:n==7||n==16?18:n==4?17:n==5||n==6||n==9||n==14||n==20||n==21?46:9);
+        o.MovementSmoothing=ClientGain(!root?0:IsCorona(n)?7:n==7?16:n==16||n==19||n==8?6:n==4?13:n==5||n==6||n==9||n==14||n==20||n==21?39:8);
         if(root){
             canopyRigs[n]=o;
             o.Position=origin+Vector3.up*42;
@@ -156,7 +169,7 @@ public sealed partial class BlackSunLive
             o.Position=Vector3.zero;
             o.Scale=new Vector3(d,.5f,d);
 #if GOLD
-            o.Color=k==0?new Color(1,.32f,.065f):new Color(1,.022f,.003f,k==1?.48f:.1f);
+            o.Color=k==0?new Color(1,.944f,.725f):new Color(1,.707f,.214f,k==1?.40f:.084f);
 #else
             o.Color=k==0?new Color(1,.11f,.14f):new Color(1,.012f,.046f,k==1?.48f:.1f);
 #endif
@@ -173,11 +186,14 @@ public sealed partial class BlackSunLive
             o.Scale=new Vector3(stroke,stroke*(IsCorona(g)?.91f:.62f),v.magnitude+stroke*(IsCorona(g)?.19f:.45f));
 #if GOLD
             var c=spectrum[seg.ink];
-            if(useRings && g==19 && seg.ink==1)c=new Color(1,.133f,.03f);
+            if(useRings && g==19 && seg.ink==1)c=new Color(1,.695f,.232f);
+            if(g==4 && seg.ink==0)c=new Color(1,.769f,.276f);
+            if(g==16 && seg.ink==2)c=new Color(1,.814f,.325f);
 #else
             var c=scarletInk[seg.ink];
             if(useRings && g==19 && seg.ink==1)c=new Color(1,.018f,.089f);
-            if((g==16||g==8)&&seg.ink==2)c=new Color(1,.33f,.28f);
+            if((g==16||g==8)&&seg.ink==2)c=new Color(1,.37f,.32f);
+            if((g==0||g==1||g==10||g==13||g>=22)&&seg.ink==2)c=new Color(1,.53f,.44f);
 #endif
             float exposure=g==4?1.45f:g>=15||g==13||g==0||g==1||g==10?1.24f:1;
             o.Color=new Color(c.r*exposure,c.g*exposure,c.b*exposure,1);
@@ -188,12 +204,6 @@ public sealed partial class BlackSunLive
     void Orbit(int i,float y,float z,float angle,float size,float pitch=0,float roll=0)
     {
         var o=canopyRigs[i];
-        // Sample slow rotations on common ticks. During the flights and the
-        // descent their own transforms remain on the higher rate.
-        bool rune=i==0||i==1||i==10||i==13||i>=22;
-        if((lastFrame&1)==0 && (i==12||i==8||
-            (rune||i==11)&&lastFrame>=520&&lastFrame<950||
-            i>=16&&i<=19&&lastFrame>=180&&lastFrame<960)) return;
         if(lastFrame>=0 && size<.0001f && o.Scale.x<.0002f) return;
         o.Position=InWorld(new Vector3(0,y,z));
         o.Rotation=basis*Quaternion.Euler(pitch,0,roll)*Quaternion.Euler(0,angle,0);
@@ -225,26 +235,38 @@ public sealed partial class BlackSunLive
         // A shallow changing inclination keeps the arcs away from the iris.
         Orbit(2,height,0,CoronaAngle(t),size,4*Mathf.Sin(t*.17f),9+4*Mathf.Sin(t*.13f));
     }
-    int lastCoronaStep;
-    void CanopyFrame(float t)
+    // Stagger by the authoritative clock, never by render frame numbers.
+    // A hitch samples the latest pose once, even if several slots were missed.
+    int lastStep;
+    bool DueAt(int step,int stride,int offset)=>step>=offset &&
+        (lastStep<offset || (step-offset)/stride!=(lastStep-offset)/stride);
+
+    void Flights(float t,int step)
     {
-        float S(float a,float b)=>Ease(t,a,b);
         float W(float v)=>Mathf.Sin(t*v);
-        float dusk=S(45,68), full=S(64,70), charge=S(96,112);
+        float S(float a,float b)=>Ease(t,a,b);
+        float charge=S(96,112);
         // Seven waves of seven marks. Each flight begins *inside* the sphere.
         // The tangent accelerates as it emerges. Paired waves interleave on
         // the same latitude without closing up during a full revolution.
         float release=S(95,114);
         void Eject(int id,float start,float flight,float y,float angle,float size,float bank) {
+            if(t<start)return;
+            float settled=start+flight+1.6f;
+            int settledStep=Mathf.CeilToInt(settled*PoseRate);
+            if(id==12 && lastStep>=settledStep)return;
+            bool slow=step>=settledStep, arriving=slow && lastStep<settledStep;
+            int stride=id==12?4:slow?5:2;
+            // Interleave the paired latitudes and the seven outer seals.
+            int phase=id switch {0=>0,1=>1,10=>2,13=>3,22=>4,23=>0,24=>1,11=>2,_=>3};
+            if(arriving)
+                canopyRigs[id].MovementSmoothing=ClientGain(5);
+            if(!arriving && !DueAt(step,stride,phase%stride))return;
             float p=S(start,start+flight);
             float vertical=S(start+1.8f,start+flight+1.6f);
             float lift=7*Mathf.Sin(Mathf.PI*p);
             Orbit(id,Mathf.Lerp(SkyHeight,y,vertical)+lift,0,
                 angle-32*(1-p),size*p,bank*p);
-        }
-        if(t>=51.8f && lastFrame<518 || t>=94.8f && lastFrame<948) {
-            for(int i=0;i<Rigs;i++)
-                if(i==0||i==1||i==10||i==11||i==13||i>=22) canopyRigs[i].MovementSmoothing=ClientGain(t<94.8f?6:9);
         }
         float near=-9.6f*t-35*charge, mid=7.1f*t+38*charge, high=-7.8f*t-47*charge;
         Eject(0,7,16,32+1.6f*W(.27f),4.6f*t+19*charge,4.05f+.36f*release,1.2f*W(.35f));
@@ -256,13 +278,25 @@ public sealed partial class BlackSunLive
         Eject(24,35.8f,14,66-W(.35f),high,1.36f+.15f*release,-1.8f*W(.24f));
         Eject(12,19,21,1.1f,-1.82f*Mathf.Min(t,41.6f),3.81f,0);
         Eject(11,12.4f,16,29+6*W(.31f),-13*t-85*charge,3.45f*(1-.48f*S(110,115)),0);
+    }
+    static float DropFraction(float t) {
+        // A small look-ahead offsets interpolation delay at the fast end.
+        float lead=.068f*Ease(t,114,117);
+        return Mathf.Clamp01((t-114+lead)/5);
+    }
+    static float DropHeight(float u)=>SkyHeight-(SkyHeight-Radius*FinalScale)*u*u;
+    void CanopyFrame(float t,int step)
+    {
+        float S(float a,float b)=>Ease(t,a,b);
+        float W(float v)=>Mathf.Sin(t*v);
+        float dusk=S(45,68), full=S(64,70), charge=S(96,112);
         // First compress in place, then let the sphere itself drop. The bottom of
         // the compressed sphere and the tip both touch the deck at exactly 119s.
         float pressure=S(100,112.5f);
-        float travel=Mathf.Clamp01((t-114)/5);
+        float travel=DropFraction(t);
         float condensed=.18f;
         float radius=Radius*FinalScale;
-        float height=SkyHeight-(SkyHeight-radius)*travel*travel;
+        float height=DropHeight(travel);
         float body=BodyFit*(.12f+.88f*S(0,10))*(1-(1-condensed)*pressure);
         // One short burst. Never run a reverse collapse or a separate aftermath.
         float after=Mathf.Max(0,t-Hit);
@@ -280,26 +314,28 @@ public sealed partial class BlackSunLive
         float Rift(float at)=>.90f+.115f*S(at,at+1.2f)-.015f*S(at+1.2f,at+1.95f);
         float skin=3.1f*t+19*charge;
         float burn=body;
-        Orbit(16,height,0,skin,burn*Rift(10.8f));
-        if(!useRings){
+        bool detail=t<14 || t>=100 || step%4==0;
+        if(detail)Orbit(16,height,0,skin,burn*Rift(10.8f));
+        if(!useRings && detail){
             Orbit(18,height,0,-5.5f*t,body*S(14,17)*(1-S(105,113)),5*W(.27f));
             Orbit(19,height,0,skin,body*S(13,16)*(.98f+.045f*W(1.4f)+.037f*charge));
         }
         // Continuous rotation. Accelerate after the last seam reaches the equator.
         if(t>=112.5f && lastFrame<1125) {
             for(int i=0;i<Rigs;i++)
-                if(IsCorona(i)||i==7||i==16)canopyRigs[i].MovementSmoothing=ClientGain(44);
+                if(IsCorona(i)||i==7||i==16||i==19||i==5||i==9)canopyRigs[i].MovementSmoothing=ClientGain(29);
         }
         if(t<Hit)CoronaPose(t,height,body);
         float shell=body*(1-.16f*S(62,68))*(1-S(68,69));
-        if(t<Hit)Orbit(8,SkyHeight,0,3.6f*t,shell,14*W(.21f)+151*dusk,17*W(.16f));
+        if(lastFrame<690 && (step%4==2 || t>61))Orbit(8,SkyHeight,0,3.6f*t,shell,14*W(.21f)+151*dusk,17*W(.16f));
         float iris=S(68,71.2f)*(1-S(109,112));
         float blink=S(81,81.8f)-S(82.2f,83.35f)+S(93,93.6f)-S(94,94.9f);
-        Orbit(4,SkyHeight,0,0,body*iris,4*W(.31f),6*W(.2f));
         if(iris>.0001f) {
             var eye=canopyRigs[4];
-            eye.Scale=Vector3.Scale(eye.Scale,new Vector3(1,1,.023f+.977f*S(70,74.3f)*(1-.96f*blink)));
-        }
+            eye.Position=InWorld(Vector3.up*SkyHeight);
+            eye.Rotation=basis*Quaternion.Euler(4*W(.31f),0,6*W(.2f));
+            eye.Scale=body*iris*new Vector3(1,1,.023f+.977f*S(70,74.3f)*(1-.96f*blink));
+        } else if(t>=112 && lastFrame<1120)canopyRigs[4].Scale=Vector3.one*.0001f;
         // The marker, tip and wave all share the target x/z, even if the
         // observer turns, moves or takes flight. Start the wave at contact.
         var mark=canopyRigs[3];
@@ -315,8 +351,10 @@ public sealed partial class BlackSunLive
         float top=t<114?h:SkyHeight;
         float length=t<114?h*guide:(SkyHeight-height)*(1-S(119,119.24f));
         float width=Safe(t<114?.17f*guide:(.7f+1.2f*travel)*(1-S(119,119.24f)));
-        axis.Position=origin+Vector3.up*(top-length*.5f);
-        axis.Scale=new Vector3(width,Safe(length),width);
+        if(t>=98) {
+            axis.Position=origin+Vector3.up*(top-length*.5f);
+            axis.Scale=new Vector3(width,Safe(length),width);
+        }
         var wave=canopyRigs[6];
         wave.Position=origin;
         if(t>=Hit)wave.Rotation=basis*Quaternion.Euler(0,4*t,0);
@@ -338,13 +376,21 @@ public sealed partial class BlackSunLive
             if(canopyLights[i].Intensity!=fire)canopyLights[i].Intensity=fire;
         }
         canopyLights[4].Intensity=(2400+3300*iris)*power;
+#if GOLD
+        canopyLights[5].Intensity=6.35f*power+5.7f*flash;
+#else
         canopyLights[5].Intensity=10.8f*power+4.8f*flash;
+#endif
         canopyLights[6].Intensity=(36+84*charge)*S(0,1.2f);
         canopyLights[7].Intensity=240*S(100,109)+21000*flash;
+        if((t>=8 && lastFrame<110) || (t>=104 && lastFrame<1070))
         for(int i=SharedLights;i<LightCount;i++) {
             float fill=t>8+(i-SharedLights)*.14f && t<104+(i-SharedLights)*.13f?2870:0;
             if(canopyLights[i].Intensity!=fill)canopyLights[i].Intensity=fill;
         }
+        // Once released every seal stays lit. Do not query 49 transforms on
+        // every tick for the remaining minute of the show.
+        if(t>=7 && lastFrame<520)
         for(int i=8;i<SharedLights;i++){
             var f=Flight(i);
             int carrier=f.group!=0&&(i-f.start)%2==1?(f.group==1?22:f.group==10?23:24):f.group;
@@ -352,7 +398,7 @@ public sealed partial class BlackSunLive
             // Illuminate each flight in sequence and hold it until the impact cut.
             bool on=trackRadius>25+(i-f.start)*.75f;
 #if GOLD
-            float light=on?(f.group==0?7200:3650):0;
+            float light=on?(f.group==0?6570:2890):0;
 #else
             // One colour change per seal. No colour animation packets per stroke.
             if(on && trackRadius>52+(i-f.start)*1.1f && canopyLights[i].Color.g>.5f)
@@ -374,13 +420,13 @@ public sealed partial class BlackSunLive
     // The seven chapters correspond to the hand-drawn marks from BlackSun/runes.js.
     static readonly (int at,string label,string text,string tint)[] chapters={
 #if GOLD
-        (0,"降兆","黑星悬顶，王冠初现。","FFCD86"),
-        (9,"破印","第一重封印从黑星中飞出。","FFBD75"),
-        (17,"鎏金","流火绕行，七印逐一点亮。","FFA66A"),
-        (43,"加冕","四十九枚符文封锁天穹。","FF944E"),
-        (68,"凝视","猩红之子睁开了眼。","FF724E"),
-        (100,"凝缩","黑星向内坍缩。","FF6840"),
-        (114,"降临","猩红之子降临。","FF5E39")
+        (0,"降兆","黑星悬顶，王冠初现。","E8C57A"),
+        (9,"破印","第一重封印从黑星中飞出。","FAD78C"),
+        (17,"鎏金","流火绕行，七印逐一点亮。","FFE2A4"),
+        (43,"加冕","四十九枚符文封锁天穹。","F6C669"),
+        (68,"凝视","猩红之子睁开了眼。","FFE7AB"),
+        (100,"凝缩","黑星向内坍缩。","FFDB89"),
+        (114,"降临","猩红之子降临。","FFEDBA")
 #else
         (0,"降兆","黑星悬顶，王冠初现。","FFB6A5"),
         (9,"破印","第一重封印从黑星中飞出。","FF9D8E"),
@@ -411,8 +457,12 @@ public sealed partial class BlackSunLive
         string target=onBridge?"A 桥  ·  桥面正中心":FormattableString.Invariant($"X {origin.x:0.#}     Y {origin.y:0.#}     Z {origin.z:0.#}");
         if(s>=114)tag=$"坠 落    ·    {Seconds((int)Hit-s)}秒";
         string caption=s<5?"奇 术 打 击    ·    猩 红 之 子":tag;
-        string progress=$"<color=#{data.tint}>{new string('━',ch*2)}◆</color><color=#AA8274>{new string('━',12-ch*2)}</color>";
-        string hint=$"<align=center><size=32>{new string('\n',12)}</size><size=24><mark=#190508C0><color=#{data.tint}>猩 红 之 子   ·   {data.label}</color>   {data.text}</mark></size>\n<size=22><color=#{data.tint}>落 点    {target}</color></size>\n<size=31><mark=#19050BCD>   <color=#FFF5DD>{caption}</color>   </mark></size>\n<size=21>{progress}</size></align>";
+        string progress=$"<#{data.tint}>{new string('━',ch*2)}◆</color><#AA8274>{new string('━',12-ch*2)}</color>";
+        string hint=$"<align=center><size=32>{new string('\n',12)}</size><size=24><mark=#190508C0><#{data.tint}>猩 红 之 子   ·   {data.label}</color>   {data.text}</mark></size>\n<size=22><#{data.tint}>落 点    {target}</color></size>\n<size=31><mark=#19050BCD>   <#FFF5DD>{caption}</color>   </mark></size>\n<size=21>{progress}</size></align>";
+#if GOLD
+        hint=hint.Replace("#190508C0","#090B10D6").Replace("#19050BCD","#090B10DC")
+            .Replace("#AA8274","#987A46").Replace("#FFF5DD","#FFF2CD");
+#endif
         foreach(var player in Player.ReadyList)
         {
             if(!player.IsPlayer)continue;
@@ -441,46 +491,40 @@ public sealed partial class BlackSunLive
         // Track the one-way preload cursor independently of live.Count.
         // Despawning objects must never re-enter the spawn branch.
         if(batch<count) {
-            // Six spawns usually fit in one transport batch. Bound catch-up
-            // after a slow server frame instead of sending all overdue rows.
-            int target=Math.Min(count,(1+(int)(t*20))*6);
-            int stop=Math.Min(batch+12,target);
+            // Leave room in the transport batch for other game messages.
+            int target=Math.Min(count,SpawnTarget(1+(int)(t*SpawnRate)));
+            int cap=batch<InitialSlots*InitialGroup?InitialGroup:SpawnGroup;
+            int stop=Math.Min(batch+cap,target);
             while(batch<stop){SpawnCanopy(batch);batch++;}
-            due=(int)(t*20+1)*.05;
+            // Repay a missed slot over subsequent frames without enlarging
+            // the batch or spending the whole remaining preload in arrears.
+            due=batch<target?t+.025:(Math.Floor(t*SpawnRate)+1)/SpawnRate;
             return;
         }
-        int f=(int)Math.Floor((t-Preload)*NetworkRate);
-        if(f<0)return;
-        if(f==lastFrame) {
-            // Schedule only selected fast transforms between the logged poses.
-            // Static strokes and lamps inherit one or three parent poses.
-            int step=(int)Math.Floor((t-Preload)*NetworkRate*2);
-            if((step&1)!=0 && step!=lastCoronaStep){
-                float sample=(float)step/(2*NetworkRate);
-                // Extra orbit samples during acceleration. Steady spin uses
-                // native interpolation; no half-tick packets in the long hold.
-                if(sample>=10 && sample<18 || sample>=96 && sample<100)
-                    CoronaPose(sample,SkyHeight,BodyFit);
-                else if(sample>=114 && sample<Hit) {
-                    float u=(sample-114)/5;
-                    float height=SkyHeight-(SkyHeight-Radius*FinalScale)*u*u;
-                    canopyRigs[7].Position=InWorld(Vector3.up*height);
-                    CoronaPose(sample,height,FinalScale);
-                    Orbit(16,height,0,3.1f*sample+19,FinalScale);
-                    Orbit(9,height-Radius*FinalScale,0,22*sample,.79f);
-                    var trail=canopyRigs[5];
-                    trail.Position=InWorld(Vector3.up*((SkyHeight+height)*.5f));
-                    float width=.7f+1.2f*u;
-                    trail.Scale=new Vector3(width,SkyHeight-height,width);
-                }
-                lastCoronaStep=step;
-            }
-            return;
+        int step=(int)Math.Floor((t-Preload)*PoseRate);
+        if(step<0||step==lastStep||lastStep>=(int)((Hit+.6f)*PoseRate))return;
+        due=Preload+(step+1)/(double)PoseRate;
+        float sample=Mathf.Min((float)step/PoseRate,Hit+.6f);
+        if(sample<Hit)Flights(sample,step);
+        int frame=step/2;
+        if(frame!=lastFrame){
+            CanopyFrame(sample,step);
+            lastFrame=frame;
+        } else if(sample>=10 && sample<18 || sample>=96 && sample<100) {
+            CoronaPose(sample,SkyHeight,BodyFit);
+        } else if(sample>=114 && sample<Hit) {
+            float u=DropFraction(sample), height=DropHeight(u);
+            canopyRigs[7].Position=InWorld(Vector3.up*height);
+            CoronaPose(sample,height,FinalScale);
+            float skin=3.1f*sample+19;
+            Orbit(16,height,0,skin,FinalScale);
+            if(!useRings)Orbit(19,height,0,skin,FinalScale*(1.017f+.045f*Mathf.Sin(1.4f*sample)));
+            Orbit(9,height-Radius*FinalScale,0,22*sample,.79f);
+            var trail=canopyRigs[5];
+            trail.Position=InWorld(Vector3.up*((SkyHeight+height)*.5f));
+            float width=.7f+1.2f*u;
+            trail.Scale=new Vector3(width,Safe(SkyHeight-height),width);
         }
-        if(f<=Duration*NetworkRate) {
-            if(lastFrame>=(int)((Hit+.6f)*NetworkRate)){lastFrame=f;return;}
-            CanopyFrame(Mathf.Min((float)f/NetworkRate,Hit+.6f));
-            lastFrame=f;
-        }
+        lastStep=step;
     }
 }

@@ -1,2 +1,4 @@
+bf9017d3248a02c6050e6c0dbbb33fd607005cdadb17b54306adc7c03832c483  ScarletScion-7.2.2-Red.zip
+a6f16694fca7e7af0fb17feab922ddb5356cf885b04646b10cfce4e6bc2939f2  ScarletScion-7.2.2-Gold.zip
 bd52741f7444b663d1b32d51a5e8cf2fe4d89f3809808be88d1248c5da85ef7e  ScarletScion-7.0.1-Red.zip
 ca613a689ef99569f6cdc55a8534b8ccd540849f849c36160a0c9e6994bbca1c  ScarletScion-7.0.1-Gold.zip

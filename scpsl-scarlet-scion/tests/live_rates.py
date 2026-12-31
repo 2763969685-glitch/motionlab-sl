@@ -41,8 +41,10 @@ for initial_command,receipt in zip(begun,finished):
     assert initial_command['matched'] and initial_command['accepted'] and initial_command['elapsedMs']<400
     items=re.search(r'objects=(\d+) audio=(\d+) skipped=(\d+)',receipt['reply'])
     objects,emitted,skipped=map(int,items.groups())
-    assert objects==1595+18*rings and emitted+skipped==12080
-    lifecycle.append(dict(mode=mode,objects=objects,emitted=emitted,skipped=skipped,payload_bytes=emitted*70,cmd_ms=initial_command['elapsedMs']))
+    assert objects==1433+18*rings and emitted+skipped==12080
+    batches=int(re.search(r'batches=(\d+)',receipt['reply'])[1])
+    assert 0<batches<=12080//5
+    lifecycle.append(dict(mode=mode,objects=objects,emitted=emitted,skipped=skipped,batches=batches,payload_bytes=emitted*45,cmd_ms=initial_command['elapsedMs']))
     if n>1:
         a,z=[cohort[x+'-'+mode.lower()] for x in ['before','after']]
         assert a['clients']==z['clients']==n
@@ -97,6 +99,7 @@ if n>1:
     (out/'stop.txt').write_text(cancelled['reply']+'\n',encoding='utf8')
 for item in save('lifecycle.csv',lifecycle):
     assert int(item['emitted'])+int(item['skipped'])==12080
+    assert int(item['payload_bytes'])==int(item['emitted'])*45 and int(item['batches'])<=2416
 parts=save('recipients.csv',details)
 rows=save('windows.csv',windows)
 bytick=defaultdict(list)
