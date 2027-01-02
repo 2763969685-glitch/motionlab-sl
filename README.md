@@ -1,42 +1,80 @@
 # MotionLab SL
 
-SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里直接打开的入场剧场、阵营入场和 36 个网页微动效。
+《SCP：秘密实验室》的服务端插件、入场动画与原生 HUD，另有三维模型、离线游戏和网页动效。
+
+[定点演出与环境](#定点演出与环境) · [入场与字幕](#入场与字幕) · [装备与外观](#装备与外观) · [玩法与增援](#玩法与增援) · [界面与网页动效](#界面与网页动效) · [模型与游戏](#模型与游戏)
+
+**[天衡 · 悬钟 11.0.0](scpsl-meridian/)**　[安装包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/meridian-v11.0.0/Meridian-11.0.0.zip) · [DLL](https://github.com/2763969685-glitch/motionlab-sl/releases/download/meridian-v11.0.0/Meridian.dll) · [16 秒实机](https://github.com/2763969685-glitch/motionlab-sl/releases/download/meridian-v11.0.0/Meridian.mp4) · [网络实测](scpsl-meridian/benchmark/实测说明.md) · [全部附件](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/meridian-v11.0.0)
+
+[查看各项目的实测与构建资料](docs/) · [HUD 安装指南](scpsl-motion-plugin/BUILD_AND_INSTALL.md) · [网页展示总览](ui-showcase-hub.html)
+
+按游戏版本选择安装包。标为 SL 15 测试版的构建请先查看项目说明与已验证范围。
+
+## 定点演出与环境
+
+| 项目 | 版本或类型 | 下载与预览 |
+| --- | --- | --- |
+| [天衡 · 悬钟](scpsl-meridian/) | 11.0.0 | [安装包](scpsl-meridian/release/Meridian-11.0.0.zip) · [三机位实录](https://github.com/2763969685-glitch/motionlab-sl/releases/download/meridian-v11.0.0/Meridian.mp4) · [40 连接实测](scpsl-meridian/benchmark/实测说明.md) |
+| [猩红之子](scpsl-scarlet-scion/) | 7.2.2 | [猩红版](scpsl-scarlet-scion/release/ScarletScion-7.2.2-Red.zip) · [黑金版](scpsl-scarlet-scion/release/ScarletScion-7.2.2-Gold.zip) · [实测报告](scpsl-scarlet-scion/实测报告.md) |
+| [紫色旋涡门](scpsl-violet-gate/) | 1.2.0 | [DLL](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate.dll) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate-SL.mp4) · [40 连接测试](scpsl-violet-gate/Load-40.md) |
+| [迟雨](scpsl-rain-control/) | 1.0.1 | [雨幕预览](scpsl-rain-control/preview/index.html) · [DLL](scpsl-rain-control/release/RainControl.dll) |
+
+## 入场与字幕
+
+| 项目 | 版本或类型 | 下载与预览 |
+| --- | --- | --- |
+| [九尾狐增援](scpsl-ntf-drop-intro/) | 3.0.0 | [4K 预演](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDrop_Impact_4K.mp4) · [SL 15 测试版](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDropIntro-3.0.0-test.zip) · [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDropIntro-3.0.0-complete.zip) · [发行说明](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/ntf-drop-intro-v3.0.0) |
+| [破晓航线](scpsl-daybreak/) | 1.1.0 | [3D 查看器](scpsl-daybreak/release/Daybreak.html) · [成片](scpsl-daybreak/release/Daybreak.mp4) · [DLL](scpsl-daybreak/release/Daybreak.dll) |
+| [回响 07](scpsl-echo-entry/) | 3.0.1 | [DLL](scpsl-echo-entry/release/EchoEntry.dll) · [配置](scpsl-echo-entry/config.yml) |
+| [雾港](scpsl-fog-harbor/) | 1.2.1 | [DLL](scpsl-fog-harbor/release/TandemEntry.dll) · [配置](scpsl-fog-harbor/config.yml) |
+| [绝对保密](scpsl-classified-entry/) | 1.0.0 | [3D 与带宽预览](scpsl-classified-entry/release/ClassifiedEntry.html) · [GLB](scpsl-classified-entry/release/scp_sl_containment_room_opt.glb) · [DLL](scpsl-classified-entry/release/ClassifiedEntry.dll) |
+| [猩红培养舱](scpsl-crimson-vat/) | 1.0.0 | [3D 与带宽预览](scpsl-crimson-vat/release/CrimsonVat.html) · [GLB](scpsl-crimson-vat/release/crimson_vat_opt.glb) · [DLL](scpsl-crimson-vat/release/CrimsonVat.dll) |
+| [GocLive](scpsl-goc-entry/) | 2.0 | [无配乐版 DLL](scpsl-goc-entry/plugin/GocLive.dll) · [实测报告](scpsl-goc-entry/Report.md) |
+| [Night Winter](scpsl-goc-nightwinter/) | V18 | [静音版](scpsl-goc-nightwinter/release/GOC-NightWinter-V18-Silent.zip) · [实测报告](scpsl-goc-nightwinter/Report.md) |
+| [余像 · 入场字幕](scpsl-afterimage/) | 1.2.1 | [DLL](scpsl-afterimage/release/Afterimage.dll) · [金色录像](scpsl-afterimage/release/Afterimage-Gold-SL.mp4) · [蓝绿录像](scpsl-afterimage/release/Afterimage-SL.mp4) · [40 连接测试](scpsl-afterimage/benchmark/1.2.1/) |
+
+> **避免自动入场冲突**　猩红培养舱、绝对保密、破晓航线、回响 07 和雾港均接管九尾狐增援。同一服务器只为其中一个开启 `auto_play`。
+
+## 装备与外观
+
+| 项目 | 版本或类型 | 下载与预览 |
+| --- | --- | --- |
+| [UIU 与 MOOT 穿戴](scpsl-uiu-wear/) | 1.0.0 | [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Full.zip) · [SL 14](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL14.zip) · [SL 15 测试版](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL15.zip) · [模型与动作](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Models.zip) · [实录](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-SL14.mp4) · [发行说明](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/uiu-wear-v1.0.0) |
+| [苍白之马 · GOC 09](scpsl-goc-armor-15/) | 1.22.0 | [SL 15 安装包](scpsl-goc-armor-15/release/GOC-09-Blocks-SL15.zip) · [离线查看器](scpsl-goc-armor-15/release/GocArmor15.html) |
+| [四筒夜视仪](scpsl-nocturne/) | 1.10.1 | [Nocturne](scpsl-nocturne/release/Nocturne.dll) · [Vesper](scpsl-nocturne/release/Vesper.dll) · [换镜录像](scpsl-nocturne/release/Optics-50.mp4) · [50 人测试](scpsl-nocturne/benchmark/1.10.1/COMPARE.md) |
+| [SCP-049 夜巡医师](scpsl-049-nightwatch/) | 1.12.1 | [外观预览](scpsl-049-nightwatch/refs/skin-fit-v121.png) · [DLL](scpsl-049-nightwatch/release/Scp049Skin.dll) |
+
+## 玩法与增援
+
+| 项目 | 版本或类型 | 下载与预览 |
+| --- | --- | --- |
+| [GOC 急袭小组](scpsl-goc-squad/) | 5.0.0 | [安装包](scpsl-goc-squad/release/GOC-Squad-5.0.0.zip) · [实测报告](scpsl-goc-squad/Report.md) |
+| [云上交锋 · 双机对战](scpsl-skyduel/) | 2.4 | [SL 14.2.9](scpsl-skyduel/release/SkyDuel_SL_14.2.9.zip) · [SL 15.0 Beta](scpsl-skyduel/release/SkyDuel_SL_15.0-Beta.zip) |
+| [SkyFleet · 07 号转运站](scpsl-skyfleet/) | 3.9.0 | [SL 14.2.9](scpsl-skyfleet/release/SkyFleet_3.9.0_SL_14.2.9.zip) · [SL 15.0 Beta](scpsl-skyfleet/release/SkyFleet_3.9.0_SL_15.0-Beta.zip) · [同步测试](scpsl-skyfleet/QA/Network390/) |
+
+## 界面与网页动效
+
+| 项目 | 版本或类型 | 下载与预览 |
+| --- | --- | --- |
+| [MotionLabSL · 游戏 HUD](scpsl-motion-plugin/) | 1.5.0 | [DLL](scpsl-motion-plugin/release/MotionLabSL.dll) · [安装](scpsl-motion-plugin/BUILD_AND_INSTALL.md) · [开发接口](scpsl-motion-plugin/release/API_USAGE.md) |
+| [HUD 与后台预览](b-end/) | 交互演示 | [阵营](b-end/sl-hud-preview.html) · [异常道具](b-end/sl-scp-hud.html) · [战术道具](b-end/sl-item-hud.html) · [后台](b-end/studio.html) |
+| [网页动效库](motion-kit/) | 36 个微动效 | [动效总览](index.html) · [单页预览](inline-preview.html) · [设计指南](AI_UI_MOTION_GUIDE.md) |
+
+## 模型与游戏
+
+| 项目 | 版本或类型 | 下载与预览 |
+| --- | --- | --- |
+| [轮回 · ORBITAL-07](scpsl-orbital07-showcase/) | 1.1.1 | [3D 查看器](scpsl-orbital07-showcase/Viewer/Orbital07.html) · [分离动画](scpsl-orbital07-showcase/POD-01.mp4) · [SL 14 DLL](scpsl-orbital07-showcase/release/Orbital07_SL14.dll) |
+| [收容协议](games/scp-containment-protocol/) | 离线互动档案 | [单文件网页](https://github.com/2763969685-glitch/motionlab-sl/raw/refs/heads/main/games/scp-containment-protocol/SCP-Archive.html) · [开场动画](games/scp-containment-protocol/SCP-Opening.mp4) · [源码包](https://github.com/2763969685-glitch/motionlab-sl/raw/refs/heads/main/games/scp-containment-protocol/SCP-Source.zip) |
+
+## 仓库里有什么
+
+[MotionLabSL 指令与分组](scpsl-motion-plugin/) · [游戏界面演示视频](b-end/) · [离线游戏目录](games/) · [网页组件与样例](motion-kit/)
+
+<details>
+<summary>展开 MotionLabSL 指令、HUD 对照表和 36 个网页微动效分组</summary>
 
 游戏内 HUD 插件是 **MotionLabSL v1.5.0**（基于 LabAPI 1.1.7 编译）。检测到 HintServiceMeow 时使用独立图层，否则使用原生 `SendHint`。
-
-[**猩红之子 ScarletScion 7.2.2**](scpsl-scarlet-scion/) · [猩红安装包](scpsl-scarlet-scion/release/ScarletScion-7.2.2-Red.zip) · [黑金原色安装包](scpsl-scarlet-scion/release/ScarletScion-7.2.2-Gold.zip) · [游戏内音乐与 40 连接测试](scpsl-scarlet-scion/实测报告.md)
-
-[**UIU / MOOT 独立穿戴 1.0.0**](scpsl-uiu-wear/) · [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Full.zip) · [SL 14.2.9](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL14.zip) · [SL 15.0 测试版](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-SL15.zip) · [模型与动作](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-1.0-Models.zip) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/uiu-wear-v1.0.0/UIU-Wear-SL14.mp4) · [全部下载](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/uiu-wear-v1.0.0)
-
-[**四筒夜视仪 Nocturne 与 Vesper 1.10.1**](scpsl-nocturne/) · [Nocturne.dll](scpsl-nocturne/release/Nocturne.dll) · [Vesper.dll](scpsl-nocturne/release/Vesper.dll) · [换镜录像](scpsl-nocturne/release/Optics-50.mp4) · [50 人实测](scpsl-nocturne/benchmark/1.10.1/COMPARE.md)
-
-[**余像 Afterimage 1.2.1**](scpsl-afterimage/) · 九尾狐与混沌入场字幕、金色徽标 · [SL 14.2.9 插件](scpsl-afterimage/release/Afterimage.dll) · [金色实录](scpsl-afterimage/release/Afterimage-Gold-SL.mp4) · [蓝绿实录](scpsl-afterimage/release/Afterimage-SL.mp4) · [40 人发包与带宽实测](scpsl-afterimage/benchmark/1.2.1/)
-
-[**紫色旋涡门 VioletGate 1.2.0**](scpsl-violet-gate/) · [SL 14.2.9 插件](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate.dll) · [实机录像](https://github.com/2763969685-glitch/motionlab-sl/releases/download/violet-gate-v1.2.0/VioletGate-SL.mp4) · [40 人离线压测](scpsl-violet-gate/Load-40.md)
-
-[**九尾狐增援入场 NtfDropIntro v3.0.0**](scpsl-ntf-drop-intro/) · [4K 开场短片](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDrop_Impact_4K.mp4) · [SL 15.0 测试服插件](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDropIntro-3.0.0-test.zip) · [完整包](https://github.com/2763969685-glitch/motionlab-sl/releases/download/ntf-drop-intro-v3.0.0/NtfDropIntro-3.0.0-complete.zip) · [全部下载与说明](https://github.com/2763969685-glitch/motionlab-sl/releases/tag/ntf-drop-intro-v3.0.0)
-
-[**收容协议 · SCP 离线互动档案**](games/scp-containment-protocol/) · [下载单文件网页](https://github.com/2763969685-glitch/motionlab-sl/raw/refs/heads/main/games/scp-containment-protocol/SCP-Archive.html) · [1080p 开场动画](games/scp-containment-protocol/SCP-Opening.mp4) · [下载源码包](https://github.com/2763969685-glitch/motionlab-sl/raw/refs/heads/main/games/scp-containment-protocol/SCP-Source.zip)
-
-[**SkyFleet 3.9.0 · 07 号转运站多人空战**](scpsl-skyfleet/) · [SL 14.2.9 安装包](scpsl-skyfleet/release/SkyFleet_3.9.0_SL_14.2.9.zip) · [SL 15.0 Beta 安装包](scpsl-skyfleet/release/SkyFleet_3.9.0_SL_15.0-Beta.zip)
-
-[**云上交锋 · 自由之鸟 × 女武神**](scpsl-skyduel/) · [SL 14.2.9 安装包](scpsl-skyduel/release/SkyDuel_SL_14.2.9.zip) · [SL 15.0 Beta 安装包](scpsl-skyduel/release/SkyDuel_SL_15.0-Beta.zip)
-
-[**SCP-049 夜巡医师 v1.12.1**](scpsl-049-nightwatch/) · [窄肩风衣与动态披风预览](scpsl-049-nightwatch/refs/skin-fit-v121.png) · [下载独立外观插件](scpsl-049-nightwatch/release/Scp049Skin.dll)
-
-[**猩红培养舱 BIO-VAT SECTOR 09 CrimsonVat v1.0.0**](scpsl-crimson-vat/)（环形桁架深井 + 六棱猩红人形培养舱 + 机械无人机，三段流式同步 + 双令牌桶 MTU 整形，24 人服峰值 1.87 Mbps）· [离线 3D 入场与带宽查看器](scpsl-crimson-vat/release/CrimsonVat.html) · [优化合并 GLB](scpsl-crimson-vat/release/crimson_vat_opt.glb) · [下载插件 DLL](scpsl-crimson-vat/release/CrimsonVat.dll)
-
-[**绝对保密 SITE-02 ClassifiedEntry v1.0.0**](scpsl-classified-entry/)（三段流式同步 + 双令牌桶 MTU 发包整形 + 网格 LOD 压缩，24 人服峰值 1.54 Mbps）· [离线 3D 入场与带宽查看器](scpsl-classified-entry/release/ClassifiedEntry.html) · [优化合并 GLB](scpsl-classified-entry/release/scp_sl_containment_room_opt.glb) · [下载插件 DLL](scpsl-classified-entry/release/ClassifiedEntry.dll)
-
-[**破晓航线 Daybreak v1.1.0**](scpsl-daybreak/) · [交互式 3D 查看器](scpsl-daybreak/release/Daybreak.html) · [高清成片 MP4](scpsl-daybreak/release/Daybreak.mp4) · [下载插件 DLL](scpsl-daybreak/release/Daybreak.dll)
-
-[**轮回 ORBITAL-07 3D 展示 v1.1.1**](scpsl-orbital07-showcase/) · [交互式 3D 模型查看器](scpsl-orbital07-showcase/Viewer/Orbital07.html) · [分离循环视频](scpsl-orbital07-showcase/POD-01.mp4) · [SL 14.2.9 插件 DLL](scpsl-orbital07-showcase/release/Orbital07_SL14.dll)
-
-[**迟雨 RainControl v1.0.1**](scpsl-rain-control/)（支持与 `MotionLabSL` 联动短句）· [网页雨幕预览](scpsl-rain-control/preview/index.html) · [下载插件 DLL](scpsl-rain-control/release/RainControl.dll)
-
-其他 SL 14.2.9 适配入场插件：[**回响 07 v3.0.1**](scpsl-echo-entry/)（[EchoEntry.dll](scpsl-echo-entry/release/EchoEntry.dll)）· [**雾港 v1.2.1**](scpsl-fog-harbor/)（[TandemEntry.dll](scpsl-fog-harbor/release/TandemEntry.dll)）
-
-> **共存提示**：`CrimsonVat`、`ClassifiedEntry`、`Daybreak`、`EchoEntry`、`FogHarbor` 均面向九尾狐增援，同服部署时请仅开启其中一个的 `auto_play: true`。
 
 [SCP 能力与异常道具预览](b-end/sl-scp-hud.html) · [48 秒演示视频](b-end/sl-scp-hud.mp4)
 
@@ -45,8 +83,6 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 [道具 HUD 交互预览](b-end/sl-item-hud.html) · [道具动效演示](b-end/sl-item-hud.mp4)
 
 总览页（浏览器打开即可切换四套系列）：[`ui-showcase-hub.html`](ui-showcase-hub.html)
-
-## 仓库里有什么
 
 | 系列 | 编号 | 内容 | 从这里看 |
 | --- | --- | --- | --- |
@@ -142,3 +178,5 @@ SCP: Secret Laboratory 的物理微动效 HUD 插件，加上可在浏览器里�
 成品：[`scpsl-motion-plugin/release/MotionLabSL.dll`](scpsl-motion-plugin/release/MotionLabSL.dll)
 
 放到 `LabAPI/plugins/global/`，重启服务端。编译与安装步骤见 [`BUILD_AND_INSTALL.md`](scpsl-motion-plugin/BUILD_AND_INSTALL.md)。架构说明见 [`DESIGN.md`](scpsl-motion-plugin/DESIGN.md)。
+
+</details>

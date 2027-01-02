@@ -10,15 +10,15 @@
 
 ## 先看成片
 
-- [Daybreak.mp4](Daybreak.mp4) 是有声宽屏成片，1920 × 816，30 帧/秒，立体声。全屏播放可看到舱口刻线和雨中的反光。
-- [Daybreak.html](Daybreak.html) 可用桌面浏览器离线打开。可跳到四个镜头，空格暂停，左右方向键逐帧。切换「3D 结构」后可拖动视角、滚轮缩放、切线框、复位。该视图要求 WebGL 2，内嵌的轻量视频使用 WebM。
-- [五项目源码审查与技术提取](audit/总览.md) 汇总技术来源、复现证据、建议和兼容范围。
+- [Daybreak.mp4](release/Daybreak.mp4) 是有声宽屏成片，1920 × 816，30 帧/秒，立体声。全屏播放可看到舱口刻线和雨中的反光。
+- [Daybreak.html](release/Daybreak.html) 可用桌面浏览器离线打开。可跳到四个镜头，空格暂停，左右方向键逐帧。切换「3D 结构」后可拖动视角、滚轮缩放、切线框、复位。该视图要求 WebGL 2，内嵌的轻量视频使用 WebM。
+- [工程目录](src/) 包含演出实现，可配合 [构建说明](BUILD.md) 查看。
 
 **三种画面的区别**　成片基于三维几何与动画曲线离线渲染，额外计算行星云层、金属材质、反射、星空、密集雨线和辉光。结构查看器直接读与 DLL 相同的几何和姿态，用简化灯光，省略游戏点光。专服创建原生三维物件、灯光和提示，画面受客户端视野、雾、亮度、平滑与网络延迟影响，声音为单声道。插件不会给玩家发送视频文件。
 
 ## 在测试服试映
 
-1. 停服并备份原配置。仅将 [Daybreak.dll](Daybreak.dll) 放进对应端口的 LabAPI 插件目录。Windows 默认示例为 `%APPDATA%\SCP Secret Laboratory\LabAPI\plugins\7777\`。用实际端口替换 7777，避免在 global 重复安装。模型、动画和音频已内嵌，无需客户端模组、另装《轮回》或复制源码和开发引用。
+1. 停服并备份原配置。仅将 [Daybreak.dll](release/Daybreak.dll) 放进对应端口的 LabAPI 插件目录。Windows 默认示例为 `%APPDATA%\SCP Secret Laboratory\LabAPI\plugins\7777\`。用实际端口替换 7777，避免在 global 重复安装。模型、动画和音频已内嵌，无需客户端模组、另装《轮回》或复制源码和开发引用。
 2. 启服检查日志中的「[Daybreak] 破晓航线已启用」。先保留默认 `auto_play: false`。回合开始后，使用具备 PlayersManagement 权限的存活人类角色，关闭飞行并解除其他行动限制。按 ~ 打开玩家控制台，输入 `.daybreak`，关闭控制台后等待装配。
 3. 输入 `.daybreak stop` 可单独退出，`.daybreak off` 退出并关闭本次连接的入场，`.daybreak on` 恢复个人选择。普通玩家可用这三条命令。管理员可在 RA 或服务端控制台用 `daybreak status`、`daybreak play 12`、`daybreak stop 12`、`daybreak stop all`。12 是示例玩家数字 ID。
 4. 确认试映正常后，若希望九尾狐整波和小波增援自动观看，先关闭《回响》和《雾港》配置中的 `auto_play`，再将 `LabAPI/configs/7777/Daybreak/config.yml` 的 `auto_play` 设为 `true` 并重启。只让一个入场插件接管一批玩家，手动试映也应避开旧动画。[配置样例](config.yml) 与默认值一致。
@@ -32,4 +32,4 @@
 
 ## 继续创作
 
-[源码与构建](source/README.md) 包含动画曲线、几何清单、编译和复测命令。核验日志放在 [验证目录](checks/metadata.log)。发布包内的 SHA256SUMS.txt 可用于逐文件校验。
+[构建说明](BUILD.md) · [插件源码](src/) · [测试工程](tests/) · [分镜工具](studio/)
